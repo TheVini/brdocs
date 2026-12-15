@@ -4,7 +4,7 @@
 [![CI](https://github.com/<usuario>/brdocs/actions/workflows/ci.yml/badge.svg)](https://github.com/<usuario>/brdocs/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/brdocs)](https://pypi.org/project/brdocs/)
 -->
-![Python](https://img.shields.io/badge/python-3.9%2B-blue)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Dependências](https://img.shields.io/badge/depend%C3%AAncias-zero-brightgreen)
 ![Tipado](https://img.shields.io/badge/tipos-mypy%20strict-blue)
 ![Cobertura](https://img.shields.io/badge/cobertura-100%25-brightgreen)

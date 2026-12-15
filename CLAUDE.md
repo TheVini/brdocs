@@ -64,8 +64,7 @@ todo sobrevivente que não esteja na lista de equivalentes em
 
 ## Regras de código
 
-- Zero dependências em tempo de execução. Python 3.9+ (use
-  `from __future__ import annotations` para `X | None`).
+- Zero dependências em tempo de execução. Python 3.10+ (ADR 0009).
 - Type hints em tudo; o pacote tem `py.typed` e passa no `mypy --strict`.
 - API pequena e estável por documento: `is_valid`, `format`, `generate`.
   - `is_valid` retorna `bool` e nunca lança exceção (nem para não-`str`).

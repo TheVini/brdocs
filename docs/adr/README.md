@@ -16,3 +16,4 @@ Modelo: copie [`0000-modelo.md`](0000-modelo.md).
 | [0006](0006-erros-sem-dados-pessoais.md) | Mensagens de erro sem o valor recebido (LGPD) | Aceito |
 | [0007](0007-generate-reprodutivel.md) | `generate` com `random` e `rng` injetável | Aceito |
 | [0008](0008-entrada-estrita.md) | Entrada estrita: só caracteres de máscara e no máximo 64 | Aceito |
+| [0009](0009-python-minimo-3-10.md) | Python mínimo 3.10 | Aceito |

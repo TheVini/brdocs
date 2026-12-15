@@ -34,7 +34,7 @@ def _check_digit(digits: str) -> str:
     # (soma * 10) % 11 é o mesmo que 11 - (soma % 11), já tratando o caso
     # em que o resultado seria 10 ou 11: nesses casos o DV é 0.
     weights = range(len(digits) + 1, 1, -1)
-    total = sum(int(d) * w for d, w in zip(digits, weights))
+    total = sum(int(d) * w for d, w in zip(digits, weights, strict=True))
     rest = (total * 10) % 11
     return str(0 if rest == 10 else rest)
 
