@@ -29,11 +29,10 @@ classifiers = [
 ]
 dependencies = []
 
-# Ajuste as URLs quando o repositório for publicado no GitHub.
-# [project.urls]
-# Homepage = "https://github.com/<usuario>/brdocs"
-# Issues = "https://github.com/<usuario>/brdocs/issues"
-# Changelog = "https://github.com/<usuario>/brdocs/blob/main/CHANGELOG.md"
+[project.urls]
+Homepage = "https://github.com/TheVini/brdocs"
+Issues = "https://github.com/TheVini/brdocs/issues"
+Changelog = "https://github.com/TheVini/brdocs/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = [
