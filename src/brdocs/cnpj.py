@@ -47,7 +47,7 @@ def _value(char: str) -> int:
 
 
 def _check_digit(chars: str, weights: tuple[int, ...]) -> str:
-    total = sum(_value(c) * w for c, w in zip(chars, weights))
+    total = sum(_value(c) * w for c, w in zip(chars, weights, strict=True))
     rest = total % 11
     # Serpro: "Se o resto da divisão for igual a 1 ou 0, o dígito será 0".
     return str(0 if rest < 2 else 11 - rest)

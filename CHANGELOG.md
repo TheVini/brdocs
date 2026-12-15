@@ -18,6 +18,13 @@ formato.
 
 ## [Não lançado]
 
+### Removido
+
+- **QUEBRA:** suporte ao Python 3.9, que deixou de receber correções de
+  segurança em outubro de 2025. A versão mínima passa a ser o Python 3.10.
+  **Como migrar:** use Python 3.10 ou mais novo. Como nenhuma versão foi
+  publicada no PyPI, ninguém instalou o `brdocs` no 3.9 ainda.
+
 ## [0.2.0] - 2026-12-15
 
 ### Adicionado

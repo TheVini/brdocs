@@ -9,7 +9,7 @@ description = "Validação, formatação e geração de documentos brasileiros (
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 authors = [{ name = "Vinicius" }]
 keywords = ["cpf", "cnpj", "cnpj-alfanumerico", "cep", "brasil", "brazil", "validation", "documentos"]
 classifiers = [
@@ -19,7 +19,6 @@ classifiers = [
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -82,7 +81,7 @@ files = ["src", "tests/typing"]
 
 [tool.pyright]
 include = ["src", "tests/typing"]
-pythonVersion = "3.9"
+pythonVersion = "3.10"
 typeCheckingMode = "strict"
 reportUnnecessaryTypeIgnoreComment = "error"
 enableTypeIgnoreComments = false
@@ -102,7 +101,7 @@ pytest_add_cli_args_test_selection = ["tests/"]
 
 [tool.ruff]
 line-length = 88
-target-version = "py39"
+target-version = "py310"
 
 [tool.ruff.lint]
 select = [

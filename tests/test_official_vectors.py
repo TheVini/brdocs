@@ -32,12 +32,14 @@ def test_weights_match_serpro():
 def test_rfb_worked_example_step_by_step():
     # RFB, pergunta 14: base 12ABC34501DE.
     base = "12ABC34501DE"
-    first_sum = sum(_value(c) * w for c, w in zip(base, _FIRST_WEIGHTS))
+    first_sum = sum(_value(c) * w for c, w in zip(base, _FIRST_WEIGHTS, strict=True))
     assert first_sum == 459
     assert first_sum % 11 == 8
     assert _check_digit(base, _FIRST_WEIGHTS) == "3"  # 11 - 8
 
-    second_sum = sum(_value(c) * w for c, w in zip(base + "3", _SECOND_WEIGHTS))
+    second_sum = sum(
+        _value(c) * w for c, w in zip(base + "3", _SECOND_WEIGHTS, strict=True)
+    )
     assert second_sum == 424
     assert second_sum % 11 == 6
     assert _check_digit(base + "3", _SECOND_WEIGHTS) == "5"  # 11 - 6
@@ -55,7 +57,8 @@ def test_serpro_rest_zero_or_one_gives_zero(rest):
     matching = [
         b
         for b in bases
-        if sum(_value(c) * w for c, w in zip(b, _FIRST_WEIGHTS)) % 11 == rest
+        if sum(_value(c) * w for c, w in zip(b, _FIRST_WEIGHTS, strict=True)) % 11
+        == rest
     ]
     assert matching
     for base in matching:

@@ -33,7 +33,7 @@ def _versions() -> list[tuple[tuple[int, ...], str]]:
 def _blocks() -> dict[str, str]:
     """Texto de cada versão, indexado pelo cabeçalho entre colchetes."""
     parts = re.split(r"^## \[([^\]]+)\].*$", CHANGELOG, flags=re.M)
-    return dict(zip(parts[1::2], parts[2::2]))
+    return dict(zip(parts[1::2], parts[2::2], strict=True))
 
 
 def test_has_unreleased_section_first():

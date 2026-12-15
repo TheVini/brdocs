@@ -27,5 +27,5 @@ def test_no_runtime_dependencies():
 
 def test_minimum_python_declared():
     requires_python = metadata.metadata("brdocs")["Requires-Python"]
-    assert requires_python == ">=3.9"
-    assert sys.version_info >= (3, 9)
+    assert requires_python == ">=3.10"
+    assert sys.version_info >= (3, 10)
