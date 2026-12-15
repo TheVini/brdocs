@@ -1,0 +1,132 @@
+# brdocs
+
+<!-- Ative depois de publicar (troque <usuario> pelo seu usuário do GitHub):
+[![CI](https://github.com/<usuario>/brdocs/actions/workflows/ci.yml/badge.svg)](https://github.com/<usuario>/brdocs/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/brdocs)](https://pypi.org/project/brdocs/)
+-->
+![Python](https://img.shields.io/badge/python-3.9%2B-blue)
+![Dependências](https://img.shields.io/badge/depend%C3%AAncias-zero-brightgreen)
+![Tipado](https://img.shields.io/badge/tipos-mypy%20strict-blue)
+![Cobertura](https://img.shields.io/badge/cobertura-100%25-brightgreen)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green)](LICENSE)
+
+Valide, formate e gere documentos brasileiros: **CPF**, **CNPJ** (inclusive o
+novo formato **alfanumérico**, que a Receita emite desde julho de 2026) e
+**CEP**. Sem dependências, tipada e testada.
+
+```bash
+pip install brdocs  # em breve no PyPI
+```
+
+```python
+from brdocs import cep, cnpj, cpf
+
+cpf.is_valid("158.813.998-03")  # True
+cpf.format("15881399803")  # '158.813.998-03'
+cnpj.is_valid("12.ABC.345/01DE-35")  # True (alfanumérico, exemplo oficial)
+cnpj.generate(alphanumeric=True)  # CNPJ fictício para testes
+cep.format("01001000")  # '01001-000'
+```
+
+## O que é suportado
+
+| Documento | `is_valid` | `format` | `generate` | Observação |
+|---|:-:|:-:|:-:|---|
+| CPF | ✅ | ✅ | ✅ | Rejeita sequências repetidas (`111.111.111-11`). |
+| CNPJ numérico | ✅ | ✅ | ✅ | |
+| CNPJ alfanumérico | ✅ | ✅ | ✅ `alphanumeric=True` | Regra da IN RFB 2.229/2024. |
+| CEP | ✅ (só formato) | ✅ | | Não confirma se o CEP existe. |
+
+## Como a API se comporta
+
+- **`is_valid(value)`** retorna `True` ou `False` e **nunca lança exceção**,
+  nem para `None` ou números. Aceita com ou sem máscara, espaços e, no CNPJ,
+  letras minúsculas. Por segurança, recusa qualquer outro caractere (HTML,
+  quebras de linha, rótulos como `"CPF: "`) e entradas com mais de 64
+  caracteres.
+- **`format(value)`** devolve a máscara padrão. Lança `ValueError` se o
+  tamanho estiver errado e `TypeError` se não receber `str`. Só confere o
+  tamanho: valide antes com `is_valid` se precisar.
+- **`generate(masked=False, rng=None)`** cria números válidos para testes.
+  Passe `rng=random.Random(42)` para resultados reproduzíveis.
+
+Todo documento segue o mesmo contrato, `brdocs.types.Document`, então dá para
+escrever código genérico e tipado:
+
+```python
+from brdocs.types import Document
+
+
+def normalizar(doc: Document, valor: str) -> str | None:
+    return doc.format(valor) if doc.is_valid(valor) else None
+```
+
+```python
+try:
+    cpf.format("123")
+except ValueError as erro:
+    print(erro)  # CPF deve ter 11 dígitos, mas a entrada tem 3.
+```
+
+## Exemplos
+
+A pasta [`examples/`](examples/) tem scripts prontos: validar um formulário,
+limpar uma coluna de CNPJs de uma planilha, gerar dados de teste, usar com
+pandas e com Pydantic, e o antes e depois do CNPJ alfanumérico.
+
+## Limitações (com transparência)
+
+- **CEP**: só o formato. Saber se existe exige consultar os Correios ou uma API.
+- **CPF**: o próprio algoritmo do dígito verificador não detecta todo erro de
+  digitação. Um dígito trocado na base pode, raramente, gerar outro CPF válido.
+- **`generate`** não é criptograficamente seguro (nem precisa ser) e pode,
+  por acaso, gerar o número de uma pessoa ou empresa real. Use só em testes.
+
+## Privacidade (LGPD)
+
+A biblioteca não registra, não imprime e não envia nenhum dado. As mensagens
+de erro não repetem o número recebido, para não vazar dados em logs.
+
+## Segurança
+
+Entrada estrita, sem ReDoS, sem I/O e sem dependências; o CI roda `pip-audit`,
+`zizmor` e as regras do bandit. **Dica:** guarde o resultado de `format(...)`,
+não o texto que o usuário digitou. Detalhes e como reportar uma falha em
+[`SECURITY.md`](SECURITY.md).
+
+## Fontes oficiais
+
+- [Perguntas e respostas sobre o CNPJ alfanumérico, Receita Federal](https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/cnpj/cnpj-alfanumerico.pdf)
+- [Cálculo do DV do CNPJ alfanumérico, Serpro](https://serpro.gov.br/menu/noticias/videos/calculodvcnpjalfanaumerico.pdf)
+
+## Qualidade
+
+Cada regra tem vetores de teste tirados da fonte oficial. Além dos testes
+unitários, o projeto usa testes de propriedade (hypothesis), testes de
+mutação (mutmut), testes de tipos (mypy e pyright em modo strict), doctests e
+testes do pacote instalado. Validar um CPF leva cerca de 4 µs.
+Detalhes em [`docs/arquitetura.md`](docs/arquitetura.md).
+
+## Versões e compatibilidade
+
+O `brdocs` segue o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
+Nenhuma função some ou muda de comportamento sem antes emitir um
+`DeprecationWarning` por um período, dizendo o que usar no lugar. Enquanto a
+versão for `0.x`, fixe a minor (`brdocs>=0.2,<0.3`). As regras completas
+estão em [`VERSIONAMENTO.md`](VERSIONAMENTO.md), e o que mudou em cada versão,
+no [`CHANGELOG.md`](CHANGELOG.md).
+
+## Contribuindo
+
+Contribuições são bem-vindas! Veja o [`CONTRIBUTING.md`](CONTRIBUTING.md) e o
+[Código de Conduta](CODE_OF_CONDUCT.md).
+Para reportar uma falha de segurança, veja o [`SECURITY.md`](SECURITY.md).
+
+```bash
+pip install -e ".[dev]"
+pytest  # testes, doctests e exemplos, com cobertura
+ruff check .
+mypy && pyright
+```
+
+Licença [MIT](LICENSE).
