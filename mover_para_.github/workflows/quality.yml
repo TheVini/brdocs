@@ -1,0 +1,41 @@
+name: Qualidade (semanal)
+
+# Testes de mutação e benchmarks são lentos demais para cada push.
+# Rodam toda segunda-feira e quando disparados à mão (aba Actions).
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mutation:
+    name: Testes de mutação (mutmut)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev,mutation]"
+      - run: mutmut run
+      # Lista os mutantes sobreviventes. Os equivalentes conhecidos estão em
+      # docs/arquitetura.md; qualquer outro indica um teste faltando.
+      - run: mutmut results
+
+  benchmark:
+    name: Benchmarks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev,bench]"
+      - run: pytest benchmarks --no-cov --benchmark-columns=mean,ops

@@ -1,0 +1,18 @@
+# Registros de decisão de arquitetura (ADRs)
+
+Cada arquivo registra **uma** decisão: o contexto, o que foi decidido e as
+consequências. ADRs não são apagados; se uma decisão mudar, crie um novo ADR
+que "substitui" o anterior e marque o antigo como substituído.
+
+Modelo: copie [`0000-modelo.md`](0000-modelo.md).
+
+| Nº | Decisão | Status |
+|---|---|---|
+| [0001](0001-registrar-decisoes.md) | Registrar decisões em ADRs | Aceito |
+| [0002](0002-zero-dependencias.md) | Zero dependências em tempo de execução | Aceito |
+| [0003](0003-modulo-por-documento.md) | Um módulo por documento, com contrato via Protocol | Aceito |
+| [0004](0004-is-valid-nunca-lanca.md) | `is_valid` nunca lança; `format` lança | Aceito |
+| [0005](0005-cnpj-algoritmo-unico.md) | Um só algoritmo para CNPJ numérico e alfanumérico | Aceito |
+| [0006](0006-erros-sem-dados-pessoais.md) | Mensagens de erro sem o valor recebido (LGPD) | Aceito |
+| [0007](0007-generate-reprodutivel.md) | `generate` com `random` e `rng` injetável | Aceito |
+| [0008](0008-entrada-estrita.md) | Entrada estrita: só caracteres de máscara e no máximo 64 | Aceito |

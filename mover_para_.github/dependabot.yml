@@ -1,0 +1,25 @@
+# Mantém as actions (fixadas por hash) atualizadas, com PRs semanais.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # Espera 7 dias antes de propor uma versão nova: dá tempo de a
+    # comunidade detectar um pacote comprometido (ataque de cadeia).
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    # Espera 7 dias antes de propor uma versão nova: dá tempo de a
+    # comunidade detectar um pacote comprometido (ataque de cadeia).
+    cooldown:
+      default-days: 7
+    groups:
+      dev-tools:
+        patterns: ["*"]

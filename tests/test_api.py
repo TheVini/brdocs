@@ -1,0 +1,129 @@
+"""Trava a API pública e o contrato dos documentos.
+
+Se um destes testes falhar, você mudou a API pública. Isso exige entrada no
+CHANGELOG e, se remover ou renomear algo, uma versão major precedida de
+``DeprecationWarning`` (ver VERSIONAMENTO.md).
+"""
+
+import inspect
+import random
+import warnings
+
+import pytest
+
+import brdocs
+from brdocs import cep, cnpj, cpf
+from brdocs._deprecation import deprecated, renamed_parameter
+from brdocs.types import Document, GeneratableDocument
+
+DOCUMENTS = [cpf, cnpj, cep]
+GENERATABLE = [cpf, cnpj]
+
+PUBLIC_API = {
+    brdocs: ["__version__", "cep", "cnpj", "cpf", "types"],
+    cpf: ["format", "generate", "is_valid"],
+    cnpj: ["format", "generate", "is_valid"],
+    cep: ["format", "is_valid"],
+    brdocs.types: ["Document", "GeneratableDocument"],
+}
+
+
+@pytest.mark.parametrize("module", PUBLIC_API, ids=lambda m: m.__name__)
+def test_public_api_is_frozen(module):
+    assert sorted(module.__all__) == PUBLIC_API[module]
+
+
+@pytest.mark.parametrize("module", PUBLIC_API, ids=lambda m: m.__name__)
+def test_everything_in_all_exists(module):
+    for name in module.__all__:
+        assert hasattr(module, name)
+
+
+@pytest.mark.parametrize("doc", DOCUMENTS, ids=lambda m: m.__name__)
+def test_documents_follow_protocol(doc):
+    assert isinstance(doc, Document)
+
+
+@pytest.mark.parametrize("doc", GENERATABLE, ids=lambda m: m.__name__)
+def test_generatable_documents_follow_protocol(doc):
+    assert isinstance(doc, GeneratableDocument)
+
+
+@pytest.mark.parametrize("doc", GENERATABLE, ids=lambda m: m.__name__)
+def test_generate_accepts_masked_and_rng_by_name(doc):
+    params = inspect.signature(doc.generate).parameters
+    assert params["masked"].default is False
+    assert params["rng"].default is None
+    first = doc.generate(masked=True, rng=random.Random(0))
+    again = doc.generate(masked=True, rng=random.Random(0))
+    assert first == again
+    assert doc.is_valid(first)
+
+
+@pytest.mark.parametrize("doc", DOCUMENTS, ids=lambda m: m.__name__)
+@pytest.mark.parametrize("value", [None, 0, 3.14, b"", [], {}, object()])
+def test_contract_is_valid_never_raises(doc, value):
+    assert doc.is_valid(value) is False
+
+
+@pytest.mark.parametrize("doc", DOCUMENTS, ids=lambda m: m.__name__)
+def test_contract_format_errors(doc):
+    with pytest.raises(ValueError):
+        doc.format("1")
+    with pytest.raises(TypeError):
+        doc.format(1)
+
+
+@pytest.mark.parametrize("doc", DOCUMENTS, ids=lambda m: m.__name__)
+def test_every_public_function_has_docstring_with_example(doc):
+    for name in doc.__all__:
+        docstring = inspect.getdoc(getattr(doc, name)) or ""
+        assert "Examples:" in docstring, f"{doc.__name__}.{name}"
+        assert ">>>" in docstring, f"{doc.__name__}.{name}"
+
+
+def test_deprecated_warns_and_still_works():
+    @deprecated(since="0.3.0", removed_in="1.0.0", alternative="novo()")
+    def antigo(x: int) -> int:
+        """Função de exemplo."""
+        return x * 2
+
+    with pytest.warns(DeprecationWarning, match="removida na 1.0.0") as record:
+        assert antigo(2) == 4
+    assert record[0].filename == __file__  # aponta para quem chamou
+    assert antigo.__name__ == "antigo"
+    assert antigo.__doc__ == "Função de exemplo."
+
+
+def test_library_emits_no_warnings_today():
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        cpf.is_valid(cpf.generate())
+        cnpj.is_valid(cnpj.generate(alphanumeric=True))
+        cep.format("01001000")
+
+
+def test_renamed_parameter_accepts_old_name_with_warning():
+    @renamed_parameter("masked", "with_mask", since="1.3.0", removed_in="2.0.0")
+    def gerar(with_mask: bool = False) -> bool:
+        """Função de exemplo."""
+        return with_mask
+
+    assert gerar(with_mask=True) is True
+    assert gerar(True) is True
+    with pytest.warns(DeprecationWarning, match="'masked' de gerar") as record:
+        assert gerar(masked=True) is True
+    assert record[0].filename == __file__
+    with pytest.raises(TypeError, match="use só 'with_mask'"):
+        gerar(masked=True, with_mask=False)
+    assert gerar.__doc__ == "Função de exemplo."
+
+
+def test_renamed_parameter_new_name_does_not_warn():
+    @renamed_parameter("old", "new", since="1.0.0", removed_in="2.0.0")
+    def f(new: int = 0) -> int:
+        return new
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert f(new=3) == 3

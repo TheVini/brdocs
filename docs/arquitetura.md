@@ -1,0 +1,115 @@
+# Arquitetura e intenção do brdocs
+
+Este documento diz **o que o projeto é, o que ele não é e por quê**. Leia
+antes de propor uma mudança grande. As decisões estão registradas, uma por
+arquivo, em [`adr/`](adr/).
+
+## Objetivo
+
+Ser a forma mais **confiável** e **previsível** de validar, formatar e gerar
+documentos brasileiros em Python: pequena, sem dependências, tipada e com
+cada regra ligada à sua fonte oficial.
+
+## Princípios (em ordem de prioridade)
+
+1. **Correção antes de tudo.** Cada regra cita a fonte oficial e tem vetores de
+   teste tirados dela. Na dúvida entre ser tolerante e ser correto, seja correto.
+2. **Previsibilidade.** Funções puras, sem estado e sem I/O. A mesma entrada
+   sempre dá a mesma saída.
+3. **API pequena e igual para todo documento.** Quem aprendeu `cpf` já sabe usar
+   `cnpj`. Toda API nova precisa de um bom motivo, porque remover custa caro.
+4. **Zero dependências em tempo de execução.** Instalar o `brdocs` nunca pode
+   trazer outro pacote.
+5. **Privacidade por padrão (LGPD).** A biblioteca não guarda, não registra e
+   não envia dados, e as mensagens de erro não repetem o valor recebido.
+6. **Simplicidade.** O código deve ser lido por quem está aprendendo Python.
+   Desempenho só importa se um benchmark mostrar um problema real.
+
+## Não-objetivos
+
+O que o projeto **não** fará, para que o escopo não cresça sem controle:
+
+- **Consultar serviços externos** (Receita, Correios, APIs de CEP). Isso exige
+  rede, chaves e tratamento de falhas; cabe em outro pacote que use o `brdocs`.
+- **Dizer se um documento existe ou está ativo.** Só se ele é bem formado.
+- **Integrações específicas** (Django, Pydantic, pandas) como parte do pacote.
+  Elas ficam em `examples/`. Um extra opcional só será criado se houver
+  demanda real e o código não puder ficar no lado do usuário.
+- **Gerar números para uso real.** `generate` serve só para testes.
+- **Mascarar ou anonimizar** (ex.: `***.813.998-**`). Pode virar um módulo
+  próprio no futuro, mas não é validação.
+
+## Estrutura
+
+```
+src/brdocs/
+├── __init__.py      # API pública: os módulos cpf, cnpj, cep, types
+├── types.py         # contrato (Protocol) que todo documento cumpre
+├── cpf.py           # um módulo por documento
+├── cnpj.py
+├── cep.py
+├── _utils.py        # normalização de entrada (interno)
+└── _deprecation.py  # aviso de descontinuação (interno)
+```
+
+Cada função pública segue o mesmo fluxo:
+
+```
+entrada (str com ou sem máscara)
+   └─> checar tamanho (≤ 64) e caracteres permitidos (_utils, ADR 0008)
+          └─> normalizar (_utils: só ASCII, sem pontuação, maiúsculas)
+          └─> conferir tamanho e casos especiais (sequências repetidas)
+                 └─> calcular dígitos verificadores (privado, por documento)
+                        └─> bool (is_valid) | str formatada (format)
+```
+
+**Por que módulos, e não classes?** Um documento não tem estado; `cpf.is_valid(x)`
+é mais simples que `CPF(x).is_valid()` e não cria objetos à toa. O contrato
+comum é garantido por `brdocs.types.Document` (um `Protocol`), checado pelo mypy,
+pelo pyright e por `tests/test_api.py`. Ver [ADR 0003](adr/0003-modulo-por-documento.md).
+
+## Como adicionar um documento
+
+1. Crie `src/brdocs/<doc>.py` com `__all__`, `is_valid`, `format` e, se fizer
+   sentido, `generate(masked=False, rng=None)`.
+2. Cite a fonte oficial no docstring do módulo e no comentário do cálculo.
+3. Exporte em `__init__.py` e acrescente em `tests/test_api.py`
+   (`PUBLIC_API`, `DOCUMENTS` e, se gerar, `GENERATABLE`).
+4. Escreva testes: casos fixos, vetores oficiais com link e propriedades
+   com hypothesis.
+5. Rode `mutmut run` e mate os mutantes sobreviventes (ou explique por que
+   são equivalentes).
+6. Atualize `README.md` e `CHANGELOG.md`.
+
+## Estratégia de testes
+
+| Camada | Onde | O que garante |
+|---|---|---|
+| Unitários (exemplos) | `tests/test_documents.py` | Casos válidos, inválidos e de borda. |
+| Vetores oficiais | `tests/test_official_vectors.py` | O cálculo bate, passo a passo, com o exemplo da Receita e do Serpro. |
+| Propriedades | `tests/test_properties.py` | Invariantes para milhares de entradas (hypothesis). |
+| Changelog | `tests/test_changelog.py` | Formato do CHANGELOG, ordem das versões e seção para a versão atual. |
+| Contrato e API | `tests/test_api.py` | Todo documento cumpre o protocolo; a API pública não muda por acidente. |
+| Documentação | doctests em `src/` | Os exemplos das docstrings funcionam. |
+| Exemplos | `tests/test_examples.py` | Os scripts de `examples/` rodam. |
+| Tipos | `tests/typing/` (mypy e pyright) | Os tipos públicos aceitam o uso certo e rejeitam o errado. |
+| Pacote (integração) | `tests/test_packaging.py` + job `package` | O wheel instalado num ambiente limpo traz `py.typed`, a versão certa e nenhuma dependência. |
+| Segurança | `tests/test_security.py` + job `security` | HTML, quebras de linha, bytes nulos e entradas gigantes são recusados; `pip-audit`, `zizmor` e regras S (bandit) do ruff. |
+| Mutação | `mutmut` (job semanal) | Os testes pegam erros de verdade, não só passam pelas linhas. |
+| Desempenho | `benchmarks/` | Referência para comparar antes e depois de uma mudança. |
+
+### Resultado dos testes de mutação (2026-12-15, após a revisão de segurança)
+
+282 mutantes: 275 mortos, 2 por *timeout* (laço infinito, também detectados) e
+5 sobreviventes **equivalentes**, isto é, que não mudam o comportamento e por
+isso nenhum teste pode matá-los:
+
+- `digits[0] * N` trocado por `digits[1] * N` na checagem de sequência repetida
+  (em `cpf.is_valid`, `cnpj.is_valid`, `cpf.generate`, `cnpj.generate`): se todos
+  os caracteres são iguais, o 1º e o 2º são o mesmo.
+- `or` trocado por `and` em `cnpj.is_valid` na checagem de tamanho: com tamanho
+  errado, `chars[12:]` nunca tem 2 caracteres e a comparação final dá `False`.
+- `cast(F, wrapper)` trocado por `cast(None, wrapper)`: `cast` não faz nada em
+  tempo de execução.
+
+Um sobrevivente **fora** desta lista indica um teste faltando.

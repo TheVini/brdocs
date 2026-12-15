@@ -1,0 +1,137 @@
+"""Testes de segurança: entradas maliciosas ou absurdas.
+
+Ver SECURITY.md e docs/adr/0008-entrada-estrita.md.
+"""
+
+import time
+
+import pytest
+from hypothesis import given
+from hypothesis import strategies as st
+
+from brdocs import cep, cnpj, cpf
+from brdocs._utils import MAX_INPUT_LENGTH
+
+VALID = {cpf: "158.813.998-03", cnpj: "12.ABC.345/01DE-35", cep: "01001-000"}
+DOCS = list(VALID)
+ids = [m.__name__ for m in DOCS]
+
+WRAPPERS = [
+    "<b>{}</b>",  # HTML: seria guardado como XSS se o app salvasse o original
+    "<script>{}</script>",
+    "{}\n",  # quebra de linha: injeção em logs ou cabeçalhos
+    "{}\r\nSet-Cookie: x=1",
+    "{}\x00",  # byte nulo
+    "'; DROP TABLE clientes; -- {}",
+    "{}#",
+    "CPF: {}",
+    "{}​",  # espaço de largura zero
+]
+
+
+@pytest.mark.parametrize("doc", DOCS, ids=ids)
+@pytest.mark.parametrize("wrapper", WRAPPERS)
+def test_rejects_valid_number_wrapped_in_other_characters(doc, wrapper):
+    value = wrapper.format(VALID[doc])
+    assert doc.is_valid(value) is False
+    with pytest.raises(ValueError, match="caracteres não permitidos"):
+        doc.format(value)
+
+
+@pytest.mark.parametrize("doc", DOCS, ids=ids)
+def test_accepts_real_world_separators(doc):
+    value = VALID[doc]
+    for variant in (value, f"  {value}  ", value.replace("-", " "), f"\t{value}"):
+        assert doc.is_valid(variant), repr(variant)
+
+
+def test_accepts_non_breaking_space_from_copy_paste():
+    assert cpf.is_valid("158\u00a0813\u00a0998\u00a003")
+
+
+@pytest.mark.parametrize("doc", DOCS, ids=ids)
+def test_rejects_fullwidth_and_other_unicode_digits(doc):
+    fullwidth = VALID[doc].translate(
+        {ord(c): ord(c) + 0xFEE0 for c in "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"}
+    )
+    assert doc.is_valid(fullwidth) is False
+
+
+@pytest.mark.parametrize("doc", DOCS, ids=ids)
+def test_length_limit(doc):
+    padded = VALID[doc].center(MAX_INPUT_LENGTH)
+    assert len(padded) == MAX_INPUT_LENGTH
+    assert doc.is_valid(padded)
+    assert doc.is_valid(padded + " ") is False
+    with pytest.raises(ValueError, match="longo demais"):
+        doc.format(padded + " ")
+
+
+@pytest.mark.parametrize("doc", DOCS, ids=ids)
+def test_huge_input_is_rejected_fast(doc):
+    huge = "1" * 50_000_000  # 50 MB
+    start = time.perf_counter()
+    assert doc.is_valid(huge) is False
+    with pytest.raises(ValueError):
+        doc.format(huge)
+    # Sem o limite, isto levava ~0,5 s por chamada. Com ele, é instantâneo.
+    assert time.perf_counter() - start < 0.05
+
+
+@pytest.mark.parametrize("doc", DOCS, ids=ids)
+def test_error_messages_never_echo_input(doc):
+    secret = "<b>" + VALID[doc] + "</b>"
+    with pytest.raises(ValueError) as exc:
+        doc.format(secret)
+    assert VALID[doc] not in str(exc.value)
+    assert "<b>" not in str(exc.value)
+
+
+@given(st.text(min_size=1), st.sampled_from(DOCS))
+def test_any_disallowed_character_makes_input_invalid(text, doc):
+    allowed = set("0123456789 .-/\t\u00a0")
+    if doc is cnpj:
+        allowed |= set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz")
+    if set(text) - allowed:
+        assert doc.is_valid(VALID[doc] + text) is False
+
+
+@pytest.mark.parametrize("doc", DOCS, ids=ids)
+def test_format_accepts_input_at_exact_length_limit(doc):
+    padded = VALID[doc].center(MAX_INPUT_LENGTH)
+    assert doc.format(padded) == doc.format(VALID[doc])
+
+
+@pytest.mark.parametrize(
+    ("doc", "message"),
+    [
+        (
+            cpf,
+            "CPF contém caracteres não permitidos; "
+            "use só dígitos, espaços, '.', '-' e '/'.",
+        ),
+        (
+            cnpj,
+            "CNPJ contém caracteres não permitidos; "
+            "use só letras, dígitos, espaços, '.', '-' e '/'.",
+        ),
+        (
+            cep,
+            "CEP contém caracteres não permitidos; "
+            "use só dígitos, espaços, '.', '-' e '/'.",
+        ),
+    ],
+    ids=ids,
+)
+def test_disallowed_characters_message(doc, message):
+    with pytest.raises(ValueError) as exc:
+        doc.format(VALID[doc] + "#")
+    assert str(exc.value) == message
+
+
+def test_too_long_message():
+    with pytest.raises(ValueError) as exc:
+        cpf.format("1" * 65)
+    assert str(exc.value) == (
+        "CPF longo demais: a entrada pode ter no máximo 64 caracteres."
+    )

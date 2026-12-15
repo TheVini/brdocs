@@ -1,0 +1,26 @@
+"""Teste de tipos: não roda no pytest, é checado pelo mypy e pelo pyright.
+
+Se uma mudança quebrar os tipos públicos (por exemplo, ``is_valid`` deixar de
+retornar ``bool``), o CI falha aqui. As linhas com ``type: ignore`` e
+``pyright: ignore`` provam que usos errados continuam sendo apontados: se o
+erro sumir, o mypy acusa "unused type: ignore" (warn_unused_ignores).
+"""
+
+from __future__ import annotations
+
+import random
+
+from brdocs import cep, cnpj, cpf
+from brdocs.types import Document, GeneratableDocument
+
+# Os módulos cumprem os protocolos estaticamente.
+documents: list[Document] = [cpf, cnpj, cep]
+generators: list[GeneratableDocument] = [cpf, cnpj]
+
+ok: bool = cpf.is_valid("158.813.998-03")
+masked: str = cnpj.format("12abc34501de35")
+generated: str = cnpj.generate(alphanumeric=True, masked=True, rng=random.Random(1))
+
+# Usos errados que o type checker precisa rejeitar.
+not_a_str: int = cpf.format("15881399803")  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
+cep_cannot_generate: GeneratableDocument = cep  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]

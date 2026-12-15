@@ -1,0 +1,62 @@
+"""Vetores de teste tirados das fontes oficiais.
+
+Cada caso cita a fonte. Se a Receita ou o Serpro publicarem novos exemplos,
+acrescente aqui com o link.
+
+- RFB: https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/cnpj/cnpj-alfanumerico.pdf
+- Serpro: https://serpro.gov.br/menu/noticias/videos/calculodvcnpjalfanaumerico.pdf
+"""
+
+import pytest
+
+from brdocs import cnpj
+from brdocs.cnpj import _FIRST_WEIGHTS, _SECOND_WEIGHTS, _check_digit, _value
+
+# Serpro, tabela de conversão do exemplo: valor = ASCII - 48.
+SERPRO_CHAR_VALUES = {
+    "0": 0, "1": 1, "2": 2, "3": 3, "4": 4, "5": 5,
+    "A": 17, "B": 18, "C": 19, "D": 20, "E": 21, "Z": 42,
+}  # fmt: skip
+
+
+@pytest.mark.parametrize(("char", "expected"), SERPRO_CHAR_VALUES.items())
+def test_character_values(char, expected):
+    assert _value(char) == expected
+
+
+def test_weights_match_serpro():
+    assert _FIRST_WEIGHTS == (5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
+    assert _SECOND_WEIGHTS == (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
+
+
+def test_rfb_worked_example_step_by_step():
+    # RFB, pergunta 14: base 12ABC34501DE.
+    base = "12ABC34501DE"
+    first_sum = sum(_value(c) * w for c, w in zip(base, _FIRST_WEIGHTS))
+    assert first_sum == 459
+    assert first_sum % 11 == 8
+    assert _check_digit(base, _FIRST_WEIGHTS) == "3"  # 11 - 8
+
+    second_sum = sum(_value(c) * w for c, w in zip(base + "3", _SECOND_WEIGHTS))
+    assert second_sum == 424
+    assert second_sum % 11 == 6
+    assert _check_digit(base + "3", _SECOND_WEIGHTS) == "5"  # 11 - 6
+
+
+def test_rfb_example_is_valid():
+    assert cnpj.is_valid("12.ABC.345/01DE-35")
+
+
+@pytest.mark.parametrize("rest", [0, 1])
+def test_serpro_rest_zero_or_one_gives_zero(rest):
+    # Serpro: "Se o resto da divisão for igual a 1 ou 0, o dígito será 0".
+    # Procura bases cuja soma ponderada deixa esse resto e confere o DV.
+    bases = [f"{n:012d}" for n in range(1, 200)]
+    matching = [
+        b
+        for b in bases
+        if sum(_value(c) * w for c, w in zip(b, _FIRST_WEIGHTS)) % 11 == rest
+    ]
+    assert matching
+    for base in matching:
+        assert _check_digit(base, _FIRST_WEIGHTS) == "0"

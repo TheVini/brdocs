@@ -1,0 +1,208 @@
+"""Testes de exemplo (casos fixos) para CPF, CNPJ e CEP.
+
+Todos os números usados aqui foram gerados pela própria biblioteca com
+semente fixa (ou são o exemplo oficial da Receita). Nenhum é de pessoa
+ou empresa real conhecida (LGPD).
+"""
+
+import random
+
+import pytest
+
+from brdocs import cep, cnpj, cpf
+
+NOT_STRINGS = [None, 15881399803, 1.5, b"15881399803", ["158.813.998-03"]]
+
+
+class TestCPF:
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "158.813.998-03",
+            "15881399803",
+            " 158 813 998 03 ",
+            "158.813.998/03",
+            "\t158.813.998-03\t",
+            "698.797.309-17",
+            "114.170.753-50",
+        ],
+    )
+    def test_valid(self, value):
+        assert cpf.is_valid(value)
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "158.813.998-04",  # 2º DV errado
+            "158.813.998-13",  # 1º DV errado
+            "111.111.111-11",  # todos iguais: passa no cálculo, mas é inválido
+            "000.000.000-00",
+            "1588139980",  # 10 dígitos
+            "158813998033",  # 12 dígitos
+            "",
+            "abc",
+            "١٥٨٨١٣٩٩٨٠٣",  # dígitos arábicos não são aceitos
+        ],
+    )
+    def test_invalid(self, value):
+        assert not cpf.is_valid(value)
+
+    @pytest.mark.parametrize("value", NOT_STRINGS)
+    def test_is_valid_never_raises(self, value):
+        assert cpf.is_valid(value) is False
+
+    def test_format(self):
+        assert cpf.format("15881399803") == "158.813.998-03"
+        assert cpf.format("158.813.998-03") == "158.813.998-03"
+
+    def test_format_does_not_check_digits(self):
+        # Documentado: format só confere o tamanho.
+        assert cpf.format("15881399804") == "158.813.998-04"
+
+    @pytest.mark.parametrize("value", ["123", "", "158813998033"])
+    def test_format_wrong_length(self, value):
+        with pytest.raises(ValueError, match="CPF deve ter 11 dígitos"):
+            cpf.format(value)
+
+    def test_format_error_does_not_leak_value(self):
+        with pytest.raises(ValueError) as exc:
+            cpf.format("1588139980")
+        assert "1588139980" not in str(exc.value)
+
+    def test_format_type_error(self):
+        with pytest.raises(
+            TypeError, match=r"^CPF deve ser informado como str, não int$"
+        ):
+            cpf.format(15881399803)  # type: ignore[arg-type]
+
+    def test_generate_is_reproducible(self):
+        assert cpf.generate(rng=random.Random(2026)) == "15881399803"
+
+    def test_generate_masked(self):
+        value = cpf.generate(masked=True, rng=random.Random(2026))
+        assert value == "158.813.998-03"
+
+    def test_generate_skips_repeated_base(self):
+        class FakeRandom(random.Random):
+            """Devolve 9 zeros (base repetida) e depois a base de 2026."""
+
+            def __init__(self):
+                super().__init__()
+                self.values = iter([0] * 9 + [int(c) for c in "158813998"])
+
+            def randint(self, a, b):
+                return next(self.values)
+
+        assert cpf.generate(rng=FakeRandom()) == "15881399803"
+
+    def test_generate_without_rng(self):
+        assert cpf.is_valid(cpf.generate())
+
+
+class TestCNPJ:
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "12.ABC.345/01DE-35",  # exemplo oficial da Receita Federal
+            "12ABC34501DE35",
+            "12.abc.345/01de-35",  # minúsculas são aceitas
+            "88.447.294/0557-13",
+            "88447294055713",
+            "X6.RU9.UE7/TUYG-08",
+            "ZP.JZW.UPR/CIH0-69",
+        ],
+    )
+    def test_valid(self, value):
+        assert cnpj.is_valid(value)
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "12.ABC.345/01DE-36",  # 2º DV errado
+            "12.ABC.345/01DE-3A",  # DV com letra
+            "12.ABC.345/01DE-A5",
+            "88.447.294/0557-12",
+            "00.000.000/0000-00",
+            "AA.AAA.AAA/AAAA-AA",
+            "1234567800019",  # 13 caracteres
+            "",
+            "12.ÁBC.345/01DE-35",  # letra acentuada não é aceita
+        ],
+    )
+    def test_invalid(self, value):
+        assert not cnpj.is_valid(value)
+
+    @pytest.mark.parametrize("value", NOT_STRINGS)
+    def test_is_valid_never_raises(self, value):
+        assert cnpj.is_valid(value) is False
+
+    def test_format(self):
+        assert cnpj.format("88447294055713") == "88.447.294/0557-13"
+        assert cnpj.format("12abc34501de35") == "12.ABC.345/01DE-35"
+
+    @pytest.mark.parametrize("value", ["123", "", "884472940557133"])
+    def test_format_wrong_length(self, value):
+        with pytest.raises(ValueError, match="CNPJ deve ter 14 caracteres"):
+            cnpj.format(value)
+
+    def test_format_type_error(self):
+        with pytest.raises(TypeError, match=r"^CNPJ deve ser .* str, não NoneType$"):
+            cnpj.format(None)  # type: ignore[arg-type]
+
+    def test_generate_is_reproducible(self):
+        value = cnpj.generate(masked=True, rng=random.Random(7))
+        assert value == "52.601.815/9083-69"
+
+    def test_generate_numeric_has_only_digits(self):
+        rng = random.Random(1)
+        for _ in range(50):
+            assert cnpj.generate(rng=rng).isdigit()
+
+    def test_generate_alphanumeric_has_letters(self):
+        rng = random.Random(1)
+        values = [cnpj.generate(alphanumeric=True, rng=rng) for _ in range(50)]
+        assert any(not v[:12].isdigit() for v in values)
+        assert all(v[12:].isdigit() for v in values)
+
+    def test_generate_skips_repeated_base(self):
+        class FakeRandom(random.Random):
+            """Devolve uma base repetida e depois uma base qualquer."""
+
+            def __init__(self):
+                super().__init__()
+                self.values = iter("0" * 12 + "526018159083")
+
+            def choice(self, seq):
+                return next(self.values)
+
+        assert cnpj.generate(rng=FakeRandom()) == "52601815908369"
+
+    def test_generate_without_rng(self):
+        assert cnpj.is_valid(cnpj.generate(alphanumeric=True))
+
+
+class TestCEP:
+    @pytest.mark.parametrize("value", ["01001-000", "01001000", " 01001 000 "])
+    def test_valid(self, value):
+        assert cep.is_valid(value)
+
+    @pytest.mark.parametrize("value", ["0100", "010010000", "00000-000", "", "abc"])
+    def test_invalid(self, value):
+        assert not cep.is_valid(value)
+
+    @pytest.mark.parametrize("value", NOT_STRINGS)
+    def test_is_valid_never_raises(self, value):
+        assert cep.is_valid(value) is False
+
+    def test_format(self):
+        assert cep.format("01001000") == "01001-000"
+
+    def test_format_wrong_length(self):
+        with pytest.raises(ValueError, match="CEP deve ter 8 dígitos"):
+            cep.format("0100")
+
+    def test_format_type_error(self):
+        with pytest.raises(
+            TypeError, match=r"^CEP deve ser informado como str, não int$"
+        ):
+            cep.format(1001000)  # type: ignore[arg-type]

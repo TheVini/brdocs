@@ -1,0 +1,75 @@
+# Changelog
+
+Todas as mudanças que afetam quem **usa** o `brdocs` ficam registradas aqui,
+da mais recente para a mais antiga. Mudanças internas (CI, ferramentas,
+refatorações sem efeito visível) não entram.
+
+O formato segue o [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/)
+e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/),
+conforme a [política de versionamento](VERSIONAMENTO.md).
+
+Cada versão usa só estas seções, nesta ordem: **Adicionado**, **Alterado**,
+**Descontinuado**, **Removido**, **Corrigido** e **Segurança**. Toda entrada
+em **Alterado** ou **Removido** que possa quebrar código existente começa com
+**QUEBRA:** e diz como migrar. O teste `tests/test_changelog.py` confere este
+formato.
+
+> Nenhuma versão foi publicada no PyPI ainda.
+
+## [Não lançado]
+
+## [0.2.0] - 2026-12-15
+
+### Adicionado
+
+- Módulo `brdocs.types` com os protocolos `Document` e `GeneratableDocument`:
+  o contrato que todo documento cumpre, útil para escrever código genérico e
+  tipado (`def normalizar(doc: Document, valor: str)`).
+- Docstrings com exemplos executáveis em todas as funções públicas.
+- Pasta `examples/` com 7 exemplos: formulário, planilha CSV, dados de teste,
+  CNPJ alfanumérico, pandas e Pydantic.
+- Política de versionamento e de descontinuação em `VERSIONAMENTO.md`.
+
+### Alterado
+
+- **QUEBRA:** entrada estrita. `is_valid` retorna `False` e `format` lança
+  `ValueError` quando a entrada tem caracteres além de dígitos (e letras, no
+  CNPJ), espaços, `.`, `-` e `/`, ou mais de 64 caracteres. Antes,
+  `"CPF: 158.813.998-03"` era aceito. **Como migrar:** remova rótulos e
+  outros textos antes de validar. Ver a seção Segurança.
+- Mensagens de erro de `format` explicam o problema ("CPF deve ter 11
+  dígitos, mas a entrada tem 3.") e nunca repetem o valor recebido.
+- `format` lança `TypeError` com mensagem clara quando a entrada não é `str`
+  (antes era um erro interno do módulo `re`).
+- `is_valid` declara `value: object` em vez de `str`, refletindo que aceita
+  qualquer entrada. Compatível com o código existente.
+
+### Corrigido
+
+- `is_valid` não lança mais exceção quando a entrada não é `str` (ex.: `None`
+  ou `int`); agora retorna `False`, como documentado.
+- Dígitos de outros alfabetos (ex.: `"٣"`) não são mais aceitos como dígitos.
+
+### Segurança
+
+- Entradas como `"<b>158.813.998-03</b>"` ou `"158.813.998-03\n"` eram
+  válidas. Quem guardasse o texto original, em vez do resultado de `format`,
+  podia guardar HTML (XSS) ou quebras de linha (injeção em logs). Agora são
+  recusadas.
+- Entradas gigantes (megabytes) eram processadas inteiras; agora são
+  recusadas antes de qualquer processamento.
+
+## [0.1.0] - 2026-12-15
+
+### Adicionado
+
+- Primeira versão: CPF, CNPJ (numérico e alfanumérico) e CEP, com
+  `is_valid`, `format` e `generate`.
+
+<!--
+Links de comparação: ative quando o repositório estiver no GitHub,
+trocando <usuario> pelo seu usuário.
+[Não lançado]: https://github.com/<usuario>/brdocs/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/<usuario>/brdocs/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/<usuario>/brdocs/releases/tag/v0.1.0
+-->

@@ -1,0 +1,127 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "brdocs"
+dynamic = ["version"]
+description = "Validação, formatação e geração de documentos brasileiros (CPF, CNPJ alfanumérico, CEP). Sem dependências."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Vinicius" }]
+keywords = ["cpf", "cnpj", "cnpj-alfanumerico", "cep", "brasil", "brazil", "validation", "documentos"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Natural Language :: Portuguese (Brazilian)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Libraries",
+    "Typing :: Typed",
+]
+dependencies = []
+
+# Ajuste as URLs quando o repositório for publicado no GitHub.
+# [project.urls]
+# Homepage = "https://github.com/<usuario>/brdocs"
+# Issues = "https://github.com/<usuario>/brdocs/issues"
+# Changelog = "https://github.com/<usuario>/brdocs/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7",
+    "pytest-cov>=4",
+    "hypothesis>=6",
+    "ruff>=0.6",
+    "mypy>=1.8",
+    "pyright>=1.1.380",
+    "pre-commit>=3",
+]
+# Ferramentas mais pesadas, usadas em jobs separados do CI.
+bench = ["pytest-benchmark>=4"]
+mutation = ["mutmut>=3"]
+
+[tool.hatch.version]
+path = "src/brdocs/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/brdocs"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "src"]
+addopts = [
+    "--doctest-modules",
+    "--import-mode=importlib",
+    "--cov=brdocs",
+    "--cov-report=term-missing",
+]
+# Qualquer aviso emitido durante os testes vira erro: a biblioteca nunca
+# pode chamar código descontinuado (dela mesma ou do Python).
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
+
+[tool.mypy]
+strict = true
+warn_unused_ignores = true
+files = ["src", "tests/typing"]
+
+[tool.pyright]
+include = ["src", "tests/typing"]
+pythonVersion = "3.9"
+typeCheckingMode = "strict"
+reportUnnecessaryTypeIgnoreComment = "error"
+enableTypeIgnoreComments = false
+
+[tool.mutmut]
+# Testes de mutação: o mutmut altera o código (troca < por <=, 11 por 12...)
+# e confere se algum teste falha. Mutante que sobrevive = teste faltando.
+source_paths = ["src/brdocs/"]
+# Os exemplos rodam em subprocesso (não veem o mutante) e só deixariam
+# tudo mais lento; os benchmarks não verificam resultado.
+pytest_add_cli_args = [
+    "--no-cov",
+    "--ignore=tests/test_examples.py",
+    "--ignore=tests/test_packaging.py",
+]
+pytest_add_cli_args_test_selection = ["tests/"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py39"
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F",  # pycodestyle e pyflakes
+    "I",            # ordem dos imports
+    "UP",           # sintaxe moderna para a versão mínima
+    "B",            # bugbear: armadilhas comuns
+    "SIM",          # simplificações
+    "A",            # nomes que sombreiam built-ins
+    "D",            # docstrings (estilo Google)
+    "S",            # bandit: problemas de segurança
+    "RUF",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# assert é o jeito do pytest; random e subprocess são usados de propósito.
+"tests/**" = ["D", "S101", "S311", "S603"]
+"examples/**" = ["D", "S311"]
+"benchmarks/**" = ["D", "S311"]

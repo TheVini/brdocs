@@ -1,0 +1,35 @@
+name: Relatar um bug
+description: Algo não funciona como deveria.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por reportar! **Não cole CPFs ou CNPJs reais.** Use
+        `cpf.generate()` / `cnpj.generate()` para criar um número de exemplo.
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu
+      description: Código mínimo que reproduz o problema e o resultado obtido.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: O que você esperava
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versões
+      description: "Saída de: python -c \"import brdocs, sys; print(brdocs.__version__, sys.version)\""
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Fonte oficial (se for erro de regra)
+      description: Link da Receita Federal, Correios ou outro órgão que define a regra.

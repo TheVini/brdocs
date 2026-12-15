@@ -1,0 +1,21 @@
+name: Sugerir melhoria ou novo documento
+description: Nova função, novo documento (ex.: PIS, título de eleitor) ou melhoria.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Qual problema isso resolve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Como você imagina a API
+      description: Novos documentos seguem o padrão `is_valid`, `format` e, se fizer sentido, `generate`.
+      render: python
+  - type: input
+    id: source
+    attributes:
+      label: Fonte oficial da regra
+      description: Link do órgão que define o documento e o cálculo.

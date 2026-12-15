@@ -130,3 +130,7 @@ mypy && pyright
 ```
 
 Licença [MIT](LICENSE).
+
+## Autor
+
+Criado por Vinicius. Conecte-se no [LinkedIn](https://www.linkedin.com/in/vinicius-g-9364885a/).
