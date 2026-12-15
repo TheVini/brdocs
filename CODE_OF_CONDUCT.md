@@ -18,9 +18,16 @@ permissão (o que inclui CPFs e CNPJs reais).
 
 ## Como reportar
 
-Comportamentos inaceitáveis podem ser reportados em particular ao mantenedor
-pelo e-mail **[CONTATO A DEFINIR]**. Toda denúncia será analisada com
-sigilo, e quem reportar não sofrerá retaliação.
+Este projeto ainda não tem um e-mail de contato. Por enquanto, reporte
+comportamentos inaceitáveis de uma destas formas:
+
+- **Em comentários, issues e pull requests:** use a opção *Report content* do
+  próprio GitHub (menu `...` do comentário), que envia a denúncia ao GitHub.
+- **Abrindo uma issue** neste repositório, quando o caso puder ser tratado em
+  público. Não inclua dados pessoais de ninguém.
+
+Toda denúncia será analisada, e quem reportar não sofrerá retaliação. Quando um
+canal privado for criado, ele será indicado aqui.
 
 ## Consequências
 
