@@ -10,7 +10,7 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
-authors = [{ name = "Vinicius" }]
+authors = [{ name = "Vinicius Gomes de Barros" }]
 keywords = ["cpf", "cnpj", "cnpj-alfanumerico", "cep", "brasil", "brazil", "validation", "documentos"]
 classifiers = [
     "Development Status :: 3 - Alpha",
