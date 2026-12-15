@@ -32,12 +32,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Matriz reduzida para o CI ficar rápido: só o Python mais antigo e o
-        # mais novo suportados, em Linux e Windows. O macOS ficou de fora porque
-        # os runners gratuitos dele têm fila longa. Para voltar, reponha
-        # `macos-latest` em `os` e as versões 3.11, 3.12 e 3.13 em `python-version`.
+        # O macOS ficou de fora porque os runners gratuitos dele têm fila longa
+        # (o plano gratuito roda só 5 jobs de macOS ao mesmo tempo). Para
+        # voltar, reponha `macos-latest` na lista `os`.
         os: [ubuntu-latest, windows-latest]
-        python-version: ["3.10", "3.14"]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
