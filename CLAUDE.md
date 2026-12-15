@@ -124,6 +124,26 @@ todo sobrevivente que não esteja na lista de equivalentes em
   workflows.
 - Nunca use `eval`, `exec`, `pickle`, `subprocess` ou I/O no pacote.
 
+## Publicação no PyPI
+
+Só com pedido explícito (regra de trabalho 2). Ao preparar ou fazer uma
+publicação, siga os
+[Termos de Serviço](https://policies.python.org/pypi.org/Terms-of-Service/) e a
+Política de Uso Aceitável do PyPI:
+
+- Publique só conteúdo próprio ou com licença compatível com a MIT, e cite a
+  origem de qualquer trecho de terceiros.
+- Nada de dados pessoais reais, tokens ou segredos no código, nos testes, nos
+  exemplos nem no pacote (ver "Cuidados").
+- Use Trusted Publishing, sem token salvo, e nunca compartilhe tokens de API.
+- A conta no PyPI é de uma pessoa e é só dela: não crie contas nem automações
+  em nome do autor, e não faça requisições abusivas à API.
+- Não escolha nome parecido com o de outro projeto do PyPI.
+- O pacote só valida números e não faz criptografia; se isso mudar, reveja as
+  regras de exportação dos Termos.
+- Confira o que vai no pacote com `python -m build` e `twine check --strict
+  dist/*` antes de publicar.
+
 ## Cuidados
 
 - LGPD: nunca registrar, imprimir nem enviar dados pessoais reais. Nos
