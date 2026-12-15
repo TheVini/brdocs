@@ -1,7 +1,7 @@
 # brdocs
 
-<!-- Ative depois de publicar (troque <usuario> pelo seu usuário do GitHub):
-[![CI](https://github.com/<usuario>/brdocs/actions/workflows/ci.yml/badge.svg)](https://github.com/<usuario>/brdocs/actions/workflows/ci.yml)
+[![CI](https://github.com/TheVini/brdocs/actions/workflows/ci.yml/badge.svg)](https://github.com/TheVini/brdocs/actions/workflows/ci.yml)
+<!-- Ative depois de publicar no PyPI:
 [![PyPI](https://img.shields.io/pypi/v/brdocs)](https://pypi.org/project/brdocs/)
 -->
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
