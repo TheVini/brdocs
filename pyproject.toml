@@ -54,6 +54,11 @@ path = "src/brdocs/__init__.py"
 [tool.hatch.build.targets.wheel]
 packages = ["src/brdocs"]
 
+# Arquivos só do repositório (CI, instruções para IAs, documentação interna)
+# não precisam ir no pacote publicado no PyPI.
+[tool.hatch.build.targets.sdist]
+exclude = ["/.github", "/.pre-commit-config.yaml", "/CLAUDE.md", "/docs"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests", "src"]
 addopts = [
