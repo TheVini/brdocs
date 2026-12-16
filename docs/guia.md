@@ -13,6 +13,7 @@ from brdocs import (
     cns,
     cpf,
     pis,
+    pix_aleatoria,
     placa,
     renavam,
     titulo_eleitor,
@@ -52,6 +53,7 @@ cns.is_valid("158 8139 9869 0000")  # True (Cartão Nacional de Saúde)
 titulo_eleitor.is_valid("6908 4709 2828")  # True (título de eleitor)
 certidao.is_valid("10453901552013100012021000012321")  # True (matrícula, 32 dígitos)
 boleto.is_valid("10499.00127 00200.001287 70000.000128 1 10990000016000")  # True
+pix_aleatoria.is_valid("123e4567-e12b-12d1-a456-426655440000")  # True
 ```
 
 Se algum sistema seu ainda guarda o CNPJ como número, use

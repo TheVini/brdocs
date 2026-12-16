@@ -54,6 +54,7 @@ nav:
       - Título de eleitor: algoritmos/titulo_eleitor.md
       - Certidão: algoritmos/certidao.md
       - Boleto: algoritmos/boleto.md
+      - Chave Pix aleatória: algoritmos/pix_aleatoria.md
   - Referência da API: referencia.md
   - Projeto:
       - Versionamento: projeto/versionamento.md

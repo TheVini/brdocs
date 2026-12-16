@@ -82,6 +82,13 @@ formato.
   associados: as regras vêm da especificação de cobrança da Caixa, que diz
   segui-lo. Não tem `generate`, e os boletos de arrecadação (que começam com 8)
   não são suportados.
+- Módulo `brdocs.pix_aleatoria` para a chave Pix aleatória (UUID do DICT):
+  `is_valid`, `validate`, `format` (`8-4-4-4-12`, minúsculas) e `generate`
+  (UUID versão 4). Segue o formato do Manual Operacional do DICT do Banco
+  Central; aceita qualquer versão de UUID e qualquer caixa, porque o manual não
+  exige versão nem caixa. Só confere o formato, não se a chave existe. As
+  outras chaves Pix (CPF, CNPJ, telefone e e-mail) não entram: CPF e CNPJ já
+  têm módulo, e telefone e e-mail não têm regra única.
 
 ### Alterado
 

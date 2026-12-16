@@ -21,6 +21,7 @@ from brdocs import (
     cns,
     cpf,
     pis,
+    pix_aleatoria,
     placa,
     renavam,
     titulo_eleitor,
@@ -33,6 +34,7 @@ DOCUMENTS = [
     cnpj,
     cep,
     pis,
+    pix_aleatoria,
     placa,
     renavam,
     cnh,
@@ -40,8 +42,20 @@ DOCUMENTS = [
     titulo_eleitor,
     certidao,
     boleto,
+    pix_aleatoria,
 ]
-GENERATABLE = [cpf, cnpj, pis, placa, renavam, cnh, cns, titulo_eleitor, certidao]
+GENERATABLE = [
+    cpf,
+    cnpj,
+    pis,
+    placa,
+    renavam,
+    cnh,
+    cns,
+    titulo_eleitor,
+    certidao,
+    pix_aleatoria,
+]
 
 PUBLIC_API = {
     brdocs: [
@@ -55,6 +69,7 @@ PUBLIC_API = {
         "cpf",
         "exceptions",
         "pis",
+        "pix_aleatoria",
         "placa",
         "renavam",
         "titulo_eleitor",
@@ -77,6 +92,7 @@ PUBLIC_API = {
     titulo_eleitor: ["format", "generate", "is_valid", "validate"],
     certidao: ["format", "generate", "is_valid", "validate"],
     boleto: ["format", "is_valid", "validate"],
+    pix_aleatoria: ["format", "generate", "is_valid", "validate"],
     brdocs.types: ["Document", "GeneratableDocument"],
 }
 

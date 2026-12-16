@@ -20,6 +20,7 @@ from brdocs import (
     cns,
     cpf,
     pis,
+    pix_aleatoria,
     placa,
     renavam,
     titulo_eleitor,
@@ -39,6 +40,7 @@ SCANNERS = [
     (titulo_eleitor, "only_digits"),
     (certidao, "only_digits"),
     (boleto, "only_digits"),
+    (pix_aleatoria, "only_alnum"),
 ]
 HUGE = "1" * (MAX_INPUT_LENGTH + 1)
 VERY_HUGE = "1" * 10_000_000

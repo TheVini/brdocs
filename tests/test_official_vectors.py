@@ -7,6 +7,9 @@ acrescente aqui com o link.
 - Serpro: https://serpro.gov.br/menu/noticias/videos/calculodvcnpjalfanaumerico.pdf
 - Caixa, especificação do código de barras de cobrança (padrão Febraban):
   https://tdn.totvs.com.br/download/attachments/271849056/EspecificacaoCodBarrasCobranca_11posicoes_NN.pdf
+- BCB, Manual Operacional do DICT 8.5 (formato 8-4-4-4-12, RFC 4122) e Manual
+  de Padrões para Iniciação do Pix 2.10.0, seção 2.5.1 (exemplo):
+  https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf
 - Contran, Resolução 886/2021 (CNH), Art. 4º:
   https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao8862021F.pdf/@@display-file/file
 - Contran, Resolução 969/2022 (placas), anexos:
@@ -15,7 +18,7 @@ acrescente aqui com o link.
 
 import pytest
 
-from brdocs import boleto, cnh, cnpj, placa, titulo_eleitor
+from brdocs import boleto, cnh, cnpj, pix_aleatoria, placa, titulo_eleitor
 from brdocs.cnpj import _FIRST_WEIGHTS, _SECOND_WEIGHTS, _check_digit, _value
 
 # Serpro, tabela de conversão do exemplo: valor = ASCII - 48.
@@ -137,3 +140,12 @@ def test_caixa_boleto_example():
     # Os quatro primeiros e os 39 últimos dígitos do código de barras.
     barcode = "10491109900000160009001200200001287000000012"
     assert boleto._mod11(barcode[:4] + barcode[5:]) == 1
+
+
+def test_bcb_pix_random_key_example():
+    # Manual de Padrões para Iniciação do Pix, seção 2.5.1: a chave aleatória
+    # é codificada com pontuação, "123e4567-e12b-12d1-a456-426655440000".
+    example = "123e4567-e12b-12d1-a456-426655440000"
+    assert pix_aleatoria.is_valid(example)
+    assert pix_aleatoria.format(example) == example
+    assert len(example) == 36

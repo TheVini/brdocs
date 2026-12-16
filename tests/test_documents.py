@@ -18,6 +18,7 @@ from brdocs import (
     cns,
     cpf,
     pis,
+    pix_aleatoria,
     placa,
     renavam,
     titulo_eleitor,
@@ -1207,6 +1208,93 @@ class TestBoleto:
         with pytest.raises(ValueError) as exc:
             boleto.validate(BOLETO_LINHA[:-1] + "1")
         assert str(exc.value) == "Boleto com dígito verificador incorreto."
+
+
+# Exemplo do Manual de Padrões para Iniciação do Pix do Banco Central (versão 1
+# do UUID; o manual não exige a versão 4).
+PIX_MANUAL = "123e4567-e12b-12d1-a456-426655440000"
+PIX_COMPACT = "123e4567e12b12d1a456426655440000"
+
+
+class TestPixAleatoria:
+    @pytest.mark.parametrize(
+        "value",
+        [
+            PIX_MANUAL,
+            PIX_COMPACT,
+            PIX_MANUAL.upper(),
+            "f38b2ffc-80a4-4f5a-91c9-bc701e7ea419",  # random.Random(2026)
+            f"  {PIX_MANUAL} ",
+            "00000000-0000-0000-0000-000000000000",
+        ],
+    )
+    def test_valid(self, value):
+        assert pix_aleatoria.is_valid(value)
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "123e4567-e12b-12d1-a456-42665544000",  # 31 dígitos
+            "123e4567-e12b-12d1-a456-4266554400000",  # 33 dígitos
+            "123e4567-e12b-12d1-a456-42665544000g",  # g não é hexadecimal
+            "123e4567-e12b-12d1-a456-42665544000٣",  # dígito arábico
+            "",
+            "abc",
+            "<b>" + PIX_MANUAL + "</b>",
+        ],
+    )
+    def test_invalid(self, value):
+        assert not pix_aleatoria.is_valid(value)
+
+    @pytest.mark.parametrize("value", NOT_STRINGS)
+    def test_is_valid_never_raises(self, value):
+        assert pix_aleatoria.is_valid(value) is False
+
+    def test_format_always_gives_lowercase_with_hyphens(self):
+        assert pix_aleatoria.format(PIX_COMPACT) == PIX_MANUAL
+        assert pix_aleatoria.format(PIX_MANUAL.upper()) == PIX_MANUAL
+        assert pix_aleatoria.format(f" {PIX_MANUAL} ") == PIX_MANUAL
+
+    def test_validate_gives_the_compact_lowercase_form(self):
+        assert pix_aleatoria.validate(PIX_MANUAL.upper()) == PIX_COMPACT
+        assert pix_aleatoria.validate(PIX_MANUAL) == PIX_COMPACT
+
+    @pytest.mark.parametrize("value", ["123", "", "1" * 33])
+    def test_format_wrong_length(self, value):
+        with pytest.raises(ValueError, match="deve ter 32 dígitos hexadecimais"):
+            pix_aleatoria.format(value)
+
+    def test_format_not_hex(self):
+        with pytest.raises(ValueError, match="só dígitos hexadecimais"):
+            pix_aleatoria.format("g" * 32)
+
+    def test_error_does_not_leak_value(self):
+        with pytest.raises(ValueError) as exc:
+            pix_aleatoria.validate("segredo-segredo-segredo-segredo-1234")
+        assert "segredo" not in str(exc.value)
+
+    def test_format_type_error(self):
+        with pytest.raises(
+            TypeError,
+            match=r"^Chave Pix aleatória deve ser informado como str, não int$",
+        ):
+            pix_aleatoria.format(123)  # type: ignore[arg-type]
+
+    def test_generate_is_reproducible(self):
+        assert pix_aleatoria.generate(rng=random.Random(1)) == (
+            "cd613e30d8f14adf91b7584a2265b1f5"
+        )
+        assert pix_aleatoria.generate(masked=True, rng=random.Random(2026)) == (
+            "f38b2ffc-80a4-4f5a-91c9-bc701e7ea419"
+        )
+
+    def test_generate_makes_version_4_uuids(self):
+        rng = random.Random(0)
+        for _ in range(200):
+            key = pix_aleatoria.generate(masked=True, rng=rng)
+            assert key[14] == "4"  # versão
+            assert key[19] in "89ab"  # variante da RFC 4122
+            assert key == key.lower()
 
 
 class TestLeadingZeroRecipe:

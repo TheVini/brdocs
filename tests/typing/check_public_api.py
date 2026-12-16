@@ -19,6 +19,7 @@ from brdocs import (
     cns,
     cpf,
     pis,
+    pix_aleatoria,
     placa,
     renavam,
     titulo_eleitor,
@@ -39,6 +40,7 @@ documents: list[Document] = [
     titulo_eleitor,
     certidao,
     boleto,
+    pix_aleatoria,
 ]
 generators: list[GeneratableDocument] = [
     cpf,
@@ -50,6 +52,7 @@ generators: list[GeneratableDocument] = [
     cns,
     titulo_eleitor,
     certidao,
+    pix_aleatoria,
 ]
 
 ok: bool = cpf.is_valid("158.813.998-03")

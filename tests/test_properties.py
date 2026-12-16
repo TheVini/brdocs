@@ -5,6 +5,7 @@ procura uma que quebre a propriedade.
 """
 
 import random
+import uuid
 
 from hypothesis import given
 from hypothesis import strategies as st
@@ -18,6 +19,7 @@ from brdocs import (
     cns,
     cpf,
     pis,
+    pix_aleatoria,
     placa,
     renavam,
     titulo_eleitor,
@@ -248,6 +250,15 @@ def test_changing_one_certidao_check_digit_invalidates(seed, position, delta):
 
 
 @given(seeds, st.booleans())
+def test_generated_pix_key_is_valid(seed, masked):
+    value = pix_aleatoria.generate(masked=masked, rng=random.Random(seed))
+    assert pix_aleatoria.is_valid(value)
+    assert pix_aleatoria.is_valid(value.upper())
+    assert pix_aleatoria.format(value) == pix_aleatoria.format(value.replace("-", ""))
+    assert uuid.UUID(pix_aleatoria.format(value)).version == 4
+
+
+@given(seeds, st.booleans())
 def test_generated_cnh_is_valid(seed, masked):
     value = cnh.generate(masked=masked, rng=random.Random(seed))
     assert cnh.is_valid(value)
@@ -341,6 +352,7 @@ def test_is_valid_never_raises_on_any_text(text):
         titulo_eleitor,
         certidao,
         boleto,
+        pix_aleatoria,
     ):
         assert module.is_valid(text) in (True, False)
 

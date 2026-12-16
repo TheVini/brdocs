@@ -16,6 +16,7 @@ from brdocs import (
     cns,
     cpf,
     pis,
+    pix_aleatoria,
     placa,
     renavam,
     titulo_eleitor,
@@ -41,6 +42,7 @@ TITULO = titulo_eleitor.generate(rng=random.Random(2026))
 CERTIDAO = certidao.generate(rng=random.Random(2026))
 # Exemplo da especificação da Caixa, sem separadores.
 BOLETO = "10499001270020000128770000000128110990000016000"
+PIX = pix_aleatoria.generate(rng=random.Random(2026))
 DOCS = {
     cpf: CPF,
     cnpj: CNPJ,
@@ -53,6 +55,7 @@ DOCS = {
     titulo_eleitor: TITULO,
     certidao: CERTIDAO,
     boleto: BOLETO,
+    pix_aleatoria: PIX,
 }
 ids = [m.__name__ for m in DOCS]
 
@@ -137,6 +140,8 @@ def test_wrong_check_digit(doc):
         (placa, "ABCD234", "fora do padrão"),
         (placa, "ABC12D4", "fora do padrão"),
         (placa, "1234567", "fora do padrão"),
+        (pix_aleatoria, "g" * 32, "dígitos hexadecimais"),
+        (pix_aleatoria, "123e4567-e12b-12d1-a456-42665544000z", "dígitos hexadecimais"),
     ],
 )
 def test_invalid_format(doc, value, message):
@@ -203,6 +208,7 @@ BAD_VALUES = {
         with_wrong_check_digit(CERTIDAO),
     ],
     boleto: ["<b>SEGREDO</b>", "7" * 47, "5" * 65, with_wrong_check_digit(BOLETO)],
+    pix_aleatoria: ["<b>SEGREDO</b>", "7" * 31, "5" * 65, "g" * 32],
 }
 
 
