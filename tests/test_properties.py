@@ -9,7 +9,7 @@ import random
 from hypothesis import given
 from hypothesis import strategies as st
 
-from brdocs import cep, cnpj, cpf, pis, placa
+from brdocs import cep, cnpj, cpf, pis, placa, renavam
 
 seeds = st.integers(min_value=0, max_value=2**32)
 
@@ -79,6 +79,44 @@ def test_placa_format_and_validate_round_trip(seed, mercosul):
     assert placa.format(value.lower()) == placa.format(value)
 
 
+@given(seeds, st.booleans())
+def test_generated_renavam_is_valid(seed, masked):
+    value = renavam.generate(masked=masked, rng=random.Random(seed))
+    assert renavam.is_valid(value)
+    assert renavam.format(value) == value
+
+
+@given(seeds, st.integers(min_value=0, max_value=10), st.integers(1, 9))
+def test_changing_one_renavam_digit_only_collides_when_both_rests_give_zero(
+    seed, position, delta
+):
+    # Mesmo raciocínio do PIS: os pesos vão de 2 a 9 e 11 é primo, então trocar
+    # um dígito da base sempre muda o resto; o DV só fica igual quando o resto
+    # antigo e o novo são 0 ou 1 (os dois dão DV 0).
+    value = renavam.generate(rng=random.Random(seed))
+    changed = (int(value[position]) + delta) % 10
+    broken = value[:position] + str(changed) + value[position + 1 :]
+
+    def rest(number: str) -> int:
+        weights = (3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
+        return sum(int(d) * w for d, w in zip(number[:10], weights, strict=True)) % 11
+
+    if position == 10:
+        assert not renavam.is_valid(broken)
+    elif renavam.is_valid(broken):
+        assert rest(value) < 2
+        assert rest(broken) < 2
+
+
+@given(st.integers(min_value=1, max_value=10**9 - 1))
+def test_leading_zeros_do_not_change_the_renavam_check_digit(base9):
+    # Códigos antigos, de 9 dígitos, viram 11 com zeros à esquerda: os pesos
+    # dos zeros multiplicam 0, então o DV calculado é o mesmo.
+    base = f"{base9:08d}"[-8:]
+    old = base + renavam._check_digit(base.zfill(10))
+    assert renavam.is_valid(old.zfill(11)) or len(set(old.zfill(11))) == 1
+
+
 @given(seeds, st.booleans(), st.booleans())
 def test_generated_cnpj_is_valid(seed, alphanumeric, masked):
     rng = random.Random(seed)
@@ -135,7 +173,7 @@ def test_changing_one_cnpj_check_digit_invalidates(seed, position, delta):
 
 @given(st.text())
 def test_is_valid_never_raises_on_any_text(text):
-    for module in (cpf, cnpj, cep, pis, placa):
+    for module in (cpf, cnpj, cep, pis, placa, renavam):
         assert module.is_valid(text) in (True, False)
 
 

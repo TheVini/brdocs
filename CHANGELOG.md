@@ -43,6 +43,12 @@ formato.
   `generate(mercosul=True)`. `to_mercosul` e `to_old` convertem entre os
   padrões pela tabela oficial (o 5º caractere: 0 vira A, ..., 9 vira J). Só
   confere o formato: a placa não tem dígito verificador.
+- Módulo `brdocs.renavam` para o código RENAVAM de 11 dígitos: `is_valid`,
+  `validate`, `format` (os 11 dígitos juntos, porque não há máscara oficial) e
+  `generate`. Regra da Portaria Denatran 27/2013 (módulo 11, peso 9); o
+  tratamento dos restos 0 e 1 não está na portaria e foi conferido contra o
+  `validate-docbr` e o `brutils`. Códigos antigos, de 9 dígitos, precisam dos
+  zeros à esquerda (`zfill(11)`). `00000000000` é recusado.
 
 ### Alterado
 

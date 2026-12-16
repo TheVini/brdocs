@@ -4,7 +4,7 @@ Todo documento é um módulo com a mesma API: `is_valid`, `format` e, quando
 faz sentido, `generate`.
 
 ```python
-from brdocs import cep, cnpj, cpf, pis, placa
+from brdocs import cep, cnpj, cpf, pis, placa, renavam
 ```
 
 ## Validar: `is_valid`
@@ -30,6 +30,9 @@ pis.is_valid("158.81399.86-6")  # True (PIS, PASEP, NIS e NIT)
 
 placa.is_valid("ABC-1234")  # True, padrão antigo
 placa.is_valid("abc1c34")  # True, Mercosul (só o formato)
+
+renavam.is_valid("52601815907")  # True
+renavam.is_valid("609142720".zfill(11))  # True: código antigo, de 9 dígitos
 ```
 
 Se algum sistema seu ainda guarda o CNPJ como número, use
@@ -179,7 +182,8 @@ normalizar(cnpj, "123")  # None
 
 ## Quando o zero à esquerda sumiu
 
-CPF, CNPJ e CEP podem começar com zero. Planilhas e bibliotecas como o pandas
+CPF, CNPJ, CEP e RENAVAM podem começar com zero (o RENAVAM antigo, de 9
+dígitos, ganha dois zeros à esquerda ao virar 11). Planilhas e bibliotecas como o pandas
 leem uma coluna de números como inteiros, e o zero some: o CPF
 `07981933102` vira `7981933102`, com 10 dígitos. O `brdocs` recusa esse valor
 (`is_valid` devolve `False`, e `validate` lança `InvalidLength`) de propósito:
