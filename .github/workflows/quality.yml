@@ -38,4 +38,18 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -e ".[dev,bench]"
-      - run: pytest benchmarks --no-cov --benchmark-columns=mean,ops
+      # Guarda o resultado de cada execução para comparar com a seguinte.
+      # Na primeira vez não há resultado anterior e a comparação só avisa.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .benchmarks
+          key: bench-${{ github.run_id }}
+          restore-keys: bench-
+      # Falha se algum caso ficar mais de 2x mais lento que a execução anterior.
+      # Sem resultado anterior (primeira execução), só grava o de referência.
+      - run: |
+          args="--no-cov --benchmark-columns=mean,ops --benchmark-autosave"
+          if [ -n "$(find .benchmarks -name '*.json' 2>/dev/null)" ]; then
+            args="$args --benchmark-compare --benchmark-compare-fail=mean:100%"
+          fi
+          pytest benchmarks $args

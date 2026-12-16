@@ -113,7 +113,7 @@ leva 7 µs para mil e 7 ms para um milhão. A diferença é a recusa antecipada.
 | Segurança | `tests/test_security.py` + job `security` | HTML, quebras de linha, bytes nulos e entradas gigantes são recusados; `pip-audit`, `zizmor` e regras S (bandit) do ruff. |
 | Mutação | `mutmut` (job semanal) | Os testes pegam erros de verdade, não só passam pelas linhas. |
 | Complexidade | `tests/test_complexity.py` | Entradas acima do limite são recusadas sem serem varridas (o custo não cresce com o tamanho da entrada). |
-| Desempenho | `benchmarks/` | Referência para comparar antes e depois de uma mudança. |
+| Desempenho | `benchmarks/` | Referência para comparar antes e depois; o workflow semanal compara com a execução anterior e falha se algum caso ficar 2x mais lento. |
 
 ### Resultado dos testes de mutação (2026-12-15, após a revisão de segurança)
 
