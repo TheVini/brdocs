@@ -2,7 +2,7 @@
 
 Valide, formate e gere documentos brasileiros em Python: **CPF**, **CNPJ**
 (inclusive o novo formato **alfanumérico**, que a Receita Federal emite desde
-julho de 2026) e **CEP**. Sem dependências, tipada e testada.
+julho de 2026), **CEP** e **PIS/PASEP/NIS/NIT**. Sem dependências, tipada e testada.
 
 ```bash
 pip install brdocs
@@ -26,6 +26,7 @@ cep.format("01001000")  # '01001-000'
 | CNPJ numérico | ✅ | ✅ | ✅ | |
 | CNPJ alfanumérico | ✅ | ✅ | ✅ `alphanumeric=True` | Regra da IN RFB 2.229/2024. |
 | CEP | ✅ (só formato) | ✅ | | Não confirma se o CEP existe. |
+| PIS/PASEP/NIS/NIT | ✅ | ✅ | ✅ | Mesmo número de 11 dígitos. Regra sem fonte oficial (ver [algoritmo](algoritmos/pis.md)). |
 
 ## Por que usar
 

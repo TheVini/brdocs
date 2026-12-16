@@ -12,15 +12,15 @@ import warnings
 import pytest
 
 import brdocs
-from brdocs import cep, cnpj, cpf
+from brdocs import cep, cnpj, cpf, pis
 from brdocs._deprecation import deprecated, renamed_parameter
 from brdocs.types import Document, GeneratableDocument
 
-DOCUMENTS = [cpf, cnpj, cep]
-GENERATABLE = [cpf, cnpj]
+DOCUMENTS = [cpf, cnpj, cep, pis]
+GENERATABLE = [cpf, cnpj, pis]
 
 PUBLIC_API = {
-    brdocs: ["__version__", "cep", "cnpj", "cpf", "exceptions", "types"],
+    brdocs: ["__version__", "cep", "cnpj", "cpf", "exceptions", "pis", "types"],
     cpf: ["format", "generate", "is_valid", "validate"],
     cnpj: ["format", "generate", "is_valid", "validate"],
     cep: ["format", "is_valid", "validate"],
@@ -30,6 +30,7 @@ PUBLIC_API = {
         "InvalidLength",
         "ValidationError",
     ],
+    pis: ["format", "generate", "is_valid", "validate"],
     brdocs.types: ["Document", "GeneratableDocument"],
 }
 

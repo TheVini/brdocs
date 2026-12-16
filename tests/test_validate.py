@@ -7,7 +7,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 import brdocs
-from brdocs import cep, cnpj, cpf
+from brdocs import cep, cnpj, cpf, pis
 from brdocs._utils import MAX_INPUT_LENGTH
 from brdocs.exceptions import (
     InvalidChecksum,
@@ -20,7 +20,8 @@ from brdocs.exceptions import (
 CPF = cpf.generate(rng=random.Random(2026))
 CNPJ = cnpj.generate(alphanumeric=True, rng=random.Random(7))
 CEP = "01001000"
-DOCS = {cpf: CPF, cnpj: CNPJ, cep: CEP}
+PIS = pis.generate(rng=random.Random(2026))
+DOCS = {cpf: CPF, cnpj: CNPJ, cep: CEP, pis: PIS}
 ids = [m.__name__ for m in DOCS]
 
 
@@ -59,7 +60,7 @@ def test_wrong_length(doc, value):
         doc.validate(value)
 
 
-@pytest.mark.parametrize("doc", [cpf, cnpj], ids=["cpf", "cnpj"])
+@pytest.mark.parametrize("doc", [cpf, cnpj, pis], ids=["cpf", "cnpj", "pis"])
 def test_wrong_check_digit(doc):
     with pytest.raises(InvalidChecksum, match="dígito verificador incorreto"):
         doc.validate(with_wrong_check_digit(DOCS[doc]))
@@ -70,6 +71,8 @@ def test_wrong_check_digit(doc):
     [
         (cpf, "11111111111", "todos os dígitos são iguais"),
         (cpf, "00000000000", "todos os dígitos são iguais"),
+        (pis, "11111111111", "todos os dígitos são iguais"),
+        (pis, "00000000000", "todos os dígitos são iguais"),
         (cnpj, "00000000000000", "todos os caracteres são iguais"),
         (cnpj, "GMX1TF3A7NUFA1", "devem ser números"),
         (cnpj, "gmx1tf3a7nuf1a", "devem ser números"),
@@ -121,6 +124,7 @@ BAD_VALUES = {
         with_wrong_check_digit(CNPJ),
     ],
     cep: ["<b>SEGREDO</b>", "5" * 65, "123456789", "0" * 8],
+    pis: ["<b>SEGREDO</b>", "7" * 11, "5" * 65, with_wrong_check_digit(PIS)],
 }
 
 
@@ -156,13 +160,12 @@ def test_validate_agrees_with_is_valid_on_noise(doc, value):
 def test_validate_agrees_with_is_valid_near_valid_numbers(doc, seed, pos, char):
     # Números válidos com um caractere trocado: o caso que mais interessa.
     rng = random.Random(seed)
-    number = (
-        cnpj.generate(alphanumeric=True, rng=rng)
-        if doc is cnpj
-        else cpf.generate(rng=rng)
-        if doc is cpf
-        else "".join(rng.choice("0123456789") for _ in range(8))
-    )
+    if doc is cep:
+        number = "".join(rng.choice("0123456789") for _ in range(8))
+    elif doc is cnpj:
+        number = cnpj.generate(alphanumeric=True, rng=rng)
+    else:
+        number = doc.generate(rng=rng)
     pos %= len(number)
     mutated = number[:pos] + char + number[pos + 1 :]
     try:
@@ -179,7 +182,7 @@ def test_generated_numbers_validate(doc, seed):
     rng = random.Random(seed)
     if doc is cep:
         return  # CEP não tem gerador
-    number = cnpj.generate(True, rng=rng) if doc is cnpj else cpf.generate(rng=rng)
+    number = cnpj.generate(True, rng=rng) if doc is cnpj else doc.generate(rng=rng)
     assert doc.validate(number) == number
 
 
