@@ -27,6 +27,10 @@ cnpj.is_valid("88.447.294/0557-13")  # True, numérico
 cep.is_valid("01001-000")  # True (só o formato)
 ```
 
+Se algum sistema seu ainda guarda o CNPJ como número, use
+`cnpj.is_valid(valor, alphanumeric=False)` para recusar os CNPJs com letras
+até concluir a migração.
+
 ### Entrada estrita
 
 A entrada pode ter só dígitos (e letras, no CNPJ), espaços, `.`, `-` e `/`,

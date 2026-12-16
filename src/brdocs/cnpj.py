@@ -54,7 +54,7 @@ def _check_digit(chars: str, weights: tuple[int, ...]) -> str:
     return str(0 if rest < 2 else 11 - rest)
 
 
-def is_valid(value: object) -> bool:
+def is_valid(value: object, *, alphanumeric: bool = True) -> bool:
     """Diz se o CNPJ, numérico ou alfanumérico, é válido.
 
     Aceita o número com ou sem máscara, com espaços e com letras minúsculas.
@@ -65,6 +65,10 @@ def is_valid(value: object) -> bool:
     Args:
         value: CNPJ, por exemplo ``"12.ABC.345/01DE-35"`` ou
             ``"88447294055713"``.
+        alphanumeric: Se ``False``, recusa CNPJs com letras e aceita só o
+            formato numérico. Útil enquanto algum sistema seu ainda guarda o
+            CNPJ como número (colunas inteiras, máscaras só de dígitos). O
+            padrão ``True`` aceita os dois formatos, como sempre.
 
     Returns:
         ``True`` se o CNPJ tem 14 caracteres, os 2 últimos são dígitos e os
@@ -87,8 +91,14 @@ def is_valid(value: object) -> bool:
         False
         >>> is_valid(88447294055713)  # int, não str
         False
+        >>> is_valid("12.ABC.345/01DE-35", alphanumeric=False)  # tem letras
+        False
+        >>> is_valid("88.447.294/0557-13", alphanumeric=False)
+        True
     """
-    if not isinstance(value, str) or not is_well_formed(value, letters=True):
+    # Com alphanumeric=False a checagem de entrada nem aceita letras, então um
+    # CNPJ com letra é recusado antes de qualquer cálculo (mesmo custo O(1)).
+    if not isinstance(value, str) or not is_well_formed(value, letters=alphanumeric):
         return False
     chars = only_alnum(value)
     if len(chars) != _LENGTH or not chars[_BASE_LENGTH:].isdigit():

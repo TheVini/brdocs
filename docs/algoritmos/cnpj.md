@@ -75,3 +75,14 @@ re.sub(r"\D", "", "12.ABC.345/01DE-35")  # '123450135': só 9 caracteres
 
 Também vale revisar colunas numéricas no banco de dados (o CNPJ passa a ser
 texto) e máscaras de formulário que só aceitam dígitos.
+
+Se algum sistema seu ainda não aceita letras, e você precisa recusar o novo
+formato enquanto migra, use `alphanumeric=False`:
+
+```python
+cnpj.is_valid("12.ABC.345/01DE-35", alphanumeric=False)  # False, tem letras
+cnpj.is_valid("88.447.294/0557-13", alphanumeric=False)  # True, numérico
+```
+
+O padrão é `alphanumeric=True`, que aceita os dois formatos. Ligue o padrão
+de volta quando o sistema estiver pronto.

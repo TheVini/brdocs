@@ -136,6 +136,36 @@ class TestCNPJ:
     def test_is_valid_never_raises(self, value):
         assert cnpj.is_valid(value) is False
 
+    def test_alphanumeric_default_accepts_both_formats(self):
+        assert cnpj.is_valid("12.ABC.345/01DE-35")
+        assert cnpj.is_valid("12.ABC.345/01DE-35", alphanumeric=True)
+        assert cnpj.is_valid("88.447.294/0557-13")
+
+    @pytest.mark.parametrize(
+        "value", ["12.ABC.345/01DE-35", "12abc34501de35", " 12ABC34501DE35 "]
+    )
+    def test_alphanumeric_false_rejects_letters(self, value):
+        assert cnpj.is_valid(value)
+        assert not cnpj.is_valid(value, alphanumeric=False)
+
+    @pytest.mark.parametrize("value", ["88.447.294/0557-13", "88447294055713"])
+    def test_alphanumeric_false_accepts_numeric(self, value):
+        assert cnpj.is_valid(value, alphanumeric=False)
+
+    @pytest.mark.parametrize(
+        "value", ["88.447.294/0557-14", "00000000000000", "", "<b>88447294055713</b>"]
+    )
+    def test_alphanumeric_false_still_rejects_invalid(self, value):
+        assert not cnpj.is_valid(value, alphanumeric=False)
+
+    @pytest.mark.parametrize("value", NOT_STRINGS)
+    def test_alphanumeric_false_never_raises(self, value):
+        assert cnpj.is_valid(value, alphanumeric=False) is False
+
+    def test_alphanumeric_is_keyword_only(self):
+        with pytest.raises(TypeError):
+            cnpj.is_valid("88447294055713", False)  # type: ignore[misc]
+
     def test_format(self):
         assert cnpj.format("88447294055713") == "88.447.294/0557-13"
         assert cnpj.format("12abc34501de35") == "12.ABC.345/01DE-35"
