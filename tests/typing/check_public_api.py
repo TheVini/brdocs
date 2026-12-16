@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import random
 
-from brdocs import cep, cnh, cnpj, cpf, pis, placa, renavam, titulo_eleitor
+from brdocs import cep, cnh, cnpj, cns, cpf, pis, placa, renavam, titulo_eleitor
 from brdocs.exceptions import InvalidChecksum, ValidationError
 from brdocs.types import Document, GeneratableDocument
 
@@ -23,6 +23,7 @@ documents: list[Document] = [
     placa,
     renavam,
     cnh,
+    cns,
     titulo_eleitor,
 ]
 generators: list[GeneratableDocument] = [
@@ -32,6 +33,7 @@ generators: list[GeneratableDocument] = [
     placa,
     renavam,
     cnh,
+    cns,
     titulo_eleitor,
 ]
 

@@ -9,7 +9,7 @@ import random
 
 import pytest
 
-from brdocs import cep, cnh, cnpj, cpf, pis, placa, renavam, titulo_eleitor
+from brdocs import cep, cnh, cnpj, cns, cpf, pis, placa, renavam, titulo_eleitor
 
 NOT_STRINGS = [None, 15881399803, 1.5, b"15881399803", ["158.813.998-03"]]
 
@@ -688,6 +688,114 @@ class TestCNH:
         rng = random.Random(0)
         for _ in range(200):
             assert len(set(cnh.generate(rng=rng))) > 1
+
+
+# Gerados pela biblioteca (random.Random(2026), Random(1), Random(5) e outros).
+# Os três primeiros são definitivos (começam com 1 ou 2); os demais, provisórios.
+CNS_VALID = [
+    "158813998690000",
+    "158 8139 9869 0000",
+    "291417776310002",
+    "860487647593820",
+    "945807302157367",
+    "917400297550479",
+]
+
+
+class TestCNS:
+    @pytest.mark.parametrize("value", CNS_VALID)
+    def test_valid(self, value):
+        assert cns.is_valid(value)
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "158813998690001",  # DV errado (definitivo)
+            "158813998691000",  # sufixo 000 trocado
+            "860487647593821",  # soma não divisível por 11 (provisório)
+            "360487647593820",  # 1º dígito 3
+            "000000000000000",
+            "100000000000000",
+            "15881399869000",  # 14 dígitos
+            "1588139986900000",  # 16 dígitos
+            "",
+            "abc",
+            "١٥٨٨١٣٩٩٨٦٩٠٠٠٠",  # dígitos arábicos não são aceitos
+            "<b>158813998690000</b>",
+        ],
+    )
+    def test_invalid(self, value):
+        assert not cns.is_valid(value)
+
+    @pytest.mark.parametrize("value", NOT_STRINGS)
+    def test_is_valid_never_raises(self, value):
+        assert cns.is_valid(value) is False
+
+    def test_definitive_worked_example(self):
+        # PIS 10000000000: soma 1*15 = 15, 15 % 11 = 4, DV 11 - 4 = 7. Sufixo
+        # 000. Resultado: 100000000000007.
+        assert cns._weighted_sum("10000000000") == 15
+        assert cns._definitive_tail("10000000000") == "0007"
+        assert cns.is_valid("100000000000007")
+
+    def test_definitive_dv_eleven_gives_zero(self):
+        # PIS 10000000008: soma 15 + 8*5 = 55, resto 0, DV 11 vira 0.
+        assert cns._weighted_sum("10000000008") == 55
+        assert cns._definitive_tail("10000000008") == "0000"
+        assert cns.is_valid("100000000080000")
+
+    def test_definitive_dv_ten_uses_suffix_001(self):
+        # PIS 10000000006: soma 15 + 6*5 = 45, resto 1, DV 10. Soma 2: 47,
+        # resto 3, DV 8, e o sufixo vira 001. Resultado: 100000000060018.
+        assert cns._weighted_sum("10000000006") == 45
+        assert cns._definitive_tail("10000000006") == "0018"
+        assert cns.is_valid("100000000060018")
+        assert not cns.is_valid("100000000060008")
+
+    def test_provisional_worked_example(self):
+        # 860487647593820 com pesos 15 a 1: soma 660 = 11 * 60.
+        assert cns._weighted_sum("860487647593820") == 660
+        assert 660 % 11 == 0
+
+    def test_format(self):
+        assert cns.format("158813998690000") == "158 8139 9869 0000"
+        assert cns.format("158 8139 9869 0000") == "158 8139 9869 0000"
+
+    def test_format_does_not_check_digits(self):
+        assert cns.format("158813998690001") == "158 8139 9869 0001"
+
+    @pytest.mark.parametrize("value", ["123", "", "1588139986900000"])
+    def test_format_wrong_length(self, value):
+        with pytest.raises(ValueError, match="CNS deve ter 15 dígitos"):
+            cns.format(value)
+
+    def test_format_error_does_not_leak_value(self):
+        with pytest.raises(ValueError) as exc:
+            cns.format("15881399869000")
+        assert "15881399869000" not in str(exc.value)
+
+    def test_format_type_error(self):
+        with pytest.raises(
+            TypeError, match=r"^CNS deve ser informado como str, não int$"
+        ):
+            cns.format(158813998690000)  # type: ignore[arg-type]
+
+    def test_validate_messages(self):
+        with pytest.raises(ValueError) as exc:
+            cns.validate("158813998690001")
+        assert str(exc.value) == "CNS com dígito verificador incorreto."
+        with pytest.raises(ValueError) as exc:
+            cns.validate("360487647593820")
+        assert str(exc.value) == "CNS inválido: deve começar com 1, 2, 7, 8 ou 9."
+
+    def test_generate_is_reproducible(self):
+        assert cns.generate(rng=random.Random(2026)) == "158813998690000"
+        assert cns.generate(masked=True, rng=random.Random(1)) == "291 4177 7631 0002"
+
+    def test_generate_covers_both_kinds(self):
+        rng = random.Random(0)
+        firsts = {cns.generate(rng=rng)[0] for _ in range(300)}
+        assert firsts == set("12789")
 
 
 # 690847092828 é o exemplo do brutils; os outros foram gerados pela biblioteca
