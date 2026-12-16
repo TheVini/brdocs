@@ -28,6 +28,8 @@ pública (ver a [política de versionamento](projeto/versionamento.md)).
 
 ::: brdocs.inscricao_estadual
 
+::: brdocs.nome
+
 ::: brdocs.types
 
 ::: brdocs.exceptions
