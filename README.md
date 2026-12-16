@@ -13,7 +13,8 @@
 
 Valide, formate e gere documentos brasileiros: **CPF**, **CNPJ** (inclusive o
 novo formato **alfanumérico**, que a Receita emite desde julho de 2026),
-**CEP**, **PIS/PASEP/NIS/NIT** e **CNH**. Sem dependências, tipada e testada.
+**CEP**, **PIS/PASEP/NIS/NIT**, **placa de veículo** (antiga e Mercosul) e
+**CNH**. Sem dependências, tipada e testada.
 
 📖 **Documentação completa:** <https://thevini.github.io/brdocs/>
 
@@ -40,6 +41,7 @@ cep.format("01001000")  # '01001-000'
 | CNPJ alfanumérico | ✅ | ✅ | ✅ `alphanumeric=True` | Regra da IN RFB 2.229/2024. `is_valid(x, alphanumeric=False)` recusa letras (sistemas ainda numéricos). |
 | CEP | ✅ (só formato) | ✅ | | Não confirma se o CEP existe. |
 | PIS/PASEP/NIS/NIT | ✅ | ✅ | ✅ | Mesmo número de 11 dígitos. Regra **sem fonte oficial** encontrada; conferida contra `validate-docbr` e `brutils`. |
+| Placa de veículo | ✅ (só formato) | ✅ | ✅ `mercosul=False` para a antiga | Antiga (`ABC-1234`) e Mercosul (`ABC1D23`), Resolução Contran 969/2022. `to_mercosul` e `to_old` convertem entre os padrões. Não confirma se a placa existe. |
 | CNH (número de registro) | ✅ | ✅ (11 dígitos, sem máscara) | ✅ | Resolução Contran 886/2021 dá o tamanho e o módulo 11, mas **não os pesos**. O cálculo segue o `validate-docbr`, inclusive o "desconto" do 2º dígito, que **não tem fonte oficial**. |
 
 ## Como a API se comporta
@@ -88,6 +90,7 @@ pandas, PySpark, Great Expectations e Pydantic, e o antes e depois do CNPJ alfan
 ## Limitações (com transparência)
 
 - **CEP**: só o formato. Saber se existe exige consultar os Correios ou uma API.
+- **Placa**: só o formato. Não diz se a placa existe nem de que veículo é.
 - **CPF**: o próprio algoritmo do dígito verificador não detecta todo erro de
   digitação. Um dígito trocado na base pode, raramente, gerar outro CPF válido.
 - **Zero à esquerda**: um CPF, CNPJ ou CEP lido como número (planilha, pandas)
@@ -112,6 +115,7 @@ não o texto que o usuário digitou. Detalhes e como reportar uma falha em
 
 - [Perguntas e respostas sobre o CNPJ alfanumérico, Receita Federal](https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/cnpj/cnpj-alfanumerico.pdf)
 - [Cálculo do DV do CNPJ alfanumérico, Serpro](https://serpro.gov.br/menu/noticias/videos/calculodvcnpjalfanaumerico.pdf)
+- [Resolução Contran nº 969/2022 (placas)](https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/resolucao9692022.pdf/@@display-file/file) e [seus anexos](https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/resolucao9692022anexos.pdf/@@display-file/file)
 - [Resolução Contran nº 886/2021 (CNH), Art. 4º](https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao8862021F.pdf/@@display-file/file)
 
 ## Qualidade

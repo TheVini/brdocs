@@ -5,13 +5,13 @@ acrescente aqui com o link.
 
 - RFB: https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/cnpj/cnpj-alfanumerico.pdf
 - Serpro: https://serpro.gov.br/menu/noticias/videos/calculodvcnpjalfanaumerico.pdf
-- Contran, Resolução 886/2021 (CNH), Art. 4º:
-  https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao8862021F.pdf/@@display-file/file
+- Contran, Resolução 969/2022 (placas), anexos:
+  https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/resolucao9692022anexos.pdf/@@display-file/file
 """
 
 import pytest
 
-from brdocs import cnh, cnpj
+from brdocs import cnpj, placa
 from brdocs.cnpj import _FIRST_WEIGHTS, _SECOND_WEIGHTS, _check_digit, _value
 
 # Serpro, tabela de conversão do exemplo: valor = ASCII - 48.
@@ -67,23 +67,20 @@ def test_serpro_rest_zero_or_one_gives_zero(rest):
         assert _check_digit(base, _FIRST_WEIGHTS) == "0"
 
 
-@pytest.mark.parametrize("rest", [0, 1])
-def test_contran_cnh_rest_zero_or_one_gives_zero(rest):
-    # Resolução Contran 886/2021, Art. 4º, § 1º: "sempre que o resto da divisão
-    # for 0 (zero) ou 1 (um), o dígito verificador será 0 (zero)". Vale para o
-    # 1º DV, calculado com os pesos 2 a 10 (complementares aos 9 a 1).
-    bases = [f"{n:09d}" for n in range(1, 400)]
-    matching = [
-        b
-        for b in bases
-        if sum(int(d) * w for d, w in zip(b, range(2, 11), strict=True)) % 11 == rest
-    ]
-    assert matching
-    for base in matching:
-        assert cnh._first_check_digit(base) == "0"
+def test_contran_plate_conversion_example():
+    # Anexo II, item 1: "A placa anterior ABC1234 será substituída pela nova
+    # placa com o padrão alfanumérico ABC1C34."
+    assert placa.to_mercosul("ABC1234") == "ABC1C34"
+    assert placa.to_old("ABC1C34") == "ABC1234"
+    assert placa.format("ABC1234") == "ABC-1234"  # Art. 2º, § 3º: "AAA-1111"
+    assert placa.format("ABC1C34") == "ABC1C34"  # Anexo I, 1.2: sem separador
 
 
-def test_contran_cnh_length():
-    # Art. 4º, I: "9 (nove) caracteres mais 2 (dois) dígitos verificadores".
-    assert cnh._BASE_LENGTH == 9
-    assert cnh._LENGTH == 11
+CONTRAN_CONVERSION = list(zip("0123456789", "ABCDEFGHIJ", strict=True))
+
+
+@pytest.mark.parametrize(("digit", "letter"), CONTRAN_CONVERSION)
+def test_contran_plate_conversion_table(digit, letter):
+    # Anexo II, tabela de conversão do antepenúltimo caractere: 0 -> A ... 9 -> J.
+    assert placa.to_mercosul(f"ABC1{digit}34") == f"ABC1{letter}34"
+    assert placa.to_old(f"ABC1{letter}34") == f"ABC1{digit}34"

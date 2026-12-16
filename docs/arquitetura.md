@@ -43,12 +43,13 @@ O que o projeto **não** fará, para que o escopo não cresça sem controle:
 
 ```
 src/brdocs/
-├── __init__.py      # API pública: os módulos cpf, cnpj, cep, pis, cnh, types
+├── __init__.py      # API pública: os módulos cpf, cnpj, cep, pis, placa, cnh, types
 ├── types.py         # contrato (Protocol) que todo documento cumpre
 ├── cpf.py           # um módulo por documento
 ├── cnpj.py
 ├── cep.py
 ├── pis.py
+├── placa.py
 ├── cnh.py
 ├── _utils.py        # normalização de entrada (interno)
 └── _deprecation.py  # aviso de descontinuação (interno)
@@ -90,8 +91,9 @@ docstring (ver ADR 0010). Resumo, no pior caso, com n = tamanho da entrada:
 
 | Função | Tempo | Espaço | Por quê |
 |---|---|---|---|
-| `is_valid`, `format` (CPF, CNPJ, CEP, PIS, CNH) | O(1) | O(1) | `len` é O(1) e recusa entradas acima de 64 caracteres antes de varrê-las (ADR 0008); o cálculo do DV percorre uma quantidade fixa de caracteres. |
+| `is_valid`, `format`, `validate` (CPF, CNPJ, CEP, PIS, placa, CNH) e `placa.to_mercosul`, `placa.to_old` | O(1) | O(1) | `len` é O(1) e recusa entradas acima de 64 caracteres antes de varrê-las (ADR 0008); o cálculo do DV percorre uma quantidade fixa de caracteres. |
 | `cpf.generate`, `cnpj.generate`, `pis.generate`, `cnh.generate` | O(1) esperado | O(1) | Cada tentativa tem custo fixo; só repete se a base tiver todos os caracteres iguais (10^-8 no CPF e na CNH, 10^-9 no PIS, 10^-11 no CNPJ numérico), então o esperado é cerca de 1 tentativa. Sem limite superior no pior caso. |
+| `placa.generate` | O(1) | O(1) | 7 sorteios, sem nova tentativa: toda combinação sorteada já é uma placa válida. |
 | `_utils.only_digits`, `only_alnum` | O(n) | O(n) | Uma passagem da regex, sem retrocesso. Só são chamadas depois da checagem de tamanho, então n <= 64 na prática. |
 | `_deprecation.*` | O(1) por chamada | O(1) | Custo fixo de um `warnings.warn`; o repasse de argumentos é O(k), com k = número de argumentos nomeados. |
 
@@ -131,6 +133,9 @@ isso nenhum teste pode matá-los:
   errado, `chars[12:]` nunca tem 2 caracteres e a comparação final dá `False`.
 - `cast(F, wrapper)` trocado por `cast(None, wrapper)`: `cast` não faz nada em
   tempo de execução.
+- `_CONVERSION.index` trocado por `_CONVERSION.rindex` em `placa.to_old`: as
+  letras de A a J aparecem uma vez só na tabela, então as duas buscas dão o
+  mesmo resultado.
 - Em `cnh`: `zip(..., strict=True)` trocado por `strict=False` ou sem `strict`
   (a base sempre tem os 9 dígitos dos pesos), e o padrão de `masked` em
   `generate` trocado (a CNH não tem máscara, então `masked` não muda nada).

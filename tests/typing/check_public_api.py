@@ -10,13 +10,13 @@ from __future__ import annotations
 
 import random
 
-from brdocs import cep, cnh, cnpj, cpf, pis
+from brdocs import cep, cnh, cnpj, cpf, pis, placa
 from brdocs.exceptions import InvalidChecksum, ValidationError
 from brdocs.types import Document, GeneratableDocument
 
 # Os módulos cumprem os protocolos estaticamente.
-documents: list[Document] = [cpf, cnpj, cep, pis, cnh]
-generators: list[GeneratableDocument] = [cpf, cnpj, pis, cnh]
+documents: list[Document] = [cpf, cnpj, cep, pis, placa, cnh]
+generators: list[GeneratableDocument] = [cpf, cnpj, pis, placa, cnh]
 
 ok: bool = cpf.is_valid("158.813.998-03")
 masked: str = cnpj.format("12abc34501de35")
@@ -25,6 +25,8 @@ error_type: type[ValueError] = ValidationError
 checksum_type: type[ValidationError] = InvalidChecksum
 only_numeric: bool = cnpj.is_valid("88.447.294/0557-13", alphanumeric=False)
 generated: str = cnpj.generate(alphanumeric=True, masked=True, rng=random.Random(1))
+mercosul: str = placa.to_mercosul("ABC-1234")
+old_plate: str = placa.generate(mercosul=False)
 
 # Usos errados que o type checker precisa rejeitar.
 not_a_str: int = cpf.format("15881399803")  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]

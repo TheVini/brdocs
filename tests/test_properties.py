@@ -9,7 +9,7 @@ import random
 from hypothesis import given
 from hypothesis import strategies as st
 
-from brdocs import cep, cnh, cnpj, cpf, pis
+from brdocs import cep, cnh, cnpj, cpf, pis, placa
 
 seeds = st.integers(min_value=0, max_value=2**32)
 
@@ -47,6 +47,36 @@ def test_changing_a_pis_digit_only_collides_when_both_rests_give_digit_zero(
     elif pis.is_valid(broken):
         assert rest(value) < 2
         assert rest(broken) < 2
+
+
+@given(seeds, st.booleans(), st.booleans())
+def test_generated_placa_is_valid_in_the_requested_format(seed, masked, mercosul):
+    value = placa.generate(masked=masked, rng=random.Random(seed), mercosul=mercosul)
+    assert placa.is_valid(value)
+    # Antiga: 5º caractere é número; Mercosul: letra (Res. Contran 969/2022).
+    assert placa.validate(value)[4].isdigit() is not mercosul
+    assert ("-" in value) is (masked and not mercosul)
+
+
+@given(seeds)
+def test_placa_conversion_round_trip(seed):
+    # Anexo II: a conversão troca um algarismo por uma letra de A a J, então
+    # voltar para o padrão antigo devolve a placa original.
+    old = placa.generate(rng=random.Random(seed), mercosul=False)
+    new = placa.to_mercosul(old)
+    assert placa.is_valid(new)
+    assert new[4] in "ABCDEFGHIJ"
+    assert new[:4] + new[5:] == old[:4] + old[5:]
+    assert placa.to_old(new) == old
+    assert placa.to_mercosul(new) == new  # idempotente
+    assert placa.to_old(old) == old
+
+
+@given(seeds, st.booleans())
+def test_placa_format_and_validate_round_trip(seed, mercosul):
+    value = placa.generate(rng=random.Random(seed), mercosul=mercosul)
+    assert placa.validate(placa.format(value)) == value
+    assert placa.format(value.lower()) == placa.format(value)
 
 
 @given(seeds, st.booleans())
@@ -131,7 +161,7 @@ def test_changing_one_cnpj_check_digit_invalidates(seed, position, delta):
 
 @given(st.text())
 def test_is_valid_never_raises_on_any_text(text):
-    for module in (cpf, cnpj, cep, pis, cnh):
+    for module in (cpf, cnpj, cep, pis, placa, cnh):
         assert module.is_valid(text) in (True, False)
 
 
