@@ -8,7 +8,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from brdocs import ddd
+from brdocs import ddd, uf
 from brdocs._utils import MAX_INPUT_LENGTH
 from brdocs.exceptions import InvalidFormat, InvalidLength
 
@@ -25,11 +25,7 @@ ALL_CODES = [
     "91", "92", "93", "94", "95", "96", "97", "98", "99",
 ]  # fmt: skip
 UNUSED = [f"{n:02d}" for n in range(100) if f"{n:02d}" not in ALL_CODES]
-UFS = {
-    "AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT",
-    "PA", "PB", "PE", "PI", "PR", "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP",
-    "TO",
-}  # fmt: skip
+UFS = set(uf.ABBREVIATIONS)  # fonte única das siglas (ADR 0017)
 NOT_STRINGS = [None, 11, 1.5, b"11", ["11"]]
 
 
@@ -91,6 +87,7 @@ def test_every_uf_has_a_code_and_tuples_are_sorted():
         result = ddd.ufs(code)
         assert list(result) == sorted(set(result))
         seen.update(result)
+    # Toda sigla devolvida existe em brdocs.uf, e toda UF tem ao menos um DDD.
     assert seen == UFS
 
 
