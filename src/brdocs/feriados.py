@@ -1,4 +1,4 @@
-"""Feriados nacionais do Brasil, calculados por regra para qualquer ano.
+"""Feriados nacionais e estaduais do Brasil, calculados por regra.
 
 Não há tabela de datas: os feriados de data fixa vêm da lei, e a Sexta-feira
 Santa (Paixão de Cristo) sai do cálculo da Páscoa no calendário gregoriano.
@@ -23,6 +23,12 @@ Fontes oficiais, conferidas em 2026-12-16 no Planalto e na Portaria MGI
 - Lei 14.759/2023: 20 de novembro (Dia Nacional de Zumbi e da Consciência
   Negra), a partir de 2024.
 
+Feriados estaduais: com ``uf="SP"``, a lista soma os feriados da UF. Pela
+Lei 9.093/1995, art. 1º, II, o feriado civil estadual é "a data magna do
+Estado fixada em lei estadual"; cada UF tem a sua fonte, citada em
+``_STATE``. UFs suportadas: ``SUPPORTED_UFS`` (as outras entram aos poucos,
+em versões minor; uma UF sem regra lança ``ValueError``).
+
 Ficam de fora os **pontos facultativos** (Carnaval, Quarta-feira de Cinzas,
 Corpus Christi, Dia do Servidor Público, vésperas de Natal e Ano Novo): a
 Portaria MGI os lista, mas eles não são feriados por lei federal. Feriados
@@ -43,7 +49,15 @@ import datetime as _datetime
 from datetime import date, datetime, timedelta
 from typing import NamedTuple
 
-__all__ = ["FIRST_YEAR", "LAST_YEAR", "Holiday", "easter", "holidays", "is_holiday"]
+__all__ = [
+    "FIRST_YEAR",
+    "LAST_YEAR",
+    "SUPPORTED_UFS",
+    "Holiday",
+    "easter",
+    "holidays",
+    "is_holiday",
+]
 
 FIRST_YEAR = 2003
 """Primeiro ano suportado: o primeiro inteiro com a lista da Lei 10.607/2002."""
@@ -84,6 +98,44 @@ _FIXED: tuple[tuple[int, int, str, int], ...] = (
     (12, 25, "Natal", FIRST_YEAR),  # Lei 662/1949
 )
 
+# Feriados estaduais de data fixa, por UF: (mês, dia, nome). Todos foram
+# criados antes de FIRST_YEAR, então valem o intervalo todo; uma UF com
+# feriado mais novo pede o primeiro ano, como em _FIXED. Conferidos em
+# 2026-12-16 nas fontes citadas.
+_STATE: dict[str, tuple[tuple[int, int, str], ...]] = {
+    # Constituição da Bahia, art. 6º, § 3º: "O Dois de Julho, data magna da
+    # Bahia e da consolidação da Independência do Brasil, é feriado em todo
+    # território do Estado." (Em 2020, ver _MOVED.)
+    "BA": ((7, 2, "Independência da Bahia"),),
+    # Constituição de Minas Gerais, art. 256 (Emenda 22/1997): "É considerado
+    # data magna do Estado o dia 21 de abril, Dia de Tiradentes". Cai no mesmo
+    # dia do feriado nacional; o 16 de julho (Dia do Estado) não é feriado.
+    "MG": ((4, 21, "Data Magna de Minas Gerais"),),
+    # Constituição do Rio Grande do Sul, art. 6º, parágrafo único (Emenda
+    # 11/1995): "O dia 20 de setembro é a data magna, sendo considerada
+    # feriado no Estado." Nome do Decreto estadual 36.180/1995.
+    "RS": ((9, 20, "Revolução Farroupilha"),),
+    # Lei estadual 9.497/1997, art. 1º: "Fica instituído, como feriado civil,
+    # o dia 9 (nove) de julho, data magna do Estado de São Paulo". (Em 2020,
+    # ver _MOVED.)
+    "SP": ((7, 9, "Revolução Constitucionalista de 1932"),),
+}
+
+# Mudanças de data num ano só, por lei ou decreto: (UF, ano, mês, dia
+# original) -> (mês, dia) novo. Em 2020, na pandemia de COVID-19, vários
+# estados anteciparam feriados para maio.
+_MOVED: dict[tuple[str, int, int, int], tuple[int, int]] = {
+    # Decreto estadual 19.723/2020 da Bahia, art. 1º: o 2 de Julho de 2020
+    # passou para 25 de maio.
+    ("BA", 2020, 7, 2): (5, 25),
+    # Lei estadual 17.264/2020 de São Paulo, art. 1º: o 9 de julho "será
+    # comemorado, excepcionalmente no exercício de 2020, em 25 de maio".
+    ("SP", 2020, 7, 9): (5, 25),
+}
+
+SUPPORTED_UFS: tuple[str, ...] = tuple(sorted(_STATE))
+"""Siglas das UFs com feriados estaduais modelados, em ordem alfabética."""
+
 
 def _check_year(year: object) -> int:
     # bool é subclasse de int, mas True como ano é quase certamente um erro.
@@ -94,6 +146,22 @@ def _check_year(year: object) -> int:
             f"Ano fora do intervalo suportado ({FIRST_YEAR} a {LAST_YEAR})."
         )
     return year
+
+
+def _check_uf(uf: object) -> str | None:
+    # Mesma regra da inscrição estadual (ADR 0014): UF sem regra é erro de
+    # uso e lança, em vez de devolver só os nacionais em silêncio.
+    if uf is None:
+        return None
+    if not isinstance(uf, str):
+        raise TypeError(f"uf deve ser str ou None, não {type(uf).__name__}.")
+    code = uf.strip().upper()
+    if code not in _STATE:
+        raise ValueError(
+            "UF sem feriados estaduais modelados; as UFs suportadas são "
+            f"{', '.join(SUPPORTED_UFS)}."
+        )
+    return code
 
 
 def _check_day(day: object) -> date:
@@ -155,26 +223,31 @@ def easter(year: int) -> date:
     return date(year, month, day + 1)
 
 
-def holidays(year: int) -> list[Holiday]:
-    """Lista os feriados nacionais de um ano, em ordem de data.
+def holidays(year: int, *, uf: str | None = None) -> list[Holiday]:
+    """Lista os feriados nacionais (e os da UF, se pedida) de um ano.
 
     Anos futuros assumem a legislação de hoje (ver o docstring do módulo).
-    Pontos facultativos (Carnaval, Corpus Christi) e feriados estaduais ou
-    municipais não entram.
+    Pontos facultativos (Carnaval, Corpus Christi) e feriados municipais não
+    entram. Um feriado estadual no mesmo dia de um nacional (como o 21 de
+    abril em Minas Gerais) aparece duas vezes, uma com cada nome.
 
     Args:
         year: Ano de ``FIRST_YEAR`` (2003) a ``LAST_YEAR`` (9999).
+        uf: Sigla da UF (``"SP"``, maiúsculas ou minúsculas), só por nome.
+            ``None`` (padrão) devolve só os nacionais.
 
     Returns:
         Os feriados do ano, do mais cedo ao mais tarde.
 
     Raises:
-        TypeError: Se ``year`` não for ``int``.
-        ValueError: Se ``year`` estiver fora de ``FIRST_YEAR`` a ``LAST_YEAR``.
+        TypeError: Se ``year`` não for ``int`` ou ``uf`` não for ``str``.
+        ValueError: Se ``year`` estiver fora de ``FIRST_YEAR`` a ``LAST_YEAR``
+            ou ``uf`` não estiver em ``SUPPORTED_UFS``.
 
     Note:
         Complexidade: tempo e espaço O(1). A lista tem no máximo 10 feriados
-        (9 fixos e a Sexta-feira Santa), e o cálculo da Páscoa é O(1).
+        nacionais e alguns da UF (um número fixo por UF), e o cálculo da
+        Páscoa é O(1).
 
     Examples:
         >>> [h.date.isoformat() for h in holidays(2026)][:3]
@@ -183,13 +256,20 @@ def holidays(year: int) -> list[Holiday]:
         'Paixão de Cristo'
         >>> len(holidays(2023)), len(holidays(2024))
         (9, 10)
-    """
+        >>> [h for h in holidays(2026, uf="SP") if h.date.month == 7]
+        [Holiday(date=datetime.date(2026, 7, 9), name='Revolução Constitucionalista de 1932')]
+    """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     _check_year(year)
+    code = _check_uf(uf)
     result = [
         Holiday(date(year, month, day), name)
         for month, day, name, since in _FIXED
         if year >= since
     ]
+    if code is not None:
+        for month, day, name in _STATE[code]:
+            month, day = _MOVED.get((code, year, month, day), (month, day))
+            result.append(Holiday(date(year, month, day), name))
     # Sexta-feira da Paixão: dois dias antes do domingo de Páscoa (Lei
     # 9.093/1995, art. 2º; nome da Portaria MGI 11.460/2025).
     result.append(Holiday(easter(year) - timedelta(days=2), "Paixão de Cristo"))
@@ -200,8 +280,8 @@ def holidays(year: int) -> list[Holiday]:
     return result
 
 
-def is_holiday(day: date) -> bool:
-    """Diz se o dia é feriado nacional.
+def is_holiday(day: date, *, uf: str | None = None) -> bool:
+    """Diz se o dia é feriado nacional (ou da UF, se pedida).
 
     Aceita :class:`datetime.date` e :class:`datetime.datetime` (só a data
     conta). Fins de semana não são feriados por si: ``is_holiday`` só diz
@@ -209,15 +289,19 @@ def is_holiday(day: date) -> bool:
 
     Args:
         day: O dia a conferir.
+        uf: Sigla da UF, só por nome. ``None`` (padrão) confere só os
+            nacionais.
 
     Returns:
-        ``True`` se o dia é feriado nacional.
+        ``True`` se o dia é feriado nacional ou, com ``uf``, estadual.
 
     Raises:
-        TypeError: Se ``day`` não for ``date`` nem ``datetime``.
-        ValueError: Se o ano estiver fora de ``FIRST_YEAR`` a ``LAST_YEAR``:
-            fora do intervalo a lista não é conhecida, e ``False`` diria uma
-            coisa que o módulo não sabe.
+        TypeError: Se ``day`` não for ``date`` nem ``datetime``, ou ``uf``
+            não for ``str``.
+        ValueError: Se o ano estiver fora de ``FIRST_YEAR`` a ``LAST_YEAR``
+            (fora do intervalo a lista não é conhecida, e ``False`` diria uma
+            coisa que o módulo não sabe) ou ``uf`` não estiver em
+            ``SUPPORTED_UFS``.
 
     Note:
         Complexidade: tempo e espaço O(1): monta a lista do ano (no máximo
@@ -230,6 +314,8 @@ def is_holiday(day: date) -> bool:
         False
         >>> is_holiday(datetime(2026, 12, 25, 18, 30))
         True
+        >>> is_holiday(date(2026, 9, 20)), is_holiday(date(2026, 9, 20), uf="rs")
+        (False, True)
     """
     day = _check_day(day)
-    return any(holiday.date == day for holiday in holidays(day.year))
+    return any(holiday.date == day for holiday in holidays(day.year, uf=uf))

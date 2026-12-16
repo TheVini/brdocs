@@ -136,3 +136,76 @@ def test_properties(year):
 
 def test_module_docstring_mentions_future_years():
     assert "Anos futuros assumem a legislação de hoje" in (feriados.__doc__ or "")
+
+
+# --- Feriados estaduais -------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("uf", "day", "name"),
+    [
+        ("BA", date(2026, 7, 2), "Independência da Bahia"),
+        ("MG", date(2026, 4, 21), "Data Magna de Minas Gerais"),
+        ("RS", date(2026, 9, 20), "Revolução Farroupilha"),
+        ("SP", date(2026, 7, 9), "Revolução Constitucionalista de 1932"),
+    ],
+)
+def test_state_holiday(uf, day, name):
+    assert Holiday(day, name) in holidays(2026, uf=uf)
+    assert is_holiday(day, uf=uf)
+    assert len(holidays(2026, uf=uf)) == 11
+    other = "SP" if uf != "SP" else "BA"
+    if uf != "MG":  # o 21/4 de MG também é nacional
+        assert not is_holiday(day)
+        assert not is_holiday(day, uf=other)
+
+
+def test_minas_gerais_lists_both_names_on_april_21():
+    names = [h.name for h in holidays(2026, uf="MG") if h.date == date(2026, 4, 21)]
+    assert names == ["Data Magna de Minas Gerais", "Tiradentes"]
+
+
+# Antecipações de 2020: Decreto 19.723/2020 (BA) e Lei 17.264/2020 (SP).
+MOVED_2020 = {
+    "BA": (date(2020, 7, 2), date(2020, 5, 25)),
+    "SP": (date(2020, 7, 9), date(2020, 5, 25)),
+}
+
+
+@pytest.mark.parametrize("uf", sorted(MOVED_2020))
+def test_2020_moves(uf):
+    usual, moved = MOVED_2020[uf]
+    assert is_holiday(moved, uf=uf)
+    assert not is_holiday(usual, uf=uf)
+    assert is_holiday(usual.replace(year=2021), uf=uf)
+    assert not is_holiday(moved.replace(year=2021), uf=uf)
+
+
+@pytest.mark.parametrize("uf", ["sp", " Sp ", "SP"])
+def test_uf_is_normalized(uf):
+    assert is_holiday(date(2026, 7, 9), uf=uf)
+
+
+@pytest.mark.parametrize("uf", ["XX", "", "São Paulo", "RJ"])
+def test_unsupported_uf_raises(uf):
+    with pytest.raises(ValueError, match="UFs suportadas são BA, MG, RS, SP"):
+        holidays(2026, uf=uf)
+    with pytest.raises(ValueError, match="UF sem feriados"):
+        is_holiday(date(2026, 1, 1), uf=uf)
+
+
+@pytest.mark.parametrize("uf", [35, b"SP", ["SP"]])
+def test_uf_must_be_str(uf):
+    with pytest.raises(
+        TypeError, match=r"^uf deve ser str ou None, não (int|bytes|list)\.$"
+    ):
+        holidays(2026, uf=uf)
+
+
+def test_uf_is_keyword_only():
+    with pytest.raises(TypeError):
+        holidays(2026, "SP")  # type: ignore[misc]
+
+
+def test_supported_ufs_is_sorted_tuple():
+    assert feriados.SUPPORTED_UFS == ("BA", "MG", "RS", "SP")

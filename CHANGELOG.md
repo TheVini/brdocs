@@ -43,6 +43,11 @@ formato.
   uma versão minor muda a resposta. Pontos facultativos (Carnaval, Corpus
   Christi) e feriados municipais não entram; anos fora do intervalo lançam
   `ValueError`.
+- `feriados.holidays(ano, *, uf=None)` e `feriados.is_holiday(dia, *, uf=None)`:
+  com `uf`, somam os feriados estaduais, por ora de BA (2 de julho), MG (21 de
+  abril), RS (20 de setembro) e SP (9 de julho), com as antecipações de 2020
+  na BA e em SP. `feriados.SUPPORTED_UFS` lista as UFs; outra UF lança
+  `ValueError`. Sem `uf`, nada muda.
 - Site de documentação em <https://thevini.github.io/brdocs/>, com guia de
   uso, exemplos, o passo a passo de cada algoritmo e a referência da API.
 - `cnpj.is_valid(valor, *, alphanumeric=True)`: com `alphanumeric=False`,
