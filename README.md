@@ -14,7 +14,7 @@
 Valide, formate e gere documentos brasileiros: **CPF**, **CNPJ** (inclusive o
 novo formato **alfanumérico**, que a Receita emite desde julho de 2026),
 **CEP**, **PIS/PASEP/NIS/NIT**, **placa de veículo** (antiga e Mercosul),
-**RENAVAM**, **CNH**, **CNS**, **título de eleitor**, **certidão** (matrícula de 32 dígitos), **boleto** (linha digitável), **chave Pix aleatória** e **inscrição estadual** (algumas UFs). Sem dependências, tipada e testada.
+**RENAVAM**, **CNH**, **CNS**, **título de eleitor**, **certidão** (matrícula de 32 dígitos), **boleto** (linha digitável), **chave Pix aleatória** e **inscrição estadual** (algumas UFs). Traz também a tabela das **UFs** (sigla, nome, código do IBGE, região e UFs vizinhas). Sem dependências, tipada e testada.
 
 📖 **Documentação completa:** <https://thevini.github.io/brdocs/>
 
@@ -50,7 +50,29 @@ cep.format("01001000")  # '01001-000'
 | Boleto de cobrança | ✅ | ✅ (linha digitável com máscara) | | Linha digitável (47 dígitos) e código de barras (44). Só confere tamanho e dígitos verificadores, não o valor, o vencimento nem se o boleto existe. A Febraban só publica o padrão para associados: as regras vêm da especificação da Caixa, que diz segui-lo. Arrecadação (contas de consumo, começa com 8) não é suportada. |
 | Chave Pix aleatória | ✅ (só formato) | ✅ (UUID com hífens, minúsculas) | ✅ | UUID do DICT (formato do Manual Operacional do DICT, RFC 4122). Aceita qualquer versão de UUID e qualquer caixa. Só esta chave: CPF e CNPJ têm módulo próprio, e telefone e e-mail não têm regra única. Não confirma se a chave existe. |
 | Nomes fictícios (`brdocs.nome`) | | | ✅ `full_name`, `first_name`, `last_name` | Não é documento: só gera nomes para dados de teste, com quantos nomes e sobrenomes quiser (`full_name(first_names=2, surnames=3)`). Sorteio entre os 200 nomes femininos, 200 masculinos e 200 sobrenomes mais comuns do Censo 2022 do IBGE. Acentos e partículas ("dos Santos") **foram postos de memória**. |
-| Inscrição estadual | ✅ | ✅ (máscara da UF) | ✅ | **SP, MG, RJ, PR, RS, BA, SC, GO, PE e CE** por ora; a UF é obrigatória e só por nome (`is_valid(valor, uf="SP")`), e uma UF sem regra lança `ValueError`. BA aceita 8 ou 9 dígitos e PE, o e-Fisco (9) e o antigo CACEPE (14). Regras dos roteiros do Sintegra (e, em GO, da secretaria), com lacunas sinalizadas (RJ, MG, SP, BA, GO e PE). Só inscrições numéricas (sem a de produtor rural de SP). |
+| Inscrição estadual | ✅ | ✅ (máscara da UF) | ✅ | **SP, MG, RJ, PR, RS, BA, SC, GO, PE, CE, PA, MA, AM, ES e MT** por ora; a UF é obrigatória e só por nome (`is_valid(valor, uf="SP")`), e uma UF sem regra lança `ValueError`. BA aceita 8 ou 9 dígitos e PE, o e-Fisco (9) e o antigo CACEPE (14). Regras dos roteiros do Sintegra (e, em GO, da secretaria), com lacunas sinalizadas (RJ, MG, SP, BA, GO, PE, AM, MA e MT). Só inscrições numéricas (sem a de produtor rural de SP). |
+
+## UFs (dado de referência)
+
+O módulo `uf` traz as 27 UFs, embutidas e sem acesso à rede, com dados do
+IBGE (códigos e regiões da API de localidades; vizinhos calculados da malha
+territorial oficial, conferidos em 2026-12-16):
+
+```python
+from brdocs import uf
+
+uf.get(
+    "Sao Paulo"
+)  # UF(abbreviation='SP', name='São Paulo', ibge_code=35, region='Sudeste')
+uf.get(53).abbreviation  # 'DF' (código do IBGE)
+uf.neighbors("DF")  # ('GO', 'MG'): UFs que fazem divisa
+uf.is_valid("rj")  # True: é uma sigla de UF
+uf.ABBREVIATIONS  # as 27 siglas, em ordem alfabética
+```
+
+`get` aceita sigla, nome (com ou sem acento) ou código do IBGE e lança
+`ValueError` se nada corresponder. Municípios ainda não entram; ruas e CEPs
+estão fora do escopo.
 
 ## Telefone: DDI
 
@@ -151,6 +173,7 @@ não o texto que o usuário digitou. Detalhes e como reportar uma falha em
 - [Provimento CNJ nº 149/2023, Art. 473 (matrícula da certidão)](https://www.legjur.com/legislacao/art/out_2026020900001492023-473)
 - [Especificação do código de barras de cobrança, Caixa (padrão Febraban)](https://tdn.totvs.com.br/download/attachments/271849056/EspecificacaoCodBarrasCobranca_11posicoes_NN.pdf)
 - [Manual Operacional do DICT, Banco Central (chave Pix aleatória)](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/versoes_futuras/X_ManualOperacionaldoDICT-versao8-5.pdf)
+- [API de localidades do IBGE (UFs)](https://servicodados.ibge.gov.br/api/v1/localidades/estados) e [malha territorial do IBGE (vizinhos)](https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR?intrarregiao=UF&formato=application/json&qualidade=maxima)
 - [Roteiros de crítica da inscrição estadual, Sintegra](http://www.sintegra.gov.br/)
 - [Nomes no Brasil, Censo Demográfico 2022, IBGE (nomes fictícios)](https://censo2022.ibge.gov.br/nomes/nota_tecnica/notatecnica.pdf)
 - [Resolução Contran nº 886/2021 (CNH), Art. 4º](https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao8862021F.pdf/@@display-file/file)

@@ -23,4 +23,5 @@ Modelo: copie [`0000-modelo.md`](https://github.com/TheVini/brdocs/blob/main/doc
 | [0013](0013-placa-de-veiculo.md) | Placa de veículo: um módulo para os dois padrões, com conversão | Aceito |
 | [0014](0014-inscricao-estadual-por-uf.md) | Inscrição estadual: a UF é parâmetro obrigatório, e só algumas UFs | Aceito |
 | [0015](0015-inscricao-estadual-em-lotes.md) | Inscrição estadual: UFs novas em lotes, com mais de um tamanho e prefixo | Aceito |
+| [0017](0017-dados-de-referencia.md) | Dados de referência brasileiros, embutidos e sem rede | Aceito |
 | [0018](0018-nomes-ficticios.md) | Nomes fictícios: um módulo fora do contrato de documento | Aceito |

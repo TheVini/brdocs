@@ -34,6 +34,7 @@ from . import (
     renavam,
     titulo_eleitor,
     types,
+    uf,
 )
 
 __all__ = [
@@ -55,5 +56,6 @@ __all__ = [
     "renavam",
     "titulo_eleitor",
     "types",
+    "uf",
 ]
 __version__ = "0.2.0"

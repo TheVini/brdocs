@@ -3,8 +3,8 @@
 O módulo não cumpre o protocolo ``Document``, então não entra nas listas
 genéricas de ``test_documents.py`` e companhia. Os números fixos são os
 exemplos dos roteiros de crítica do Sintegra (fictícios):
-http://www.sintegra.gov.br/Cad_Estados/cad_SP.html (e MG, RS, BA, SC, GO, PE e
-CE), a página do PR em
+http://www.sintegra.gov.br/Cad_Estados/cad_SP.html (e MG, RS, BA, SC, GO, PE,
+CE, PA, MA, ES e MT), a página do PR em
 https://www.fazenda.pr.gov.br/Pagina/calculo-digito-verificador e, para o RJ, o
 exemplo do Buscador NCM (sem fonte oficial completa). O resto foi gerado pela
 biblioteca (random.Random(2026) e Random(1)).
@@ -33,25 +33,31 @@ EXAMPLES = {
     "GO": ("10.987.654-7", "109876547"),
     "PE": ("0321418-40", "032141840"),
     "CE": ("06000001-5", "060000015"),
+    "PA": ("15999999-5", "159999995"),
+    "MA": ("120000385", "120000385"),
+    "ES": ("99999999-0", "999999990"),
+    "MT": ("0013000001-9", "00130000019"),
+    # O roteiro do AM não traz exemplo: número gerado (Random(2026)).
+    "AM": ("15.881.399-5", "158813995"),
 }
 # Exemplos oficiais do outro tamanho aceito na UF (BA e PE).
 OTHER_SIZE_EXAMPLES = [
     ("BA", "123456-63", "12345663"),  # módulo 10, 8 dígitos
     ("BA", "612345-57", "61234557"),  # módulo 11, 8 dígitos
     ("PE", "18.1.001.0000004-9", "18100100000049"),  # CACEPE, 14 dígitos
+    ("PA", "75000002-3", "750000023"),  # 2º exemplo do PA
 ]
-# Coincidência: o exemplo de PE (e-Fisco) também passa na regra de SC (e CE).
-COINCIDENCES = {("PE", "SC"), ("PE", "CE")}
 # UFs com a mesma regra de DV (GO só muda o prefixo e duas exceções): um exemplo
 # de uma pode valer na outra.
-SAME_RULE = {"SC", "CE", "GO"}
+SAME_RULE = {"SC", "CE", "GO", "ES", "AM", "PA", "MA"}
 UFS = list(EXAMPLES)
 NOT_STRINGS = [None, 110042490114, 1.5, b"110042490114", ["110.042.490.114"]]
 
 
 def test_supported_ufs():
     assert ie.SUPPORTED_UFS == (
-        "BA", "CE", "GO", "MG", "PE", "PR", "RJ", "RS", "SC", "SP"
+        "AM", "BA", "CE", "ES", "GO", "MA", "MG", "MT", "PA", "PE", "PR", "RJ",
+        "RS", "SC", "SP",
     )  # fmt: skip
     assert sorted(EXAMPLES) == list(ie.SUPPORTED_UFS)
 
@@ -109,7 +115,9 @@ def test_other_uf_rules_do_not_validate_the_example(uf):
     # Os exemplos só valem na UF deles (pelo menos nestes casos).
     for other in UFS:
         digits = EXAMPLES[uf][1]
-        same_rule = {uf, other} <= SAME_RULE or (uf, other) in COINCIDENCES
+        # Coincidência: o exemplo de PE (e-Fisco) também passa na regra de SC.
+        coincidence = uf == "PE" and other in SAME_RULE
+        same_rule = {uf, other} <= SAME_RULE or coincidence
         if other != uf and not same_rule and len(digits) in ie._MASKS[other]:
             assert ie.is_valid(digits, uf=other) is False
 
@@ -130,7 +138,9 @@ def test_is_valid_never_raises_for_the_value(uf, value):
 def test_unsupported_uf_raises_even_in_is_valid(uf):
     with pytest.raises(ValueError, match="UF sem regra suportada"):
         ie.is_valid("110.042.490.114", uf=uf)
-    with pytest.raises(ValueError, match="BA, CE, GO, MG, PE, PR, RJ, RS, SC, SP"):
+    with pytest.raises(
+        ValueError, match="AM, BA, CE, ES, GO, MA, MG, MT, PA, PE, PR, RJ"
+    ):
         ie.format("110042490114", uf=uf)
     with pytest.raises(ValueError):
         ie.validate("110042490114", uf=uf)
@@ -436,19 +446,36 @@ def test_go_worked_example():
     assert ie._weighted("10987654", ie._down_to_two(8)) == 202
 
 
-@pytest.mark.parametrize("prefix", ["10", "11", "15", *map(str, range(20, 30))])
-def test_go_accepted_prefixes(prefix):
-    number = ie._fill_go(prefix + "1234560")
-    assert ie.is_valid(number, uf="GO")
+PREFIXES = {
+    "GO": ["10", "11", "15", *map(str, range(20, 30))],
+    "PA": ["15", "75", "76", "77", "78", "79"],
+    "MA": ["12"],
+}
 
 
-@pytest.mark.parametrize("prefix", ["00", "06", "12", "14", "16", "19", "30", "99"])
-def test_go_other_prefixes_are_rejected(prefix):
-    number = ie._fill_go(prefix + "1234560")
-    assert not ie.is_valid(number, uf="GO")
+@pytest.mark.parametrize(
+    ("uf", "prefix"), [(uf, p) for uf, ps in PREFIXES.items() for p in ps]
+)
+def test_accepted_prefixes(uf, prefix):
+    number = ie._FILL[uf](prefix + "1234560")
+    assert ie.is_valid(number, uf=uf)
+
+
+@pytest.mark.parametrize("uf", PREFIXES)
+def test_prefix_table_matches_the_roteiros(uf):
+    assert list(ie._PREFIXES[uf]) == PREFIXES[uf]
+
+
+@pytest.mark.parametrize("uf", PREFIXES)
+@pytest.mark.parametrize("prefix", [f"{n:02d}" for n in range(100)])
+def test_other_prefixes_are_rejected(uf, prefix):
+    if prefix in PREFIXES[uf]:
+        return
+    number = ie._FILL[uf](prefix + "1234560")
+    assert not ie.is_valid(number, uf=uf)
     with pytest.raises(InvalidFormat, match="prefixo que a UF não usa"):
-        ie.validate(number, uf="GO")
-    assert ie.format(number, uf="GO")  # format não confere o prefixo
+        ie.validate(number, uf=uf)
+    assert ie.format(number, uf=uf)  # format não confere o prefixo
 
 
 def test_go_remainder_one_inside_the_range_gives_one():
@@ -540,10 +567,10 @@ def test_generate_uses_the_current_size(uf, size):
     assert len(ie.generate(rng=random.Random(7), uf=uf)) == size
 
 
-@given(st.integers(0, 2**32))
-def test_go_generates_only_accepted_prefixes(seed):
-    number = ie.generate(rng=random.Random(seed), uf="GO")
-    assert number[:2] in ie._PREFIXES["GO"]
+@given(st.integers(0, 2**32), st.sampled_from(sorted(PREFIXES)))
+def test_generates_only_accepted_prefixes(seed, uf):
+    number = ie.generate(rng=random.Random(seed), uf=uf)
+    assert number[:2] in PREFIXES[uf]
 
 
 def _ba_reference(base: str) -> str:
@@ -609,3 +636,41 @@ def test_mg_matches_an_independent_calculation(base):
     number = _mg_reference(base)
     assert ie._fill_mg(base + "00") == number
     assert ie.is_valid(number, uf="MG")
+
+
+def test_pa_worked_examples():
+    # 15999999: soma 292, resto 6, DV 5. 75000002: soma 107, resto 8, DV 3.
+    assert ie._weighted("15999999", ie._down_to_two(8)) == 292
+    assert ie._weighted("75000002", ie._down_to_two(8)) == 107
+
+
+def test_ma_worked_example():
+    # 12000038: soma 50, resto 6, DV 5.
+    assert ie._weighted("12000038", ie._down_to_two(8)) == 50
+
+
+def test_es_worked_example():
+    # 99999999: soma 396, resto 0, DV 0.
+    assert ie._weighted("99999999", ie._down_to_two(8)) == 396
+
+
+def test_mt_worked_example():
+    # 0013000001: soma 35, resto 2, DV 9.
+    assert ie._weighted("0013000001", ie._MT) == 35
+    assert ie._fill_mt("00130000010") == "00130000019"
+
+
+def test_mt_remainder_rules():
+    found = {}
+    for n in range(10**6):
+        base = f"{n:010d}"
+        rest = ie._weighted(base, ie._MT) % 11
+        if rest in (0, 1, 2) and rest not in found:
+            found[rest] = ie._fill_mt(base + "0")[10]
+        if len(found) == 3:
+            break
+    assert found == {0: "0", 1: "0", 2: "9"}
+
+
+def test_am_example_is_reproducible():
+    assert ie.generate(rng=random.Random(2026), uf="AM") == "158813995"

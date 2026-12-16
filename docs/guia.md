@@ -59,6 +59,23 @@ pix_aleatoria.is_valid("123e4567-e12b-12d1-a456-426655440000")  # True
 inscricao_estadual.is_valid("110.042.490.114", uf="SP")  # True
 ```
 
+## Dados de referência: UFs
+
+O módulo `uf` traz a tabela das 27 UFs, embutida e sem rede (ADR 0017):
+
+```python
+from brdocs import uf
+
+uf.get(
+    "Sao Paulo"
+)  # UF(abbreviation='SP', name='São Paulo', ibge_code=35, region='Sudeste')
+uf.neighbors("DF")  # ('GO', 'MG'): UFs que fazem divisa
+uf.is_valid("rj")  # True: é uma sigla de UF
+```
+
+Veja as fontes e como os vizinhos foram calculados em
+[UFs e vizinhos](algoritmos/uf.md).
+
 Se algum sistema seu ainda guarda o CNPJ como número, use
 `cnpj.is_valid(valor, alphanumeric=False)` para recusar os CNPJs com letras
 até concluir a migração.

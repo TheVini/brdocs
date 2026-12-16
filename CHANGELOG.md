@@ -103,7 +103,7 @@ formato.
   RJ os pesos vêm de um site independente (a página oficial só traz a regra do
   resto), e em MG o roteiro não diz o que fazer quando a soma do 1º dígito é
   múltipla de 10 (aqui, dígito 0). Só inscrições numéricas: a de produtor
-  rural de SP não é suportada. Este é o único módulo que não cumpre o
+  rural de SP não é suportada. Este é o único documento que não cumpre o
   protocolo `Document` (ver o ADR 0014).
 - Inscrição estadual de **BA, SC, GO, PE e CE** em `brdocs.inscricao_estadual`.
   A BA aceita 8 ou 9 dígitos, e PE aceita o e-Fisco (9 dígitos) e o formato
@@ -114,6 +114,11 @@ formato.
   o Sintegra e o roteiro da secretaria divergem nos prefixos e na exceção do
   resto 1, e aqui valem os dois juntos (ADR 0015); no CACEPE de PE, a regra de
   subtrair 10 quando o dígito passa de 9 vem do programa de exemplo do Sintegra.
+- Inscrição estadual de **PA, MA, AM, ES e MT** em `brdocs.inscricao_estadual`.
+  PA e MA também conferem o prefixo (PA: 15 ou 75 a 79; MA: 12). O MT exige os
+  11 dígitos (complete com zeros à esquerda as inscrições antigas mais curtas),
+  e o `format` do MA devolve os dígitos sem pontuação, como no exemplo do
+  roteiro. Lacunas das fontes: o roteiro do AM não traz exemplo.
 - Módulo `brdocs.nome` para nomes fictícios em dados de teste:
   `first_name(sex=None)`, `last_name(particles=True)` e
   `full_name(first_names=1, surnames=2, sex=None, particles=True)`, todos só
@@ -123,6 +128,13 @@ formato.
   Demográfico 2022 do IBGE ("Nomes no Brasil"). Os acentos e as partículas
   ("dos Santos") foram postos de memória, porque o IBGE os ignora. Nome não é
   documento: o módulo não valida nem formata (ver o ADR 0018).
+
+- Módulo `brdocs.uf`, o primeiro dado de referência (não é um documento):
+  as 27 UFs com sigla, nome, código do IBGE e região (`uf.get`, que aceita
+  sigla, nome com ou sem acento ou código), as UFs que fazem divisa com cada
+  uma (`uf.neighbors`), `uf.is_valid` para siglas e a tupla
+  `uf.ABBREVIATIONS`. Dados do IBGE (API de localidades e malha territorial),
+  embutidos e sem rede.
 
 ### Alterado
 

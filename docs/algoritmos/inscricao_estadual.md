@@ -8,7 +8,7 @@ from brdocs import inscricao_estadual as ie
 
 ie.is_valid("110.042.490.114", uf="SP")  # True
 ie.format("062307904 0081", uf="MG")  # '062.307.904/0081'
-ie.SUPPORTED_UFS  # ('BA', 'CE', 'GO', 'MG', 'PE', 'PR', 'RJ', 'RS', 'SC', 'SP')
+ie.SUPPORTED_UFS  # 15 UFs: AM, BA, CE, ES, GO, MA, MG, MT, PA, PE, PR, RJ, RS, SC, SP
 ```
 
 Uma UF fora de `SUPPORTED_UFS` lança `ValueError`, inclusive em `is_valid`:
@@ -16,7 +16,8 @@ devolver `False` recusaria em silêncio inscrições válidas de outras UFs. Só
 `value` nunca faz `is_valid` lançar. O módulo não segue o contrato dos outros
 documentos (o [ADR 0014](../adr/0014-inscricao-estadual-por-uf.md) explica por
 quê), e o [ADR 0015](../adr/0015-inscricao-estadual-em-lotes.md) explica
-as UFs com mais de um tamanho (BA e PE) ou com prefixo obrigatório (GO). Só
+as UFs com mais de um tamanho (BA e PE) ou com prefixo obrigatório (GO, PA e
+MA). Só
 inscrições numéricas: a de produtor rural de SP (começa com `P`) não
 é suportada.
 
@@ -45,6 +46,15 @@ e para GO, o
     - **PE:** no formato antigo (CACEPE), o texto não diz o que fazer quando
       11 − resto passa de 9; aqui se subtrai 10, como no programa de exemplo da
       mesma página.
+    - **AM:** o roteiro não traz exemplo, e a página tem o título "Estado do
+      Acre" com o cabeçalho do Amazonas. Diz "soma menor que 11: DV = 11 −
+      soma", o que dá o mesmo que a regra comum, salvo a base toda zero (DV 11,
+      que não é dígito; aqui 0).
+    - **MA:** a página também tem o título "Estado do Acre". O exemplo não tem
+      pontuação, então `format` devolve os 9 dígitos juntos.
+    - **MT:** o roteiro usa 10 dígitos e o DV, com zeros à esquerda
+      (`0013000001-9`). Aqui só valem os 11 dígitos: complete com zeros antes
+      uma inscrição antiga mais curta.
 
 ## SP (12 dígitos, `000.000.000.000`)
 
@@ -104,11 +114,20 @@ Exemplos: `123456-63` (módulo 10: somas 77 e 104, DVs 3 e 6), `612345-57`
 (módulo 11: somas 92 e 127, DVs 7 e 5) e `1000003-06` (somas 14 e 30, DVs 6 e
 0).
 
-## SC e CE (9 dígitos, `000.000.000` e `00000000-0`)
+## SC, CE, ES, AM, PA e MA (9 dígitos)
 
 Os 8 primeiros dígitos pelos pesos `9 8 7 6 5 4 3 2`. Resto 0 ou 1 dá DV 0;
-senão, 11 − resto. Exemplos: SC `251.040.852` (soma 119, resto 9, DV 2) e CE
-`06000001-5` (soma 50, resto 6, DV 5). As duas UFs usam a mesma regra.
+senão, 11 − resto. As seis UFs usam a mesma regra; mudam a máscara e o
+prefixo:
+
+| UF | Máscara | Prefixo exigido | Exemplo do roteiro |
+|---|---|---|---|
+| SC | `000.000.000` | nenhum | `251.040.852` (soma 119, resto 9, DV 2) |
+| CE | `00000000-0` | nenhum | `06000001-5` (soma 50, resto 6, DV 5) |
+| ES | `00000000-0` | nenhum | `99999999-0` (soma 396, resto 0, DV 0) |
+| AM | `00.000.000-0` | nenhum | sem exemplo |
+| PA | `00000000-0` | 15, 75, 76, 77, 78 ou 79 | `15999999-5` (soma 292, DV 5) e `75000002-3` (soma 107, DV 3) |
+| MA | `000000000` | 12 | `120000385` (soma 50, resto 6, DV 5) |
 
 ## GO (9 dígitos, `00.000.000-0`)
 
@@ -134,6 +153,11 @@ Exemplo `10.987.654-7`: soma 202, resto 4, DV 7.
 
 `generate` gera no formato e-Fisco.
 
+## MT (11 dígitos, `0000000000-0`)
+
+Os 10 primeiros dígitos pelos pesos `3 2 9 8 7 6 5 4 3 2`. Resto 0 ou 1 dá DV
+0; senão, 11 − resto. Exemplo `0013000001-9`: soma 35, resto 2, DV 9.
+
 ## Conferência com outra biblioteca
 
 Nem o `validate-docbr`, nem o `brutils`, nem o `python-stdnum` validam
@@ -141,7 +165,10 @@ inscrição estadual. A comparação foi feita com o `erpbrasil.base` 2.5.1
 (`erpbrasil.base.fiscal.ie`), em 50 mil números gerados pelo `brdocs` e 50 mil
 sequências aleatórias por UF (só números gerados, nunca dados reais):
 
-- **SP, MG, RJ, PR, RS, BA, SC e CE:** nenhuma divergência.
+- **SP, MG, RJ, PR, RS, BA, SC, CE, PA, MA, AM, ES e MT:** nenhuma divergência
+  em números com o tamanho certo. O `erpbrasil.base` completa com zeros à
+  esquerda os números curtos (por exemplo, um MT de 9 dígitos); o `brdocs` os
+  recusa.
 - **GO:** o `erpbrasil.base` só aceita os prefixos 10, 11 e 20; o `brdocs`
   aceita também 15 (roteiro da secretaria) e 21 a 29 (Sintegra).
 - **PE, formato CACEPE:** quando o resto é 1 (11 − 1 = 10), o `erpbrasil.base`
