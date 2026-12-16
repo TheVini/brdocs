@@ -9,7 +9,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from brdocs import cep, cnpj, cpf, pis
+from brdocs import cep, cnh, cnpj, cpf, pis
 from brdocs._utils import MAX_INPUT_LENGTH
 
 VALID = {
@@ -17,6 +17,7 @@ VALID = {
     cnpj: "12.ABC.345/01DE-35",
     cep: "01001-000",
     pis: "158.81399.86-6",
+    cnh: "158 813 998 30",  # gerado com random.Random(2026)
 }
 DOCS = list(VALID)
 ids = [m.__name__ for m in DOCS]
@@ -135,6 +136,11 @@ def test_format_accepts_input_at_exact_length_limit(doc):
         (
             pis,
             "PIS contém caracteres não permitidos; "
+            "use só dígitos, espaços, '.', '-' e '/'.",
+        ),
+        (
+            cnh,
+            "CNH contém caracteres não permitidos; "
             "use só dígitos, espaços, '.', '-' e '/'.",
         ),
     ],

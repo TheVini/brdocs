@@ -5,11 +5,13 @@ acrescente aqui com o link.
 
 - RFB: https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/cnpj/cnpj-alfanumerico.pdf
 - Serpro: https://serpro.gov.br/menu/noticias/videos/calculodvcnpjalfanaumerico.pdf
+- Contran, Resolução 886/2021 (CNH), Art. 4º:
+  https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao8862021F.pdf/@@display-file/file
 """
 
 import pytest
 
-from brdocs import cnpj
+from brdocs import cnh, cnpj
 from brdocs.cnpj import _FIRST_WEIGHTS, _SECOND_WEIGHTS, _check_digit, _value
 
 # Serpro, tabela de conversão do exemplo: valor = ASCII - 48.
@@ -63,3 +65,25 @@ def test_serpro_rest_zero_or_one_gives_zero(rest):
     assert matching
     for base in matching:
         assert _check_digit(base, _FIRST_WEIGHTS) == "0"
+
+
+@pytest.mark.parametrize("rest", [0, 1])
+def test_contran_cnh_rest_zero_or_one_gives_zero(rest):
+    # Resolução Contran 886/2021, Art. 4º, § 1º: "sempre que o resto da divisão
+    # for 0 (zero) ou 1 (um), o dígito verificador será 0 (zero)". Vale para o
+    # 1º DV, calculado com os pesos 2 a 10 (complementares aos 9 a 1).
+    bases = [f"{n:09d}" for n in range(1, 400)]
+    matching = [
+        b
+        for b in bases
+        if sum(int(d) * w for d, w in zip(b, range(2, 11), strict=True)) % 11 == rest
+    ]
+    assert matching
+    for base in matching:
+        assert cnh._first_check_digit(base) == "0"
+
+
+def test_contran_cnh_length():
+    # Art. 4º, I: "9 (nove) caracteres mais 2 (dois) dígitos verificadores".
+    assert cnh._BASE_LENGTH == 9
+    assert cnh._LENGTH == 11

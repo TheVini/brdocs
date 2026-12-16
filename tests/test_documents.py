@@ -1,4 +1,4 @@
-"""Testes de exemplo (casos fixos) para CPF, CNPJ, CEP e PIS.
+"""Testes de exemplo (casos fixos) para CPF, CNPJ, CEP, PIS e CNH.
 
 Todos os números usados aqui foram gerados pela própria biblioteca com
 semente fixa (ou são o exemplo oficial da Receita). Nenhum é de pessoa
@@ -9,7 +9,7 @@ import random
 
 import pytest
 
-from brdocs import cep, cnpj, cpf, pis
+from brdocs import cep, cnh, cnpj, cpf, pis
 
 NOT_STRINGS = [None, 15881399803, 1.5, b"15881399803", ["158.813.998-03"]]
 
@@ -345,6 +345,126 @@ class TestPIS:
         for _ in range(200):
             number = pis.generate(rng=rng)
             assert len(set(number)) > 1
+
+
+# Números gerados pela biblioteca (random.Random(2026), Random(1) e Random(9)).
+# 79542205801 cai no caso do "desconto" do 2º DV.
+CNH_VALID = ["15881399830", "158 813 998 30", "29141777683", "79542205801"]
+
+
+def _weighted(base: str, weights: range) -> int:
+    return sum(int(d) * w for d, w in zip(base, weights, strict=True))
+
+
+class TestCNH:
+    @pytest.mark.parametrize("value", CNH_VALID)
+    def test_valid(self, value):
+        assert cnh.is_valid(value)
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "15881399831",  # 2º DV errado
+            "15881399820",  # 1º DV errado
+            "15881399930",  # dígito da base errado
+            "79542205803",  # sem o desconto (o que o brutils aceita)
+            "00000000000",  # passa no cálculo (DV 00), mas é recusado
+            "11111111111",
+            "1588139983",  # 10 dígitos
+            "158813998300",  # 12 dígitos
+            "",
+            "abc",
+            "١٥٨٨١٣٩٩٨٣٠",  # dígitos arábicos não são aceitos
+            "<b>15881399830</b>",
+        ],
+    )
+    def test_invalid(self, value):
+        assert not cnh.is_valid(value)
+
+    @pytest.mark.parametrize("value", NOT_STRINGS)
+    def test_is_valid_never_raises(self, value):
+        assert cnh.is_valid(value) is False
+
+    def test_worked_example(self):
+        # Base 158813998. 1º DV: pesos 9 a 1, soma 223, 223 % 11 = 3 -> DV 3.
+        # 2º DV: pesos 1 a 9, soma 297, 297 % 11 = 0 -> DV 0.
+        base = "158813998"
+        assert _weighted(base, range(9, 0, -1)) == 223
+        assert _weighted(base, range(1, 10)) == 297
+        assert cnh._check_digits(base) == "30"
+
+    def test_worked_example_with_discount(self):
+        # Base 795422058. 1º resto: 230 % 11 = 10 -> DV 0 e desconto de 2.
+        # 2º resto: 190 % 11 = 3; 3 - 2 = 1 -> DV 1. Igual ao validate-docbr.
+        base = "795422058"
+        assert _weighted(base, range(9, 0, -1)) == 230
+        assert _weighted(base, range(1, 10)) == 190
+        assert cnh._check_digits(base) == "01"
+
+    def test_discount_wraps_around(self):
+        # Desconto com 2º resto 0 ou 1: 0 - 2 = -2, que vira 9 (módulo 11), e
+        # 1 - 2 = -1, que vira 10 e portanto DV 0.
+        found = {}
+        for n in range(1, 200_000):
+            base = f"{n:09d}"
+            if cnh._rest(base, cnh._FIRST_WEIGHTS) != 10:
+                continue
+            second = cnh._rest(base, cnh._SECOND_WEIGHTS)
+            if second in (0, 1, 2) and second not in found:
+                found[second] = cnh._second_check_digit(base)
+            if len(found) == 3:
+                break
+        assert found == {0: "9", 1: "0", 2: "0"}
+
+    def test_second_rest_ten_without_discount_gives_zero(self):
+        base = next(
+            f"{n:09d}"
+            for n in range(1, 10_000)
+            if cnh._rest(f"{n:09d}", cnh._FIRST_WEIGHTS) != 10
+            and cnh._rest(f"{n:09d}", cnh._SECOND_WEIGHTS) == 10
+        )
+        assert cnh._second_check_digit(base) == "0"
+
+    def test_format(self):
+        assert cnh.format("15881399830") == "15881399830"
+        assert cnh.format("158 813 998 30") == "15881399830"
+        assert cnh.format("158.813.998-30") == "15881399830"
+
+    def test_format_does_not_check_digits(self):
+        assert cnh.format("15881399831") == "15881399831"
+
+    @pytest.mark.parametrize("value", ["123", "", "158813998300"])
+    def test_format_wrong_length(self, value):
+        with pytest.raises(ValueError, match="CNH deve ter 11 dígitos"):
+            cnh.format(value)
+
+    def test_format_error_does_not_leak_value(self):
+        with pytest.raises(ValueError) as exc:
+            cnh.format("1588139983")
+        assert "1588139983" not in str(exc.value)
+
+    def test_format_type_error(self):
+        with pytest.raises(
+            TypeError, match=r"^CNH deve ser informado como str, não int$"
+        ):
+            cnh.format(15881399830)  # type: ignore[arg-type]
+
+    def test_validate_messages(self):
+        with pytest.raises(ValueError) as exc:
+            cnh.validate("15881399831")
+        assert str(exc.value) == "CNH com dígito verificador incorreto."
+        with pytest.raises(ValueError) as exc:
+            cnh.validate("00000000000")
+        assert str(exc.value) == "CNH inválida: todos os dígitos são iguais."
+
+    def test_generate_is_reproducible(self):
+        assert cnh.generate(rng=random.Random(2026)) == "15881399830"
+        assert cnh.generate(masked=True, rng=random.Random(1)) == "29141777683"
+
+    def test_generate_never_returns_repeated_digits(self):
+        rng = random.Random(0)
+        for _ in range(200):
+            assert len(set(cnh.generate(rng=rng))) > 1
 
 
 class TestLeadingZeroRecipe:
