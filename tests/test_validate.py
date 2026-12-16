@@ -7,7 +7,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 import brdocs
-from brdocs import cep, cnh, cnpj, cns, cpf, pis, placa, renavam
+from brdocs import cep, cnh, cnpj, cns, cpf, pis, placa, renavam, titulo_eleitor
 from brdocs._utils import MAX_INPUT_LENGTH
 from brdocs.exceptions import (
     InvalidChecksum,
@@ -25,6 +25,7 @@ PLACA = placa.generate(rng=random.Random(2026))
 RENAVAM = renavam.generate(rng=random.Random(7))
 CNH = cnh.generate(rng=random.Random(2026))
 CNS = cns.generate(rng=random.Random(2026))
+TITULO = titulo_eleitor.generate(rng=random.Random(2026))
 DOCS = {
     cpf: CPF,
     cnpj: CNPJ,
@@ -34,6 +35,7 @@ DOCS = {
     renavam: RENAVAM,
     cnh: CNH,
     cns: CNS,
+    titulo_eleitor: TITULO,
 }
 ids = [m.__name__ for m in DOCS]
 
@@ -75,8 +77,8 @@ def test_wrong_length(doc, value):
 
 @pytest.mark.parametrize(
     "doc",
-    [cpf, cnpj, pis, renavam, cnh, cns],
-    ids=["cpf", "cnpj", "pis", "renavam", "cnh", "cns"],
+    [cpf, cnpj, pis, renavam, cnh, cns, titulo_eleitor],
+    ids=["cpf", "cnpj", "pis", "renavam", "cnh", "cns", "titulo_eleitor"],
 )
 def test_wrong_check_digit(doc):
     with pytest.raises(InvalidChecksum, match="dígito verificador incorreto"):
@@ -96,6 +98,8 @@ def test_wrong_check_digit(doc):
         (cnh, "55555555555", "todos os dígitos são iguais"),
         (cns, "000000000000000", "começar com 1, 2, 7, 8 ou 9"),
         (cns, "300000000000000", "começar com 1, 2, 7, 8 ou 9"),
+        (titulo_eleitor, "690847090028", "código da UF"),
+        (titulo_eleitor, "690847092928", "código da UF"),
         (cnpj, "00000000000000", "todos os caracteres são iguais"),
         (cnpj, "GMX1TF3A7NUFA1", "devem ser números"),
         (cnpj, "gmx1tf3a7nuf1a", "devem ser números"),
@@ -156,6 +160,12 @@ BAD_VALUES = {
     renavam: ["<b>SEGREDO</b>", "7" * 11, "5" * 65, with_wrong_check_digit(RENAVAM)],
     cnh: ["<b>SEGREDO</b>", "7" * 11, "5" * 65, with_wrong_check_digit(CNH)],
     cns: ["<b>SEGREDO</b>", "3" * 15, "5" * 65, with_wrong_check_digit(CNS)],
+    titulo_eleitor: [
+        "<b>SEGREDO</b>",
+        "7" * 12,
+        "5" * 65,
+        with_wrong_check_digit(TITULO),
+    ],
 }
 
 

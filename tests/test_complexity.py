@@ -11,7 +11,7 @@ Ver docs/adr/0010-complexidade-big-o.md e docs/adr/0008-entrada-estrita.md.
 
 import pytest
 
-from brdocs import cep, cnh, cnpj, cns, cpf, pis, placa, renavam
+from brdocs import cep, cnh, cnpj, cns, cpf, pis, placa, renavam, titulo_eleitor
 from brdocs._utils import MAX_INPUT_LENGTH
 
 # Documento -> nome da varredura linear que ele importa de ``_utils``.
@@ -24,6 +24,7 @@ SCANNERS = [
     (renavam, "only_digits"),
     (cnh, "only_digits"),
     (cns, "only_digits"),
+    (titulo_eleitor, "only_digits"),
 ]
 HUGE = "1" * (MAX_INPUT_LENGTH + 1)
 VERY_HUGE = "1" * 10_000_000
@@ -111,6 +112,23 @@ def test_cns_generate_accepts_last_digit_nine():
     number = cns.generate(rng=Rigged())  # type: ignore[arg-type]
     assert number == "8" + "0" * 12 + "7" + "9"
     assert cns.is_valid(number)
+
+
+def test_titulo_eleitor_generate_draws_twice_without_retrying():
+    # O sequencial (1 a 99999999) e a UF (1 a 28) já formam uma base válida:
+    # dois sorteios, sem nova tentativa.
+    class Counting:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def randint(self, a: int, b: int) -> int:
+            self.calls += 1
+            return b
+
+    rng = Counting()
+    number = titulo_eleitor.generate(rng=rng)  # type: ignore[arg-type]
+    assert rng.calls == 2
+    assert titulo_eleitor.is_valid(number)
 
 
 @pytest.mark.parametrize("mercosul", [True, False])
