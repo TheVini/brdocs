@@ -30,6 +30,8 @@ formato.
   máscara ou lançam `InvalidLength`, `InvalidFormat` ou `InvalidChecksum`
   (novo módulo `brdocs.exceptions`, todas subclasses de `ValueError`), para
   mostrar o motivo da invalidez. As mensagens nunca repetem o valor recebido.
+- Seção do guia sobre documentos que perderam o zero à esquerda (planilhas e
+  pandas leem a coluna como número): como evitar e como recuperar com `zfill`.
 - Módulo `brdocs.pis` para PIS, PASEP, NIS e NIT (o mesmo número de 11
   dígitos): `is_valid`, `validate`, `format` (`000.00000.00-0`) e `generate`. A regra do
   dígito verificador não tem fonte oficial encontrada: foi conferida contra o

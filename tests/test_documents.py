@@ -345,3 +345,22 @@ class TestPIS:
         for _ in range(200):
             number = pis.generate(rng=rng)
             assert len(set(number)) > 1
+
+
+class TestLeadingZeroRecipe:
+    """A receita de docs/guia.md para o zero à esquerda que sumiu."""
+
+    def test_cpf_without_leading_zero_is_refused_but_zfill_recovers_it(self):
+        number = "07981933102"  # gerado com random.Random(2026), não é real
+        lost = str(int(number))
+        assert len(lost) == 10
+        assert not cpf.is_valid(lost)
+        assert not cpf.is_valid(int(number))  # type: ignore[arg-type]
+        assert cpf.is_valid(lost.zfill(11))
+        assert lost.zfill(11) == number
+
+    def test_cnpj_without_leading_zero_is_refused_but_zfill_recovers_it(self):
+        number = "02931375858480"  # gerado com random.Random(5), não é real
+        lost = str(int(number))
+        assert not cnpj.is_valid(lost)
+        assert cnpj.is_valid(lost.zfill(14))

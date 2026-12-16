@@ -89,6 +89,9 @@ pandas, PySpark, Great Expectations e Pydantic, e o antes e depois do CNPJ alfan
 - **CEP**: só o formato. Saber se existe exige consultar os Correios ou uma API.
 - **CPF**: o próprio algoritmo do dígito verificador não detecta todo erro de
   digitação. Um dígito trocado na base pode, raramente, gerar outro CPF válido.
+- **Zero à esquerda**: um CPF, CNPJ ou CEP lido como número (planilha, pandas)
+  perde o zero e é recusado de propósito. Leia a coluna como texto; o
+  [guia](https://thevini.github.io/brdocs/guia/) mostra como recuperar com `zfill`.
 - **`generate`** não é criptograficamente seguro (nem precisa ser) e pode,
   por acaso, gerar o número de uma pessoa ou empresa real. Use só em testes.
 
