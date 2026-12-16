@@ -108,6 +108,11 @@ formato.
   o Sintegra e o roteiro da secretaria divergem nos prefixos e na exceção do
   resto 1, e aqui valem os dois juntos (ADR 0015); no CACEPE de PE, a regra de
   subtrair 10 quando o dígito passa de 9 vem do programa de exemplo do Sintegra.
+- Inscrição estadual de **PA, MA, AM, ES e MT** em `brdocs.inscricao_estadual`.
+  PA e MA também conferem o prefixo (PA: 15 ou 75 a 79; MA: 12). O MT exige os
+  11 dígitos (complete com zeros à esquerda as inscrições antigas mais curtas),
+  e o `format` do MA devolve os dígitos sem pontuação, como no exemplo do
+  roteiro. Lacunas das fontes: o roteiro do AM não traz exemplo.
 - Módulo `brdocs.nome` para nomes fictícios em dados de teste:
   `first_name(sex=None)`, `last_name(particles=True)` e
   `full_name(first_names=1, surnames=2, sex=None, particles=True)`, todos só
