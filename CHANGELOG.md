@@ -37,6 +37,12 @@ formato.
   dígito verificador não tem fonte oficial encontrada: foi conferida contra o
   `validate-docbr` e o `brutils`. Números com todos os dígitos iguais são
   recusados.
+- Módulo `brdocs.placa` para placas de veículo, no padrão antigo (`ABC-1234`)
+  e no Mercosul (`ABC1D23`), conforme a Resolução Contran 969/2022:
+  `is_valid`, `validate`, `format` (hífen só na antiga) e
+  `generate(mercosul=True)`. `to_mercosul` e `to_old` convertem entre os
+  padrões pela tabela oficial (o 5º caractere: 0 vira A, ..., 9 vira J). Só
+  confere o formato: a placa não tem dígito verificador.
 
 ### Alterado
 

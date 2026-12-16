@@ -4,7 +4,7 @@ Todo documento é um módulo com a mesma API: `is_valid`, `format` e, quando
 faz sentido, `generate`.
 
 ```python
-from brdocs import cep, cnpj, cpf, pis
+from brdocs import cep, cnpj, cpf, pis, placa
 ```
 
 ## Validar: `is_valid`
@@ -27,6 +27,9 @@ cnpj.is_valid("88.447.294/0557-13")  # True, numérico
 cep.is_valid("01001-000")  # True (só o formato)
 
 pis.is_valid("158.81399.86-6")  # True (PIS, PASEP, NIS e NIT)
+
+placa.is_valid("ABC-1234")  # True, padrão antigo
+placa.is_valid("abc1c34")  # True, Mercosul (só o formato)
 ```
 
 Se algum sistema seu ainda guarda o CNPJ como número, use
@@ -35,7 +38,7 @@ até concluir a migração.
 
 ### Entrada estrita
 
-A entrada pode ter só dígitos (e letras, no CNPJ), espaços, `.`, `-` e `/`,
+A entrada pode ter só dígitos (e letras, no CNPJ e na placa), espaços, `.`, `-` e `/`,
 com no máximo 64 caracteres. Qualquer outra coisa torna a entrada inválida:
 
 ```python
@@ -57,6 +60,7 @@ precisar garantir que o número é válido.
 cpf.format("15881399803")  # '158.813.998-03'
 cnpj.format("12abc34501de35")  # '12.ABC.345/01DE-35'
 cep.format("01001000")  # '01001-000'
+placa.format("abc1234")  # 'ABC-1234' (a Mercosul fica sem hífen: 'ABC1C34')
 ```
 
 !!! warning "CNPJ com letra nos dígitos verificadores"
@@ -125,10 +129,35 @@ cnpj.generate(alphanumeric=True, masked=True)  # ex.: 'X6.RU9.UE7/TUYG-08'
 cpf.generate(rng=random.Random(2026))  # '15881399803'
 ```
 
+A placa sai no padrão Mercosul, o único emitido hoje. Para a antiga, use
+`mercosul=False`:
+
+```python
+placa.generate()  # ex.: 'DKQ8U13'
+placa.generate(masked=True, mercosul=False)  # ex.: 'DKQ-8139'
+```
+
 !!! warning "Só para testes"
     Os números são matematicamente válidos, mas aleatórios: podem coincidir
     com o de uma pessoa ou empresa real. O gerador não é criptograficamente
     seguro (e não precisa ser).
+
+## Converter placas: `to_mercosul` e `to_old`
+
+Na troca da placa antiga pela Mercosul, o 5º caractere passa de número para
+letra: 0 vira A, 1 vira B, até 9, que vira J (Resolução Contran 969/2022,
+Anexo II). Assim, um mesmo veículo pode aparecer com as duas placas em
+sistemas diferentes. Para comparar, converta tudo para o mesmo padrão:
+
+```python
+placa.to_mercosul("ABC-1234")  # 'ABC1C34'
+placa.to_mercosul("ABC1C34")  # 'ABC1C34', já era Mercosul
+placa.to_old("ABC1C34")  # 'ABC1234'
+placa.to_old("ABC1K34")  # InvalidFormat: placa Mercosul de origem, sem antiga
+```
+
+Só existe volta quando o 5º caractere está entre A e J. As duas funções
+devolvem a placa sem hífen; use `placa.format` para mostrar.
 
 ## Código genérico e tipado
 
@@ -180,6 +209,8 @@ cnpj.is_valid(str(2931375858480).zfill(14))  # True: '02931375858480'
 
 - **CEP:** só o formato. Saber se o CEP existe exige consultar os Correios ou
   uma API, o que está fora do escopo da biblioteca.
+- **Placa:** só o formato. Não diz se a placa existe nem a que veículo
+  pertence.
 - **CPF:** o próprio algoritmo do dígito verificador não detecta todo erro de
   digitação. Raramente, um dígito trocado gera outro CPF válido
   ([detalhes](algoritmos/cpf.md#limitacao)).

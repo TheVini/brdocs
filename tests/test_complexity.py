@@ -11,7 +11,7 @@ Ver docs/adr/0010-complexidade-big-o.md e docs/adr/0008-entrada-estrita.md.
 
 import pytest
 
-from brdocs import cep, cnpj, cpf, pis
+from brdocs import cep, cnpj, cpf, pis, placa
 from brdocs._utils import MAX_INPUT_LENGTH
 
 # Documento -> nome da varredura linear que ele importa de ``_utils``.
@@ -20,6 +20,7 @@ SCANNERS = [
     (cnpj, "only_alnum"),
     (cep, "only_digits"),
     (pis, "only_digits"),
+    (placa, "only_alnum"),
 ]
 HUGE = "1" * (MAX_INPUT_LENGTH + 1)
 VERY_HUGE = "1" * 10_000_000
@@ -62,3 +63,21 @@ def test_generate_does_a_fixed_amount_of_work_per_attempt(doc):
     rng = Rigged(repeated + repeated + varied)
     number = doc.generate(rng=rng)  # type: ignore[arg-type]
     assert doc.is_valid(number)
+
+
+@pytest.mark.parametrize("mercosul", [True, False])
+def test_placa_generate_draws_exactly_seven_characters(mercosul):
+    # A placa não tem dígito verificador nem combinação proibida: um sorteio
+    # por caractere, sem nova tentativa.
+    class Counting:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def choice(self, alphabet: str) -> str:
+            self.calls += 1
+            return alphabet[0]
+
+    rng = Counting()
+    plate = placa.generate(rng=rng, mercosul=mercosul)  # type: ignore[arg-type]
+    assert rng.calls == 7
+    assert placa.is_valid(plate)
