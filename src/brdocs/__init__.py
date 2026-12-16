@@ -13,7 +13,7 @@ Examples:
     True
 """
 
-from . import cep, cnpj, cpf, exceptions, pis, types
+from . import cep, cnpj, cpf, exceptions, pis, placa, types
 
-__all__ = ["__version__", "cep", "cnpj", "cpf", "exceptions", "pis", "types"]
+__all__ = ["__version__", "cep", "cnpj", "cpf", "exceptions", "pis", "placa", "types"]
 __version__ = "0.2.0"

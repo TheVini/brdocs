@@ -7,7 +7,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 import brdocs
-from brdocs import cep, cnpj, cpf, pis
+from brdocs import cep, cnpj, cpf, pis, placa
 from brdocs._utils import MAX_INPUT_LENGTH
 from brdocs.exceptions import (
     InvalidChecksum,
@@ -21,7 +21,8 @@ CPF = cpf.generate(rng=random.Random(2026))
 CNPJ = cnpj.generate(alphanumeric=True, rng=random.Random(7))
 CEP = "01001000"
 PIS = pis.generate(rng=random.Random(2026))
-DOCS = {cpf: CPF, cnpj: CNPJ, cep: CEP, pis: PIS}
+PLACA = placa.generate(rng=random.Random(2026))
+DOCS = {cpf: CPF, cnpj: CNPJ, cep: CEP, pis: PIS, placa: PLACA}
 ids = [m.__name__ for m in DOCS]
 
 
@@ -76,6 +77,10 @@ def test_wrong_check_digit(doc):
         (cnpj, "00000000000000", "todos os caracteres são iguais"),
         (cnpj, "GMX1TF3A7NUFA1", "devem ser números"),
         (cnpj, "gmx1tf3a7nuf1a", "devem ser números"),
+        (placa, "1BC1234", "fora do padrão"),
+        (placa, "ABCD234", "fora do padrão"),
+        (placa, "ABC12D4", "fora do padrão"),
+        (placa, "1234567", "fora do padrão"),
     ],
 )
 def test_invalid_format(doc, value, message):
@@ -125,6 +130,7 @@ BAD_VALUES = {
     ],
     cep: ["<b>SEGREDO</b>", "5" * 65, "123456789", "0" * 8],
     pis: ["<b>SEGREDO</b>", "7" * 11, "5" * 65, with_wrong_check_digit(PIS)],
+    placa: ["<b>SEGREDO</b>", "5" * 65, "1BC1234", "ABC12345", "ABCD234"],
 }
 
 
