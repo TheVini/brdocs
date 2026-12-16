@@ -233,6 +233,28 @@ cnpj.is_valid(str(2931375858480).zfill(14))  # True: '02931375858480'
     número errado em um válido por coincidência. Prefira corrigir a leitura
     dos dados a consertar depois.
 
+## Telefone: DDI
+
+O módulo `ddi` não é um documento: é uma tabela de consulta (ADR 0017). Tem
+`is_valid`, `validate` e `countries`, mas não `format` nem `generate`.
+
+```python
+from brdocs import ddi
+
+ddi.is_valid("55")  # True
+ddi.is_valid("+55")  # False: sem o "+" (entrada estrita, ADR 0008)
+ddi.validate(" 351 ")  # '351'
+ddi.countries("55")  # ('Brasil',)
+ddi.countries("44")  # ('Reino Unido', 'Guernsey', 'Ilha de Man', 'Jersey')
+ddi.countries("800")  # InvalidFormat: serviço global, não é país
+```
+
+`countries` devolve uma tupla porque vários países podem dividir um código
+(o `+1` cobre Estados Unidos, Canadá e boa parte do Caribe). O primeiro é o
+país principal do código; os outros vêm em ordem alfabética. Para saber qual
+deles é o de um número do `+1`, seria preciso o número inteiro, o que fica
+fora do módulo.
+
 ## Limitações
 
 - **CEP:** só o formato. Saber se o CEP existe exige consultar os Correios ou

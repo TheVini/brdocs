@@ -20,6 +20,12 @@ formato.
 
 ### Adicionado
 
+- Módulo `brdocs.ddi`: `countries("55")` diz a que países e territórios
+  pertence um código de país (tupla, porque o `+1`, o `+7` e outros são
+  compartilhados), e `is_valid` e `validate` conferem se é um dos 206 códigos
+  de país. Códigos de serviços globais (800, 870, 881...) são recusados. Os
+  nomes em português vêm do Unicode CLDR, e a relação de códigos do
+  `libphonenumber`, não da lista oficial da UIT.
 - Site de documentação em <https://thevini.github.io/brdocs/>, com guia de
   uso, exemplos, o passo a passo de cada algoritmo e a referência da API.
 - `cnpj.is_valid(valor, *, alphanumeric=True)`: com `alphanumeric=False`,

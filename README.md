@@ -51,6 +51,24 @@ cep.format("01001000")  # '01001-000'
 | Chave Pix aleatória | ✅ (só formato) | ✅ (UUID com hífens, minúsculas) | ✅ | UUID do DICT (formato do Manual Operacional do DICT, RFC 4122). Aceita qualquer versão de UUID e qualquer caixa. Só esta chave: CPF e CNPJ têm módulo próprio, e telefone e e-mail não têm regra única. Não confirma se a chave existe. |
 | Inscrição estadual | ✅ | ✅ (máscara da UF) | ✅ | **SP, MG, RJ, PR, RS, BA, SC, GO, PE e CE** por ora; a UF é obrigatória e só por nome (`is_valid(valor, uf="SP")`), e uma UF sem regra lança `ValueError`. BA aceita 8 ou 9 dígitos e PE, o e-Fisco (9) e o antigo CACEPE (14). Regras dos roteiros do Sintegra (e, em GO, da secretaria), com lacunas sinalizadas (RJ, MG, SP, BA, GO e PE). Só inscrições numéricas (sem a de produtor rural de SP). |
 
+## Telefone: DDI
+
+`ddi.countries` diz a que país ou território pertence um código de país
+(Recomendação ITU-T E.164); `ddi.is_valid` e `ddi.validate` conferem se o
+código existe:
+
+```python
+from brdocs import ddi
+
+ddi.countries("55")  # ('Brasil',)
+ddi.countries("7")  # ('Rússia', 'Cazaquistão'): código compartilhado
+ddi.is_valid("+55")  # False: informe sem o "+" (entrada estrita)
+```
+
+Só códigos de país: os de serviços globais (800, 870, 881...) são recusados.
+Os nomes em português vêm do Unicode CLDR, e a relação de códigos do
+`libphonenumber`, porque a lista oficial da UIT não pôde ser baixada inteira.
+
 ## Como a API se comporta
 
 - **`is_valid(value)`** retorna `True` ou `False` e **nunca lança exceção**,
