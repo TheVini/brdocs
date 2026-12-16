@@ -10,12 +10,34 @@ from __future__ import annotations
 
 import random
 
-from brdocs import cep, certidao, cnh, cnpj, cpf, pis, placa, renavam
+from brdocs import (
+    cep,
+    certidao,
+    cnh,
+    cnpj,
+    cns,
+    cpf,
+    pis,
+    placa,
+    renavam,
+    titulo_eleitor,
+)
 from brdocs.exceptions import InvalidChecksum, ValidationError
 from brdocs.types import Document, GeneratableDocument
 
 # Os módulos cumprem os protocolos estaticamente.
-documents: list[Document] = [cpf, cnpj, cep, pis, placa, renavam, cnh, certidao]
+documents: list[Document] = [
+    cpf,
+    cnpj,
+    cep,
+    pis,
+    placa,
+    renavam,
+    cnh,
+    cns,
+    titulo_eleitor,
+    certidao,
+]
 generators: list[GeneratableDocument] = [
     cpf,
     cnpj,
@@ -23,6 +45,8 @@ generators: list[GeneratableDocument] = [
     placa,
     renavam,
     cnh,
+    cns,
+    titulo_eleitor,
     certidao,
 ]
 

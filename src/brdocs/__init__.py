@@ -18,11 +18,13 @@ from . import (
     certidao,
     cnh,
     cnpj,
+    cns,
     cpf,
     exceptions,
     pis,
     placa,
     renavam,
+    titulo_eleitor,
     types,
 )
 
@@ -32,11 +34,13 @@ __all__ = [
     "certidao",
     "cnh",
     "cnpj",
+    "cns",
     "cpf",
     "exceptions",
     "pis",
     "placa",
     "renavam",
+    "titulo_eleitor",
     "types",
 ]
 __version__ = "0.2.0"

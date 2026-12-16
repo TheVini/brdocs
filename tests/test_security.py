@@ -9,7 +9,18 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from brdocs import cep, certidao, cnh, cnpj, cpf, pis, placa, renavam
+from brdocs import (
+    cep,
+    certidao,
+    cnh,
+    cnpj,
+    cns,
+    cpf,
+    pis,
+    placa,
+    renavam,
+    titulo_eleitor,
+)
 from brdocs._utils import MAX_INPUT_LENGTH
 
 VALID = {
@@ -20,6 +31,8 @@ VALID = {
     placa: "DKQ-8139",  # gerada com random.Random(2026)
     renavam: "5260181590-7",  # gerado com random.Random(7)
     cnh: "158 813 998 30",  # gerado com random.Random(2026)
+    cns: "158 8139 9869 0000",  # gerado com random.Random(2026)
+    titulo_eleitor: "1598 8001 1171",  # gerado com random.Random(2026)
     certidao: "12490641552026584829880172196025",  # Random(2026)
 }
 DOCS = list(VALID)
@@ -159,6 +172,16 @@ def test_format_accepts_input_at_exact_length_limit(doc):
         (
             certidao,
             "Certidão contém caracteres não permitidos; "
+            "use só dígitos, espaços, '.', '-' e '/'.",
+        ),
+        (
+            cns,
+            "CNS contém caracteres não permitidos; "
+            "use só dígitos, espaços, '.', '-' e '/'.",
+        ),
+        (
+            titulo_eleitor,
+            "Título de eleitor contém caracteres não permitidos; "
             "use só dígitos, espaços, '.', '-' e '/'.",
         ),
     ],

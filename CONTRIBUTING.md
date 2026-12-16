@@ -75,5 +75,5 @@ Benchmarks (opcional): `pip install -e ".[bench]"` e `pytest benchmarks --no-cov
 
 ## Boas primeiras contribuições
 
-Título de eleitor e melhorias na
-documentação. Procure as issues marcadas com `good first issue`.
+Melhorias na documentação e documentos novos que
+caibam no escopo (ver `docs/arquitetura.md`). Procure as issues marcadas com `good first issue`.

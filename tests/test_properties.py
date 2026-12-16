@@ -9,7 +9,18 @@ import random
 from hypothesis import given
 from hypothesis import strategies as st
 
-from brdocs import cep, certidao, cnh, cnpj, cpf, pis, placa, renavam
+from brdocs import (
+    cep,
+    certidao,
+    cnh,
+    cnpj,
+    cns,
+    cpf,
+    pis,
+    placa,
+    renavam,
+    titulo_eleitor,
+)
 
 seeds = st.integers(min_value=0, max_value=2**32)
 
@@ -118,6 +129,45 @@ def test_leading_zeros_do_not_change_the_renavam_check_digit(base9):
 
 
 @given(seeds, st.booleans())
+def test_generated_cns_is_valid(seed, masked):
+    value = cns.generate(masked=masked, rng=random.Random(seed))
+    assert cns.is_valid(value)
+    assert cns.validate(value) == value.replace(" ", "")
+
+
+@given(seeds, st.integers(min_value=0, max_value=14), st.integers(1, 9))
+def test_changing_one_cns_digit_invalidates_provisional(seed, position, delta):
+    # No provisório, trocar um dígito muda a soma por um valor não nulo
+    # módulo 11 (o peso vai de 1 a 15 e delta de 1 a 9), exceto no 1º dígito,
+    # que também muda o tipo do cartão.
+    rng = random.Random(seed)
+    value = cns.generate(rng=rng)
+    while value[0] not in "789":
+        value = cns.generate(rng=rng)
+    changed = (int(value[position]) + delta) % 10
+    broken = value[:position] + str(changed) + value[position + 1 :]
+    weight = 15 - position
+    if (weight * (changed - int(value[position]))) % 11:
+        assert not cns.is_valid(broken) or position == 0
+
+
+@given(seeds, st.booleans())
+def test_generated_titulo_eleitor_is_valid(seed, masked):
+    value = titulo_eleitor.generate(masked=masked, rng=random.Random(seed))
+    assert titulo_eleitor.is_valid(value)
+    assert titulo_eleitor.validate(value) == value.replace(" ", "")
+    assert titulo_eleitor.format(value) == titulo_eleitor.format(value.replace(" ", ""))
+
+
+@given(seeds, st.integers(min_value=10, max_value=11), st.integers(1, 9))
+def test_changing_one_titulo_check_digit_invalidates(seed, position, delta):
+    value = titulo_eleitor.generate(rng=random.Random(seed))
+    changed = (int(value[position]) + delta) % 10
+    broken = value[:position] + str(changed) + value[position + 1 :]
+    assert not titulo_eleitor.is_valid(broken)
+
+
+@given(seeds, st.booleans())
 def test_generated_certidao_is_valid(seed, masked):
     value = certidao.generate(masked=masked, rng=random.Random(seed))
     assert certidao.is_valid(value)
@@ -216,7 +266,18 @@ def test_changing_one_cnpj_check_digit_invalidates(seed, position, delta):
 
 @given(st.text())
 def test_is_valid_never_raises_on_any_text(text):
-    for module in (cpf, cnpj, cep, pis, placa, renavam, cnh, certidao):
+    for module in (
+        cpf,
+        cnpj,
+        cep,
+        pis,
+        placa,
+        renavam,
+        cnh,
+        cns,
+        titulo_eleitor,
+        certidao,
+    ):
         assert module.is_valid(text) in (True, False)
 
 
