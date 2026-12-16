@@ -9,7 +9,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from brdocs import cep, cnh, cnpj, cpf, pis, placa
+from brdocs import cep, cnh, cnpj, cpf, pis, placa, renavam
 from brdocs._utils import MAX_INPUT_LENGTH
 
 VALID = {
@@ -18,6 +18,7 @@ VALID = {
     cep: "01001-000",
     pis: "158.81399.86-6",
     placa: "DKQ-8139",  # gerada com random.Random(2026)
+    renavam: "5260181590-7",  # gerado com random.Random(7)
     cnh: "158 813 998 30",  # gerado com random.Random(2026)
 }
 DOCS = list(VALID)
@@ -143,6 +144,11 @@ def test_format_accepts_input_at_exact_length_limit(doc):
             placa,
             "Placa contém caracteres não permitidos; "
             "use só letras, dígitos, espaços, '.', '-' e '/'.",
+        ),
+        (
+            renavam,
+            "RENAVAM contém caracteres não permitidos; "
+            "use só dígitos, espaços, '.', '-' e '/'.",
         ),
         (
             cnh,

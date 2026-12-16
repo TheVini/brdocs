@@ -13,8 +13,8 @@
 
 Valide, formate e gere documentos brasileiros: **CPF**, **CNPJ** (inclusive o
 novo formato **alfanumérico**, que a Receita emite desde julho de 2026),
-**CEP**, **PIS/PASEP/NIS/NIT**, **placa de veículo** (antiga e Mercosul) e
-**CNH**. Sem dependências, tipada e testada.
+**CEP**, **PIS/PASEP/NIS/NIT**, **placa de veículo** (antiga e Mercosul),
+**RENAVAM** e **CNH**. Sem dependências, tipada e testada.
 
 📖 **Documentação completa:** <https://thevini.github.io/brdocs/>
 
@@ -42,6 +42,7 @@ cep.format("01001000")  # '01001-000'
 | CEP | ✅ (só formato) | ✅ | | Não confirma se o CEP existe. |
 | PIS/PASEP/NIS/NIT | ✅ | ✅ | ✅ | Mesmo número de 11 dígitos. Regra **sem fonte oficial** encontrada; conferida contra `validate-docbr` e `brutils`. |
 | Placa de veículo | ✅ (só formato) | ✅ | ✅ `mercosul=False` para a antiga | Antiga (`ABC-1234`) e Mercosul (`ABC1D23`), Resolução Contran 969/2022. `to_mercosul` e `to_old` convertem entre os padrões. Não confirma se a placa existe. |
+| RENAVAM | ✅ | ✅ (11 dígitos, sem máscara) | ✅ | Portaria Denatran 27/2013 (módulo 11, peso 9). O tratamento dos restos 0 e 1 **não está na portaria**; conferido contra `validate-docbr` e `brutils`. Código antigo de 9 dígitos: complete com zeros à esquerda. |
 | CNH (número de registro) | ✅ | ✅ (11 dígitos, sem máscara) | ✅ | Resolução Contran 886/2021 dá o tamanho e o módulo 11, mas **não os pesos**. O cálculo segue o `validate-docbr`, inclusive o "desconto" do 2º dígito, que **não tem fonte oficial**. |
 
 ## Como a API se comporta
@@ -116,6 +117,7 @@ não o texto que o usuário digitou. Detalhes e como reportar uma falha em
 - [Perguntas e respostas sobre o CNPJ alfanumérico, Receita Federal](https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/cnpj/cnpj-alfanumerico.pdf)
 - [Cálculo do DV do CNPJ alfanumérico, Serpro](https://serpro.gov.br/menu/noticias/videos/calculodvcnpjalfanaumerico.pdf)
 - [Resolução Contran nº 969/2022 (placas)](https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/resolucao9692022.pdf/@@display-file/file) e [seus anexos](https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/resolucao9692022anexos.pdf/@@display-file/file)
+- [Portaria Denatran nº 27/2013 (RENAVAM com 11 dígitos)](https://www.normasbrasil.com.br/norma/portaria-27-2013_250594.html)
 - [Resolução Contran nº 886/2021 (CNH), Art. 4º](https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao8862021F.pdf/@@display-file/file)
 
 ## Qualidade

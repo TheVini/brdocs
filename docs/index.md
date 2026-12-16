@@ -3,7 +3,8 @@
 Valide, formate e gere documentos brasileiros em Python: **CPF**, **CNPJ**
 (inclusive o novo formato **alfanumérico**, que a Receita Federal emite desde
 julho de 2026), **CEP**, **PIS/PASEP/NIS/NIT**, **placa de veículo** (antiga e
-Mercosul) e **CNH**. Sem dependências, tipada e testada.
+Mercosul), **RENAVAM** e **CNH**. Sem dependências,
+tipada e testada.
 
 ```bash
 pip install brdocs
@@ -29,6 +30,7 @@ cep.format("01001000")  # '01001-000'
 | CEP | ✅ (só formato) | ✅ | | Não confirma se o CEP existe. |
 | PIS/PASEP/NIS/NIT | ✅ | ✅ | ✅ | Mesmo número de 11 dígitos. Regra sem fonte oficial (ver [algoritmo](algoritmos/pis.md)). |
 | Placa de veículo | ✅ (só formato) | ✅ | ✅ | Antiga e Mercosul, com conversão entre os dois (ver [como funciona](algoritmos/placa.md)). |
+| RENAVAM | ✅ | ✅ | ✅ | Portaria Denatran 27/2013; parte da regra conferida só com outras bibliotecas (ver [algoritmo](algoritmos/renavam.md)). |
 | CNH (número de registro) | ✅ | ✅ | ✅ | Parte da regra sem fonte oficial (ver [algoritmo](algoritmos/cnh.md)). |
 
 ## Por que usar

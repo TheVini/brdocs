@@ -11,7 +11,7 @@ Ver docs/adr/0010-complexidade-big-o.md e docs/adr/0008-entrada-estrita.md.
 
 import pytest
 
-from brdocs import cep, cnh, cnpj, cpf, pis, placa
+from brdocs import cep, cnh, cnpj, cpf, pis, placa, renavam
 from brdocs._utils import MAX_INPUT_LENGTH
 
 # Documento -> nome da varredura linear que ele importa de ``_utils``.
@@ -21,6 +21,7 @@ SCANNERS = [
     (cep, "only_digits"),
     (pis, "only_digits"),
     (placa, "only_alnum"),
+    (renavam, "only_digits"),
     (cnh, "only_digits"),
 ]
 HUGE = "1" * (MAX_INPUT_LENGTH + 1)
@@ -42,7 +43,7 @@ def test_oversized_input_is_rejected_without_scanning(doc, scanner, value, monke
         doc.format(value)
 
 
-@pytest.mark.parametrize("doc", [cpf, cnpj, pis, cnh])
+@pytest.mark.parametrize("doc", [cpf, cnpj, pis, renavam, cnh])
 def test_generate_does_a_fixed_amount_of_work_per_attempt(doc):
     # Um sorteio por caractere da base e nenhuma busca em lista: o custo de
     # cada tentativa é fixo, e só se repete se a base tiver todos os caracteres
@@ -58,7 +59,7 @@ def test_generate_does_a_fixed_amount_of_work_per_attempt(doc):
         def choice(self, _alphabet: str) -> str:
             return next(self.sequence)
 
-    base_len = {cpf: 9, cnpj: 12, pis: 10, cnh: 9}[doc]
+    base_len = {cpf: 9, cnpj: 12, pis: 10, renavam: 10, cnh: 9}[doc]
     repeated = ["7"] * base_len  # rejeitada: todos os caracteres iguais
     varied = [str(i % 10) for i in range(1, base_len + 1)]
     rng = Rigged(repeated + repeated + varied)
