@@ -7,7 +7,18 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 import brdocs
-from brdocs import cep, cnh, cnpj, cns, cpf, pis, placa, renavam, titulo_eleitor
+from brdocs import (
+    cep,
+    certidao,
+    cnh,
+    cnpj,
+    cns,
+    cpf,
+    pis,
+    placa,
+    renavam,
+    titulo_eleitor,
+)
 from brdocs._utils import MAX_INPUT_LENGTH
 from brdocs.exceptions import (
     InvalidChecksum,
@@ -26,6 +37,7 @@ RENAVAM = renavam.generate(rng=random.Random(7))
 CNH = cnh.generate(rng=random.Random(2026))
 CNS = cns.generate(rng=random.Random(2026))
 TITULO = titulo_eleitor.generate(rng=random.Random(2026))
+CERTIDAO = certidao.generate(rng=random.Random(2026))
 DOCS = {
     cpf: CPF,
     cnpj: CNPJ,
@@ -36,6 +48,7 @@ DOCS = {
     cnh: CNH,
     cns: CNS,
     titulo_eleitor: TITULO,
+    certidao: CERTIDAO,
 }
 ids = [m.__name__ for m in DOCS]
 
@@ -77,8 +90,8 @@ def test_wrong_length(doc, value):
 
 @pytest.mark.parametrize(
     "doc",
-    [cpf, cnpj, pis, renavam, cnh, cns, titulo_eleitor],
-    ids=["cpf", "cnpj", "pis", "renavam", "cnh", "cns", "titulo_eleitor"],
+    [cpf, cnpj, pis, renavam, cnh, cns, titulo_eleitor, certidao],
+    ids=["cpf", "cnpj", "pis", "renavam", "cnh", "cns", "titulo_eleitor", "certidao"],
 )
 def test_wrong_check_digit(doc):
     with pytest.raises(InvalidChecksum, match="dígito verificador incorreto"):
@@ -100,6 +113,9 @@ def test_wrong_check_digit(doc):
         (cns, "300000000000000", "começar com 1, 2, 7, 8 ou 9"),
         (titulo_eleitor, "690847090028", "código da UF"),
         (titulo_eleitor, "690847092928", "código da UF"),
+        (certidao, "10453901662013100012021000012321", "código do serviço"),
+        (certidao, "10453901552013800012021000012321", "tipo do livro"),
+        (certidao, "10453901552013000012021000012321", "tipo do livro"),
         (cnpj, "00000000000000", "todos os caracteres são iguais"),
         (cnpj, "GMX1TF3A7NUFA1", "devem ser números"),
         (cnpj, "gmx1tf3a7nuf1a", "devem ser números"),
@@ -165,6 +181,12 @@ BAD_VALUES = {
         "7" * 12,
         "5" * 65,
         with_wrong_check_digit(TITULO),
+    ],
+    certidao: [
+        "<b>SEGREDO</b>",
+        "7" * 32,
+        "5" * 65,
+        with_wrong_check_digit(CERTIDAO),
     ],
 }
 

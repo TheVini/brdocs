@@ -4,7 +4,18 @@ Todo documento é um módulo com a mesma API: `is_valid`, `format` e, quando
 faz sentido, `generate`.
 
 ```python
-from brdocs import cep, cnh, cnpj, cns, cpf, pis, placa, renavam, titulo_eleitor
+from brdocs import (
+    cep,
+    certidao,
+    cnh,
+    cnpj,
+    cns,
+    cpf,
+    pis,
+    placa,
+    renavam,
+    titulo_eleitor,
+)
 ```
 
 ## Validar: `is_valid`
@@ -38,6 +49,7 @@ cnh.is_valid("158 813 998 30")  # True (número de registro da CNH)
 
 cns.is_valid("158 8139 9869 0000")  # True (Cartão Nacional de Saúde)
 titulo_eleitor.is_valid("6908 4709 2828")  # True (título de eleitor)
+certidao.is_valid("10453901552013100012021000012321")  # True (matrícula, 32 dígitos)
 ```
 
 Se algum sistema seu ainda guarda o CNPJ como número, use

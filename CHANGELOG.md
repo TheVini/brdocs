@@ -67,6 +67,13 @@ formato.
   UF, de 01 a 28, e 2 dígitos verificadores pelo módulo 11), mas não os pesos.
   O cálculo segue o `brutils`, inclusive a exceção de SP e MG (resto 0 vira
   DV 1), que não tem fonte oficial e que o `validate-docbr` não aplica.
+- Módulo `brdocs.certidao` para a matrícula de 32 dígitos das certidões do
+  Registro Civil (nascimento, casamento, óbito e as demais): `is_valid`,
+  `validate`, `format` (`000000.00.00.0000.0.00000.000.0000000-00`) e
+  `generate`. A estrutura é a do Provimento CNJ 149/2023, Art. 473 (o código
+  do serviço deve ser 55 e o tipo do livro, de 1 a 7). O cálculo dos dígitos
+  verificadores não tem fonte oficial: segue o `validate-docbr` e não foi
+  conferido com uma segunda biblioteca nem com uma certidão real.
 
 ### Alterado
 

@@ -12,17 +12,29 @@ import warnings
 import pytest
 
 import brdocs
-from brdocs import cep, cnh, cnpj, cns, cpf, pis, placa, renavam, titulo_eleitor
+from brdocs import (
+    cep,
+    certidao,
+    cnh,
+    cnpj,
+    cns,
+    cpf,
+    pis,
+    placa,
+    renavam,
+    titulo_eleitor,
+)
 from brdocs._deprecation import deprecated, renamed_parameter
 from brdocs.types import Document, GeneratableDocument
 
-DOCUMENTS = [cpf, cnpj, cep, pis, placa, renavam, cnh, cns, titulo_eleitor]
-GENERATABLE = [cpf, cnpj, pis, placa, renavam, cnh, cns, titulo_eleitor]
+DOCUMENTS = [cpf, cnpj, cep, pis, placa, renavam, cnh, cns, titulo_eleitor, certidao]
+GENERATABLE = [cpf, cnpj, pis, placa, renavam, cnh, cns, titulo_eleitor, certidao]
 
 PUBLIC_API = {
     brdocs: [
         "__version__",
         "cep",
+        "certidao",
         "cnh",
         "cnpj",
         "cns",
@@ -49,6 +61,7 @@ PUBLIC_API = {
     cnh: ["format", "generate", "is_valid", "validate"],
     cns: ["format", "generate", "is_valid", "validate"],
     titulo_eleitor: ["format", "generate", "is_valid", "validate"],
+    certidao: ["format", "generate", "is_valid", "validate"],
     brdocs.types: ["Document", "GeneratableDocument"],
 }
 
