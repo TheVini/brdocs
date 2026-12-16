@@ -74,6 +74,14 @@ formato.
   do serviço deve ser 55 e o tipo do livro, de 1 a 7). O cálculo dos dígitos
   verificadores não tem fonte oficial: segue o `validate-docbr` e não foi
   conferido com uma segunda biblioteca nem com uma certidão real.
+- Módulo `brdocs.boleto` para o boleto de cobrança: `is_valid`, `validate` e
+  `format` para a linha digitável (47 dígitos, com máscara) e o código de
+  barras (44 dígitos). Só confere tamanho e dígitos verificadores (módulo 10
+  nos três primeiros campos e módulo 11 no dígito geral), não o valor, o
+  vencimento nem se o boleto existe. A Febraban só publica o padrão para
+  associados: as regras vêm da especificação de cobrança da Caixa, que diz
+  segui-lo. Não tem `generate`, e os boletos de arrecadação (que começam com 8)
+  não são suportados.
 
 ### Alterado
 

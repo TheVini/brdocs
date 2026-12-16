@@ -43,7 +43,7 @@ O que o projeto **não** fará, para que o escopo não cresça sem controle:
 
 ```
 src/brdocs/
-├── __init__.py      # API pública: os módulos cpf, cnpj, cep, pis, placa, renavam, cnh, cns, titulo_eleitor, certidao, types
+├── __init__.py      # API pública: os módulos cpf, cnpj, cep, pis, placa, renavam, cnh, cns, titulo_eleitor, certidao, boleto, types
 ├── types.py         # contrato (Protocol) que todo documento cumpre
 ├── cpf.py           # um módulo por documento
 ├── cnpj.py
@@ -55,6 +55,7 @@ src/brdocs/
 ├── cns.py
 ├── titulo_eleitor.py
 ├── certidao.py
+├── boleto.py
 ├── _utils.py        # normalização de entrada (interno)
 └── _deprecation.py  # aviso de descontinuação (interno)
 ```
@@ -95,7 +96,7 @@ docstring (ver ADR 0010). Resumo, no pior caso, com n = tamanho da entrada:
 
 | Função | Tempo | Espaço | Por quê |
 |---|---|---|---|
-| `is_valid`, `format`, `validate` (CPF, CNPJ, CEP, PIS, placa, RENAVAM, CNH, CNS, título de eleitor, certidão) e `placa.to_mercosul`, `placa.to_old` | O(1) | O(1) | `len` é O(1) e recusa entradas acima de 64 caracteres antes de varrê-las (ADR 0008); o cálculo do DV percorre uma quantidade fixa de caracteres. |
+| `is_valid`, `format`, `validate` (CPF, CNPJ, CEP, PIS, placa, RENAVAM, CNH, CNS, título de eleitor, certidão, boleto) e `placa.to_mercosul`, `placa.to_old` | O(1) | O(1) | `len` é O(1) e recusa entradas acima de 64 caracteres antes de varrê-las (ADR 0008); o cálculo do DV percorre uma quantidade fixa de caracteres. |
 | `cpf.generate`, `cnpj.generate`, `pis.generate`, `renavam.generate`, `cnh.generate`, `cns.generate` | O(1) esperado | O(1) | Cada tentativa tem custo fixo; só repete se a base tiver todos os caracteres iguais (10^-8 no CPF e na CNH, 10^-9 no PIS e no RENAVAM, 10^-11 no CNPJ numérico; no CNS provisório, 1/11 por tentativa), então o esperado é cerca de 1 tentativa. Sem limite superior no pior caso. |
 | `placa.generate` | O(1) | O(1) | 7 sorteios, sem nova tentativa: toda combinação sorteada já é uma placa válida. |
 | `titulo_eleitor.generate` | O(1) | O(1) | 2 sorteios (sequencial de 1 a 99999999 e UF de 1 a 28), sem nova tentativa: toda base sorteada é válida. |

@@ -14,6 +14,7 @@ Examples:
 """
 
 from . import (
+    boleto,
     cep,
     certidao,
     cnh,
@@ -30,6 +31,7 @@ from . import (
 
 __all__ = [
     "__version__",
+    "boleto",
     "cep",
     "certidao",
     "cnh",

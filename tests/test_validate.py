@@ -8,6 +8,7 @@ from hypothesis import strategies as st
 
 import brdocs
 from brdocs import (
+    boleto,
     cep,
     certidao,
     cnh,
@@ -38,6 +39,8 @@ CNH = cnh.generate(rng=random.Random(2026))
 CNS = cns.generate(rng=random.Random(2026))
 TITULO = titulo_eleitor.generate(rng=random.Random(2026))
 CERTIDAO = certidao.generate(rng=random.Random(2026))
+# Exemplo da especificação da Caixa, sem separadores.
+BOLETO = "10499001270020000128770000000128110990000016000"
 DOCS = {
     cpf: CPF,
     cnpj: CNPJ,
@@ -49,6 +52,7 @@ DOCS = {
     cns: CNS,
     titulo_eleitor: TITULO,
     certidao: CERTIDAO,
+    boleto: BOLETO,
 }
 ids = [m.__name__ for m in DOCS]
 
@@ -90,8 +94,18 @@ def test_wrong_length(doc, value):
 
 @pytest.mark.parametrize(
     "doc",
-    [cpf, cnpj, pis, renavam, cnh, cns, titulo_eleitor, certidao],
-    ids=["cpf", "cnpj", "pis", "renavam", "cnh", "cns", "titulo_eleitor", "certidao"],
+    [cpf, cnpj, pis, renavam, cnh, cns, titulo_eleitor, certidao, boleto],
+    ids=[
+        "cpf",
+        "cnpj",
+        "pis",
+        "renavam",
+        "cnh",
+        "cns",
+        "titulo_eleitor",
+        "certidao",
+        "boleto",
+    ],
 )
 def test_wrong_check_digit(doc):
     with pytest.raises(InvalidChecksum, match="dígito verificador incorreto"):
@@ -188,6 +202,7 @@ BAD_VALUES = {
         "5" * 65,
         with_wrong_check_digit(CERTIDAO),
     ],
+    boleto: ["<b>SEGREDO</b>", "7" * 47, "5" * 65, with_wrong_check_digit(BOLETO)],
 }
 
 
@@ -227,6 +242,8 @@ def test_validate_agrees_with_is_valid_near_valid_numbers(doc, seed, pos, char):
         number = "".join(rng.choice("0123456789") for _ in range(8))
     elif doc is cnpj:
         number = cnpj.generate(alphanumeric=True, rng=rng)
+    elif doc is boleto:
+        number = BOLETO  # o boleto não tem generate
     else:
         number = doc.generate(rng=rng)
     pos %= len(number)
@@ -243,8 +260,8 @@ def test_validate_agrees_with_is_valid_near_valid_numbers(doc, seed, pos, char):
 @given(st.integers(0, 2**32))
 def test_generated_numbers_validate(doc, seed):
     rng = random.Random(seed)
-    if doc is cep:
-        return  # CEP não tem gerador
+    if doc in (cep, boleto):
+        return  # CEP e boleto não têm gerador
     number = cnpj.generate(True, rng=rng) if doc is cnpj else doc.generate(rng=rng)
     assert doc.validate(number) == number
 

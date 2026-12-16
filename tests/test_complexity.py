@@ -12,6 +12,7 @@ Ver docs/adr/0010-complexidade-big-o.md e docs/adr/0008-entrada-estrita.md.
 import pytest
 
 from brdocs import (
+    boleto,
     cep,
     certidao,
     cnh,
@@ -37,6 +38,7 @@ SCANNERS = [
     (cns, "only_digits"),
     (titulo_eleitor, "only_digits"),
     (certidao, "only_digits"),
+    (boleto, "only_digits"),
 ]
 HUGE = "1" * (MAX_INPUT_LENGTH + 1)
 VERY_HUGE = "1" * 10_000_000

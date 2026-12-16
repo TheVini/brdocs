@@ -53,6 +53,7 @@ nav:
       - CNS: algoritmos/cns.md
       - Título de eleitor: algoritmos/titulo_eleitor.md
       - Certidão: algoritmos/certidao.md
+      - Boleto: algoritmos/boleto.md
   - Referência da API: referencia.md
   - Projeto:
       - Versionamento: projeto/versionamento.md

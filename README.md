@@ -14,7 +14,7 @@
 Valide, formate e gere documentos brasileiros: **CPF**, **CNPJ** (inclusive o
 novo formato **alfanumérico**, que a Receita emite desde julho de 2026),
 **CEP**, **PIS/PASEP/NIS/NIT**, **placa de veículo** (antiga e Mercosul),
-**RENAVAM**, **CNH**, **CNS**, **título de eleitor** e **certidão** (matrícula de 32 dígitos). Sem dependências, tipada e testada.
+**RENAVAM**, **CNH**, **CNS**, **título de eleitor**, **certidão** (matrícula de 32 dígitos) e **boleto** (linha digitável). Sem dependências, tipada e testada.
 
 📖 **Documentação completa:** <https://thevini.github.io/brdocs/>
 
@@ -47,6 +47,7 @@ cep.format("01001000")  # '01001-000'
 | CNS (Cartão Nacional de Saúde) | ✅ | ✅ (`000 0000 0000 0000`) | ✅ | Definitivo (começa com 1 ou 2, baseado no PIS) e provisório (7, 8 ou 9). O cálculo vem do documento "Algoritmos Aplicativo de carga SIB-XML", da ANS; a regra do primeiro dígito e a máscara **não têm fonte oficial** (seguem o `validate-docbr`). |
 | Título de eleitor | ✅ | ✅ (`0000 0000 0000`) | ✅ | Resolução TSE 23.659/2021, Art. 36, define as partes (8 sequenciais, 2 da UF, 2 dígitos verificadores, módulo 11), mas **não os pesos**. Segue o `brutils`, inclusive a exceção de SP e MG (resto 0 vira DV 1), que **não tem fonte oficial**; o `validate-docbr` não a aplica. |
 | Certidão (matrícula de 32 dígitos) | ✅ | ✅ (`000000.00.00.0000.0.00000.000.0000000-00`) | ✅ | Vale para nascimento, casamento, óbito e as demais certidões. A estrutura é do Provimento CNJ 149/2023, Art. 473 (código do serviço 55 e tipo do livro de 1 a 7 são conferidos). O cálculo dos dígitos verificadores **não tem fonte oficial**: segue o `validate-docbr`, a única implementação que achei, e **não foi conferido** com uma segunda biblioteca nem com uma certidão real. |
+| Boleto de cobrança | ✅ | ✅ (linha digitável com máscara) | | Linha digitável (47 dígitos) e código de barras (44). Só confere tamanho e dígitos verificadores, não o valor, o vencimento nem se o boleto existe. A Febraban só publica o padrão para associados: as regras vêm da especificação da Caixa, que diz segui-lo. Arrecadação (contas de consumo, começa com 8) não é suportada. |
 
 ## Como a API se comporta
 
@@ -124,6 +125,7 @@ não o texto que o usuário digitou. Detalhes e como reportar uma falha em
 - [Algoritmos do aplicativo de carga SIB-XML, ANS (CNS)](https://www.gov.br/ans/pt-br/arquivos/assuntos/espaco-da-operadora-de-plano-de-saude/aplicativos-ans/sib/sibalgoritmosxml1002072026.pdf)
 - [Resolução TSE nº 23.659/2021 (título de eleitor), Art. 36](https://www.tse.jus.br/legislacao/compilada/res/2021/resolucao-no-23-659-de-26-de-outubro-de-2021)
 - [Provimento CNJ nº 149/2023, Art. 473 (matrícula da certidão)](https://www.legjur.com/legislacao/art/out_2026020900001492023-473)
+- [Especificação do código de barras de cobrança, Caixa (padrão Febraban)](https://tdn.totvs.com.br/download/attachments/271849056/EspecificacaoCodBarrasCobranca_11posicoes_NN.pdf)
 - [Resolução Contran nº 886/2021 (CNH), Art. 4º](https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao8862021F.pdf/@@display-file/file)
 
 ## Qualidade

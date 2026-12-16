@@ -10,6 +10,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from brdocs import (
+    boleto,
     cep,
     certidao,
     cnh,
@@ -34,6 +35,7 @@ VALID = {
     cns: "158 8139 9869 0000",  # gerado com random.Random(2026)
     titulo_eleitor: "1598 8001 1171",  # gerado com random.Random(2026)
     certidao: "12490641552026584829880172196025",  # Random(2026)
+    boleto: "10499.00127 00200.001287 70000.000128 1 10990000016000",  # Caixa
 }
 DOCS = list(VALID)
 ids = [m.__name__ for m in DOCS]
@@ -56,9 +58,12 @@ WRAPPERS = [
 def test_rejects_valid_number_wrapped_in_other_characters(doc, wrapper):
     value = wrapper.format(VALID[doc])
     assert doc.is_valid(value) is False
-    with pytest.raises(ValueError, match="caracteres não permitidos"):
+    # Com um boleto mascarado (54 caracteres), alguns invólucros passam de 64:
+    # aí o erro é o do tamanho, que também recusa a entrada.
+    message = "caracteres não permitidos|longo demais"
+    with pytest.raises(ValueError, match=message):
         doc.format(value)
-    with pytest.raises(ValueError, match="caracteres não permitidos"):
+    with pytest.raises(ValueError, match=message):
         doc.validate(value)
 
 
@@ -167,6 +172,11 @@ def test_format_accepts_input_at_exact_length_limit(doc):
         (
             cnh,
             "CNH contém caracteres não permitidos; "
+            "use só dígitos, espaços, '.', '-' e '/'.",
+        ),
+        (
+            boleto,
+            "Boleto contém caracteres não permitidos; "
             "use só dígitos, espaços, '.', '-' e '/'.",
         ),
         (

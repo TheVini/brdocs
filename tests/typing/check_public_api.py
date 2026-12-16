@@ -11,6 +11,7 @@ from __future__ import annotations
 import random
 
 from brdocs import (
+    boleto,
     cep,
     certidao,
     cnh,
@@ -37,6 +38,7 @@ documents: list[Document] = [
     cns,
     titulo_eleitor,
     certidao,
+    boleto,
 ]
 generators: list[GeneratableDocument] = [
     cpf,

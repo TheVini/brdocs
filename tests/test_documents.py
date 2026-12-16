@@ -10,6 +10,7 @@ import random
 import pytest
 
 from brdocs import (
+    boleto,
     cep,
     certidao,
     cnh,
@@ -1075,6 +1076,137 @@ class TestCertidao:
             assert number[8:10] == "55"
             assert 2010 <= int(number[10:14]) <= 2026
             assert 1 <= int(number[14]) <= 7
+
+
+# Exemplo da especificação da Caixa (números fictícios), que diz seguir o
+# padrão Febraban:
+# https://tdn.totvs.com.br/download/attachments/271849056/EspecificacaoCodBarrasCobranca_11posicoes_NN.pdf
+BOLETO_LINHA = "10499.00127 00200.001287 70000.000128 1 10990000016000"
+BOLETO_DIGITS = "10499001270020000128770000000128110990000016000"
+# O mesmo boleto como código de barras (44 dígitos): banco 104, moeda 9, DV 1,
+# fator e valor 10990000016000 e o campo livre 9001200200001287000000012.
+BOLETO_BARCODE = "10491109900000160009001200200001287000000012"
+
+
+class TestBoleto:
+    @pytest.mark.parametrize(
+        "value", [BOLETO_LINHA, BOLETO_DIGITS, BOLETO_BARCODE, f"  {BOLETO_LINHA} "]
+    )
+    def test_valid(self, value):
+        assert boleto.is_valid(value)
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "10499.00127 00200.001287 70000.000128 2 10990000016000",  # DV geral
+            "10499.00128 00200.001287 70000.000128 1 10990000016000",  # DV do campo 1
+            "10499.00127 00200.001288 70000.000128 1 10990000016000",  # DV do campo 2
+            "10499.00127 00200.001287 70000.000129 1 10990000016000",  # DV do campo 3
+            "10499.00127 00200.001287 70000.000128 1 10990000016001",  # valor
+            "10491109900000160009001200200001287000000112",  # barras: campo livre
+            "10492109900000160009001200200001287000000012",  # barras: DV geral
+            "1049110990000016000900120020000128700000001",  # 43 dígitos
+            "104911099000001600090012002000012870000000123",  # 45 dígitos
+            "1049900127002000012877000000012811099000001600",  # 46 dígitos
+            "",
+            "abc",
+            "<b>" + BOLETO_DIGITS + "</b>",
+        ],
+    )
+    def test_invalid(self, value):
+        assert not boleto.is_valid(value)
+
+    @pytest.mark.parametrize("value", NOT_STRINGS)
+    def test_is_valid_never_raises(self, value):
+        assert boleto.is_valid(value) is False
+
+    def test_collection_slip_is_not_supported(self):
+        # Arrecadação (contas de consumo e tributos) começa com 8 e usa outro
+        # padrão: nem o código de barras nem a linha com dígitos corretos para
+        # o boleto de cobrança são aceitos.
+        head = "8019"  # banco 801, moeda 9
+        rest = BOLETO_BARCODE[5:]
+        barcode = f"{head}{boleto._mod11(head + rest)}{rest}"
+        # Sem a regra do prefixo, o DV geral estaria certo.
+        assert boleto._mod11(barcode[:4] + barcode[5:]) == int(barcode[4])
+        assert boleto.is_valid(barcode) is False
+        with pytest.raises(ValueError, match="arrecadação"):
+            boleto.validate(barcode)
+
+    def test_worked_example_from_the_spec(self):
+        # Campo 1: 104990012, pesos 2 1 2 1 2 1 2 1 2 (da direita para a
+        # esquerda): soma dos dígitos dos produtos 33, 33 % 10 = 3, DV 10 - 3.
+        assert boleto._mod10("104990012") == 7
+        assert boleto._mod10("0020000128") == 7
+        assert boleto._mod10("7000000012") == 8
+        # O 3º campo da especificação, "3200000010", dá DV 2.
+        assert boleto._mod10("3200000010") == 2
+        # DV geral: soma 362, 362 % 11 = 10, 11 - 10 = 1.
+        assert boleto._mod11(BOLETO_BARCODE[:4] + BOLETO_BARCODE[5:]) == 1
+
+    def test_mod10_zero_remainder_gives_zero(self):
+        # "19": 9 * 2 = 18 (1 + 8 = 9) e 1 * 1 = 1; soma 10, resto 0, DV 0 (e
+        # não 10).
+        assert boleto._mod10("19") == 0
+
+    @pytest.mark.parametrize("digits", ["0000", "0005", "0006"])
+    def test_mod11_remainders_that_give_one(self, digits):
+        # Soma 0 (DV 11), soma 10 (resto 10, DV 1) e soma 12 (resto 1, DV 10):
+        # nos três casos o DV é 1.
+        assert boleto._mod11(digits) == 1
+
+    @pytest.mark.parametrize(
+        ("digits", "expected"),
+        [
+            ("0001", 9),  # soma 2
+            ("0002", 7),  # soma 4
+            ("100000000", 9),  # o 9º peso da direita recomeça em 2: soma 2
+            ("010000000", 2),  # o 8º peso da direita é 9: soma 9
+        ],
+    )
+    def test_mod11_weights_cycle_from_two_to_nine(self, digits, expected):
+        assert boleto._mod11(digits) == expected
+
+    def test_format_linha_digitavel(self):
+        assert boleto.format(BOLETO_DIGITS) == BOLETO_LINHA
+        assert boleto.format(BOLETO_LINHA) == BOLETO_LINHA
+
+    def test_format_barcode_has_no_mask(self):
+        assert boleto.format(BOLETO_BARCODE) == BOLETO_BARCODE
+        assert boleto.format(
+            "1049 1109 9000 0016 0009 0012 0020 0001 2870 0000 0012"
+        ) == (BOLETO_BARCODE)
+
+    def test_format_does_not_check_digits(self):
+        assert (
+            boleto.format("1" * 47)
+            == "11111.11111 11111.111111 11111.111111 1 11111111111111"
+        )
+
+    @pytest.mark.parametrize("value", ["123", "", "1" * 45, "1" * 48])
+    def test_format_wrong_length(self, value):
+        with pytest.raises(ValueError, match="Boleto deve ter 44"):
+            boleto.format(value)
+
+    def test_format_error_does_not_leak_value(self):
+        with pytest.raises(ValueError) as exc:
+            boleto.format("1234567890123")
+        assert "1234567890123" not in str(exc.value)
+
+    def test_format_type_error(self):
+        with pytest.raises(
+            TypeError, match=r"^Boleto deve ser informado como str, não int$"
+        ):
+            boleto.format(10499001270020000128770000000128110990000016000)  # type: ignore[arg-type]
+
+    def test_validate_returns_the_digits(self):
+        assert boleto.validate(BOLETO_LINHA) == BOLETO_DIGITS
+        assert boleto.validate(BOLETO_BARCODE) == BOLETO_BARCODE
+
+    def test_validate_messages(self):
+        with pytest.raises(ValueError) as exc:
+            boleto.validate(BOLETO_LINHA[:-1] + "1")
+        assert str(exc.value) == "Boleto com dígito verificador incorreto."
 
 
 class TestLeadingZeroRecipe:
