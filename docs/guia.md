@@ -12,6 +12,7 @@ from brdocs import (
     cnpj,
     cns,
     cpf,
+    feriados,
     inscricao_estadual,
     pis,
     pix_aleatoria,
@@ -232,6 +233,27 @@ cnpj.is_valid(str(2931375858480).zfill(14))  # True: '02931375858480'
     Completar com zeros um valor que *não* perdeu zeros pode transformar um
     número errado em um válido por coincidência. Prefira corrigir a leitura
     dos dados a consertar depois.
+
+## Feriados nacionais
+
+`brdocs.feriados` não é documento: calcula os feriados nacionais de qualquer
+ano de 2003 a 9999, por regra (lei e Páscoa), sem tabela e sem rede.
+
+```python
+from datetime import date
+
+from brdocs import feriados
+
+feriados.is_holiday(date(2026, 11, 20))  # True, desde 2024
+paixao = feriados.holidays(2026)[1]
+# Holiday(date=datetime.date(2026, 4, 3), name='Paixão de Cristo')
+feriados.easter(2026)  # datetime.date(2026, 4, 5)
+feriados.holidays(2002)  # ValueError: fora de 2003 a 9999
+```
+
+Anos futuros assumem a lei de hoje: se uma lei mudar um feriado, uma versão
+nova muda a resposta. Carnaval e Corpus Christi são ponto facultativo e não
+entram ([detalhes](algoritmos/feriados.md)).
 
 ## Limitações
 

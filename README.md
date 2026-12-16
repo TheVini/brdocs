@@ -14,7 +14,7 @@
 Valide, formate e gere documentos brasileiros: **CPF**, **CNPJ** (inclusive o
 novo formato **alfanumérico**, que a Receita emite desde julho de 2026),
 **CEP**, **PIS/PASEP/NIS/NIT**, **placa de veículo** (antiga e Mercosul),
-**RENAVAM**, **CNH**, **CNS**, **título de eleitor**, **certidão** (matrícula de 32 dígitos), **boleto** (linha digitável), **chave Pix aleatória** e **inscrição estadual** (algumas UFs). Sem dependências, tipada e testada.
+**RENAVAM**, **CNH**, **CNS**, **título de eleitor**, **certidão** (matrícula de 32 dígitos), **boleto** (linha digitável), **chave Pix aleatória** e **inscrição estadual** (algumas UFs). Também calcula os **feriados nacionais** de 2003 a 9999. Sem dependências, tipada e testada.
 
 📖 **Documentação completa:** <https://thevini.github.io/brdocs/>
 
@@ -50,6 +50,26 @@ cep.format("01001000")  # '01001-000'
 | Boleto de cobrança | ✅ | ✅ (linha digitável com máscara) | | Linha digitável (47 dígitos) e código de barras (44). Só confere tamanho e dígitos verificadores, não o valor, o vencimento nem se o boleto existe. A Febraban só publica o padrão para associados: as regras vêm da especificação da Caixa, que diz segui-lo. Arrecadação (contas de consumo, começa com 8) não é suportada. |
 | Chave Pix aleatória | ✅ (só formato) | ✅ (UUID com hífens, minúsculas) | ✅ | UUID do DICT (formato do Manual Operacional do DICT, RFC 4122). Aceita qualquer versão de UUID e qualquer caixa. Só esta chave: CPF e CNPJ têm módulo próprio, e telefone e e-mail não têm regra única. Não confirma se a chave existe. |
 | Inscrição estadual | ✅ | ✅ (máscara da UF) | ✅ | **SP, MG, RJ, PR e RS** por ora; a UF é obrigatória e só por nome (`is_valid(valor, uf="SP")`), e uma UF sem regra lança `ValueError`. Regras dos roteiros do Sintegra, com lacunas sinalizadas (RJ, MG e SP). Só inscrições numéricas (sem a de produtor rural de SP). |
+
+### Feriados nacionais
+
+`brdocs.feriados` não é documento: calcula por regra (a lei e a Páscoa) os
+feriados nacionais de qualquer ano de **2003 a 9999**, sem tabela e sem rede.
+
+```python
+from datetime import date
+
+from brdocs import feriados
+
+feriados.is_holiday(date(2026, 4, 3))  # True (Paixão de Cristo)
+feriados.holidays(2026)  # 10 feriados, cada um Holiday(date, name)
+feriados.easter(2026)  # datetime.date(2026, 4, 5)
+```
+
+**Anos futuros assumem a lei de hoje**: se uma lei criar ou mudar um feriado,
+uma versão nova muda a resposta (como o 20 de novembro, nacional desde 2024).
+Carnaval e Corpus Christi são ponto facultativo, não feriado federal, e não
+entram. Feriados estaduais virão em breve; municipais ficam de fora.
 
 ## Como a API se comporta
 
@@ -103,6 +123,8 @@ pandas, PySpark, Great Expectations e Pydantic, e o antes e depois do CNPJ alfan
 - **Zero à esquerda**: um CPF, CNPJ ou CEP lido como número (planilha, pandas)
   perde o zero e é recusado de propósito. Leia a coluna como texto; o
   [guia](https://thevini.github.io/brdocs/guia/) mostra como recuperar com `zfill`.
+- **Feriados**: só os nacionais, de 2003 a 9999. Anos futuros seguem a lei
+  vigente quando a versão saiu.
 - **`generate`** não é criptograficamente seguro (nem precisa ser) e pode,
   por acaso, gerar o número de uma pessoa ou empresa real. Use só em testes.
 
@@ -130,6 +152,7 @@ não o texto que o usuário digitou. Detalhes e como reportar uma falha em
 - [Especificação do código de barras de cobrança, Caixa (padrão Febraban)](https://tdn.totvs.com.br/download/attachments/271849056/EspecificacaoCodBarrasCobranca_11posicoes_NN.pdf)
 - [Manual Operacional do DICT, Banco Central (chave Pix aleatória)](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/versoes_futuras/X_ManualOperacionaldoDICT-versao8-5.pdf)
 - [Roteiros de crítica da inscrição estadual, Sintegra](http://www.sintegra.gov.br/)
+- [Lei nº 662/1949](https://www.planalto.gov.br/ccivil_03/leis/l0662.htm) (redação da [Lei nº 10.607/2002](https://www.planalto.gov.br/ccivil_03/leis/2002/l10607.htm)), [Lei nº 6.802/1980](https://www.planalto.gov.br/ccivil_03/leis/l6802.htm), [Lei nº 9.093/1995](https://www.planalto.gov.br/ccivil_03/leis/l9093.htm) e [Lei nº 14.759/2023](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14759.htm) (feriados nacionais)
 - [Resolução Contran nº 886/2021 (CNH), Art. 4º](https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao8862021F.pdf/@@display-file/file)
 
 ## Qualidade

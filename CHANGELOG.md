@@ -20,6 +20,16 @@ formato.
 
 ### Adicionado
 
+- Módulo `brdocs.feriados` com os feriados nacionais de qualquer ano de 2003
+  a 9999, calculados por regra (sem tabela): `holidays(ano)` devolve a lista
+  de `Holiday(date, name)` em ordem, `is_holiday(dia)` diz se o dia é
+  feriado e `easter(ano)` dá o domingo de Páscoa. Fontes: Lei 662/1949
+  (redação da Lei 10.607/2002), Lei 6.802/1980, Lei 9.093/1995 (Sexta-feira
+  da Paixão) e Lei 14.759/2023 (20 de novembro, desde 2024); nomes da
+  Portaria MGI 11.460/2025. Anos futuros assumem a lei de hoje: se ela mudar,
+  uma versão minor muda a resposta. Pontos facultativos (Carnaval, Corpus
+  Christi) e feriados municipais não entram; anos fora do intervalo lançam
+  `ValueError`.
 - Site de documentação em <https://thevini.github.io/brdocs/>, com guia de
   uso, exemplos, o passo a passo de cada algoritmo e a referência da API.
 - `cnpj.is_valid(valor, *, alphanumeric=True)`: com `alphanumeric=False`,

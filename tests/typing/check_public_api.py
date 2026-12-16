@@ -9,6 +9,7 @@ erro sumir, o mypy acusa "unused type: ignore" (warn_unused_ignores).
 from __future__ import annotations
 
 import random
+from datetime import date
 
 from brdocs import (
     boleto,
@@ -18,6 +19,7 @@ from brdocs import (
     cnpj,
     cns,
     cpf,
+    feriados,
     inscricao_estadual,
     pis,
     pix_aleatoria,
@@ -68,6 +70,10 @@ old_plate: str = placa.generate(mercosul=False)
 ie_ok: bool = inscricao_estadual.is_valid("110.042.490.114", uf="SP")
 ie_masked: str = inscricao_estadual.format("110042490114", uf="SP")
 ie_ufs: tuple[str, ...] = inscricao_estadual.SUPPORTED_UFS
+national: list[feriados.Holiday] = feriados.holidays(2026)
+first_day: date = national[0].date
+is_day_off: bool = feriados.is_holiday(date(2026, 12, 25))
+easter_sunday: date = feriados.easter(2026)
 
 # Usos errados que o type checker precisa rejeitar.
 not_a_str: int = cpf.format("15881399803")  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
@@ -76,6 +82,11 @@ not_a_str: int = cpf.format("15881399803")  # type: ignore[assignment]  # pyrigh
 def ie_needs_a_uf() -> bool:
     # Nunca chamada: só o type checker olha. A UF é obrigatória.
     return inscricao_estadual.is_valid("110.042.490.114")  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue, reportUnknownVariableType]
+
+
+def year_must_be_int() -> list[feriados.Holiday]:
+    # Nunca chamada: só o type checker olha. O ano é int, não str.
+    return feriados.holidays("2026")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
 
 
 cep_cannot_generate: GeneratableDocument = cep  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]

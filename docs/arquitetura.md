@@ -52,6 +52,7 @@ src/brdocs/
 ├── placa.py
 ├── renavam.py
 ├── cnh.py
+├── feriados.py     # não é documento: feriados nacionais por regra (ADR 0020)
 ├── cns.py
 ├── titulo_eleitor.py
 ├── certidao.py
@@ -105,6 +106,7 @@ docstring (ver ADR 0010). Resumo, no pior caso, com n = tamanho da entrada:
 | `certidao.generate` | O(1) | O(1) | 7 sorteios (serventia, acervo, ano, livro, livro, folha e termo), sem nova tentativa: toda base sorteada é válida. |
 | `pix_aleatoria.generate` | O(1) | O(1) | Um sorteio de 128 bits, sem nova tentativa: todo UUID é uma chave válida. |
 | `inscricao_estadual.generate` | O(1) | O(1) | Até 13 sorteios, sem nova tentativa: os dígitos verificadores são recalculados sobre qualquer base. |
+| `feriados.holidays`, `is_holiday`, `easter` | O(1) | O(1) | No máximo 10 feriados por ano, e a Páscoa são cerca de 20 operações inteiras, sem laço. |
 | `_utils.only_digits`, `only_alnum` | O(n) | O(n) | Uma passagem da regex, sem retrocesso. Só são chamadas depois da checagem de tamanho, então n <= 64 na prática. |
 | `_deprecation.*` | O(1) por chamada | O(1) | Custo fixo de um `warnings.warn`; o repasse de argumentos é O(k), com k = número de argumentos nomeados. |
 
@@ -159,5 +161,11 @@ isso nenhum teste pode matá-los:
 - Em `cnh`: `zip(..., strict=True)` trocado por `strict=False` ou sem `strict`
   (a base sempre tem os 9 dígitos dos pesos), e o padrão de `masked` em
   `generate` trocado (a CNH não tem máscara, então `masked` não muda nada).
+
+- Em `feriados.easter`: `(b + 8) // 25` trocado por `(b + 9) // 25` (só
+  muda `f` nos séculos 41, 66 e 91, e nesses o `g` dá o mesmo resultado) e
+  `+ 15` trocado por `- 15` no cálculo de `h` (15 e -15 são iguais módulo 30).
+  O teste compara a Páscoa de todos os anos de 2003 a 9999 com a
+  `python-dateutil`.
 
 Um sobrevivente **fora** desta lista indica um teste faltando.

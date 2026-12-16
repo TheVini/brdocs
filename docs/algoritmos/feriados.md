@@ -1,0 +1,91 @@
+# Feriados nacionais
+
+O módulo `brdocs.feriados` calcula os feriados nacionais de **qualquer ano de
+2003 a 9999**, sem tabela de datas: os de data fixa vêm da lei, e a
+Sexta-feira Santa sai do cálculo da Páscoa.
+
+```python
+from datetime import date
+
+from brdocs import feriados
+
+feriados.is_holiday(date(2026, 4, 3))  # True (Paixão de Cristo)
+feriados.easter(2026)  # datetime.date(2026, 4, 5)
+for holiday in feriados.holidays(2026):
+    print(holiday.date, holiday.name)
+```
+
+## De onde vem cada feriado
+
+Conferido em 2026-12-16 nas leis do Planalto e na
+[Portaria MGI 11.460/2025](https://www.in.gov.br/en/web/dou/-/portaria-mgi-n-11.460-de-29-de-dezembro-de-2025-678388627),
+que lista os feriados nacionais de 2026. Os nomes são os da Portaria.
+
+| Data | Feriado | Lei | Desde |
+|---|---|---|---|
+| 1º/1 | Confraternização Universal | [Lei 662/1949](https://www.planalto.gov.br/ccivil_03/leis/l0662.htm), redação da Lei 10.607/2002 | 2003 |
+| Sexta antes da Páscoa | Paixão de Cristo | [Lei 9.093/1995](https://www.planalto.gov.br/ccivil_03/leis/l9093.htm), art. 2º | 2003 |
+| 21/4 | Tiradentes | Lei 662/1949 | 2003 |
+| 1º/5 | Dia Mundial do Trabalho | Lei 662/1949 | 2003 |
+| 7/9 | Independência do Brasil | Lei 662/1949 | 2003 |
+| 12/10 | Nossa Senhora Aparecida | [Lei 6.802/1980](https://www.planalto.gov.br/ccivil_03/leis/l6802.htm) | 2003 |
+| 2/11 | Finados | Lei 662/1949 | 2003 |
+| 15/11 | Proclamação da República | Lei 662/1949 | 2003 |
+| 20/11 | Dia Nacional de Zumbi e da Consciência Negra | [Lei 14.759/2023](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14759.htm) | 2024 |
+| 25/12 | Natal | Lei 662/1949 | 2003 |
+
+!!! note "Por que começa em 2003"
+    A lista de hoje é a da Lei 662/1949 na redação da
+    [Lei 10.607/2002](https://www.planalto.gov.br/ccivil_03/leis/2002/l10607.htm),
+    de dezembro de 2002. Antes dela as leis eram outras, e o módulo não
+    reconstitui essa história: anos antes de 2003 lançam `ValueError`.
+
+!!! warning "Anos futuros assumem a lei de hoje"
+    Se uma lei nova criar ou mudar um feriado, uma versão nova do `brdocs`
+    muda a resposta para os anos afetados (versão minor, com nota no
+    CHANGELOG; ver o [ADR 0020](../adr/0020-feriados-por-regra.md)). Foi o que
+    aconteceu com o 20 de novembro, que virou feriado nacional em 2024.
+
+!!! info "Sexta-feira Santa"
+    A Lei 9.093/1995 põe a Sexta-feira da Paixão entre os feriados
+    **religiosos**, declarados em lei municipal. Na prática ela é feriado em
+    todo o país, e a Portaria anual do governo federal a lista como feriado
+    nacional; o módulo segue a Portaria.
+
+## O que fica de fora
+
+- **Pontos facultativos:** Carnaval, Quarta-feira de Cinzas, Corpus Christi,
+  Dia do Servidor Público e as vésperas de Natal e Ano Novo. A Portaria os
+  lista, mas eles não são feriados por lei federal. Se precisar, calcule a
+  partir da Páscoa: Carnaval é 47 dias antes (a terça) e Corpus Christi é 60
+  dias depois.
+- **Feriados estaduais:** entram em versões próximas, com `uf=`.
+- **Feriados municipais:** são milhares, criados por lei de cada município.
+
+## Como a Páscoa é calculada
+
+A Páscoa é o primeiro domingo depois da primeira lua cheia eclesiástica a
+partir de 21 de março. O módulo usa o algoritmo gregoriano "anônimo"
+(Meeus/Jones/Butcher, publicado em 1876 na revista *Nature* e em Jean Meeus,
+*Astronomical Algorithms*, cap. 8), só com divisões inteiras:
+
+| Passo | Conta | Em 2026 |
+|---|---|---|
+| Posição no ciclo lunar de 19 anos | `a = ano % 19` | 12 |
+| Século e ano no século | `b, c = divmod(ano, 100)` | 20, 26 |
+| Correção dos bissextos seculares | `d, e = divmod(b, 4)` | 5, 0 |
+| Correção lunar | `f = (b + 8) // 25`; `g = (b - f + 1) // 3` | 1, 6 |
+| Epacta | `h = (19a + b - d - g + 15) % 30` | 22 |
+| Dias até o domingo | `i, k = divmod(c, 4)`; `l = (32 + 2e + 2i - h - k) % 7` | 6, 2, 4 |
+| Lua cheia tardia | `m = (a + 11h + 22l) // 451` | 0 |
+| Mês e dia | `mês, dia = divmod(h + l - 7m + 114, 31)` | 4, 4 → **5 de abril** |
+
+A Sexta-feira Santa é a Páscoa menos 2 dias: 3 de abril de 2026, como na
+Portaria. Nos testes, a Páscoa é conferida ano a ano, de 2003 a 9999, com a
+`python-dateutil`, e a lista inteira de feriados com a biblioteca `holidays`
+de 2003 a 2100 (o limite dela). As duas só são usadas nos testes.
+
+## Complexidade
+
+`holidays`, `is_holiday` e `easter` são O(1) em tempo e espaço: a lista tem
+no máximo 10 feriados, e a Páscoa são cerca de 20 operações inteiras.

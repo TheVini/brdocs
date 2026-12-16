@@ -39,6 +39,9 @@ cep.format("01001000")  # '01001-000'
 | Chave Pix aleatória | ✅ (só formato) | ✅ | ✅ | UUID do DICT, formato do Banco Central (ver [como funciona](algoritmos/pix_aleatoria.md)). Só esta chave: as outras têm módulo próprio ou não têm regra única. |
 | Inscrição estadual (SP, MG, RJ, PR, RS) | ✅ | ✅ | ✅ | A UF é obrigatória (`uf="SP"`); as outras UFs entram aos poucos. Regras do Sintegra, com lacunas sinalizadas (ver [como funciona](algoritmos/inscricao_estadual.md)). |
 
+Além dos documentos, `brdocs.feriados` calcula os **feriados nacionais** de
+2003 a 9999 por regra, sem tabela (ver [como funciona](algoritmos/feriados.md)).
+
 ## Por que usar
 
 - **Zero dependências:** instalar o `brdocs` não traz nenhum outro pacote.

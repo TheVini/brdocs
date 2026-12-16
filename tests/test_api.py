@@ -20,6 +20,7 @@ from brdocs import (
     cnpj,
     cns,
     cpf,
+    feriados,
     inscricao_estadual,
     pis,
     pix_aleatoria,
@@ -69,6 +70,7 @@ PUBLIC_API = {
         "cns",
         "cpf",
         "exceptions",
+        "feriados",
         "inscricao_estadual",
         "pis",
         "pix_aleatoria",
@@ -97,6 +99,15 @@ PUBLIC_API = {
     pix_aleatoria: ["format", "generate", "is_valid", "validate"],
     # A UF é parâmetro obrigatório: não cumpre o protocolo Document (ADR 0014).
     inscricao_estadual: ["SUPPORTED_UFS", "format", "generate", "is_valid", "validate"],
+    # Não é documento: dados de referência calculados por regra (ADR 0020).
+    feriados: [
+        "FIRST_YEAR",
+        "Holiday",
+        "LAST_YEAR",
+        "easter",
+        "holidays",
+        "is_holiday",
+    ],
     brdocs.types: ["Document", "GeneratableDocument"],
 }
 

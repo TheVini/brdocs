@@ -22,3 +22,4 @@ Modelo: copie [`0000-modelo.md`](https://github.com/TheVini/brdocs/blob/main/doc
 | [0012](0012-validate-e-excecoes.md) | `validate` e exceções que explicam a invalidez | Aceito |
 | [0013](0013-placa-de-veiculo.md) | Placa de veículo: um módulo para os dois padrões, com conversão | Aceito |
 | [0014](0014-inscricao-estadual-por-uf.md) | Inscrição estadual: a UF é parâmetro obrigatório, e só algumas UFs | Aceito |
+| [0020](0020-feriados-por-regra.md) | Feriados nacionais calculados por regra, de 2003 a 9999 | Aceito |
