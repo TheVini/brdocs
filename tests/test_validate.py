@@ -7,7 +7,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 import brdocs
-from brdocs import cep, cnpj, cpf, pis
+from brdocs import cep, cnpj, cpf, pis, renavam
 from brdocs._utils import MAX_INPUT_LENGTH
 from brdocs.exceptions import (
     InvalidChecksum,
@@ -21,7 +21,8 @@ CPF = cpf.generate(rng=random.Random(2026))
 CNPJ = cnpj.generate(alphanumeric=True, rng=random.Random(7))
 CEP = "01001000"
 PIS = pis.generate(rng=random.Random(2026))
-DOCS = {cpf: CPF, cnpj: CNPJ, cep: CEP, pis: PIS}
+RENAVAM = renavam.generate(rng=random.Random(7))
+DOCS = {cpf: CPF, cnpj: CNPJ, cep: CEP, pis: PIS, renavam: RENAVAM}
 ids = [m.__name__ for m in DOCS]
 
 
@@ -60,7 +61,9 @@ def test_wrong_length(doc, value):
         doc.validate(value)
 
 
-@pytest.mark.parametrize("doc", [cpf, cnpj, pis], ids=["cpf", "cnpj", "pis"])
+@pytest.mark.parametrize(
+    "doc", [cpf, cnpj, pis, renavam], ids=["cpf", "cnpj", "pis", "renavam"]
+)
 def test_wrong_check_digit(doc):
     with pytest.raises(InvalidChecksum, match="dígito verificador incorreto"):
         doc.validate(with_wrong_check_digit(DOCS[doc]))
@@ -73,6 +76,8 @@ def test_wrong_check_digit(doc):
         (cpf, "00000000000", "todos os dígitos são iguais"),
         (pis, "11111111111", "todos os dígitos são iguais"),
         (pis, "00000000000", "todos os dígitos são iguais"),
+        (renavam, "00000000000", "todos os dígitos são iguais"),
+        (renavam, "77777777777", "todos os dígitos são iguais"),
         (cnpj, "00000000000000", "todos os caracteres são iguais"),
         (cnpj, "GMX1TF3A7NUFA1", "devem ser números"),
         (cnpj, "gmx1tf3a7nuf1a", "devem ser números"),
@@ -125,6 +130,7 @@ BAD_VALUES = {
     ],
     cep: ["<b>SEGREDO</b>", "5" * 65, "123456789", "0" * 8],
     pis: ["<b>SEGREDO</b>", "7" * 11, "5" * 65, with_wrong_check_digit(PIS)],
+    renavam: ["<b>SEGREDO</b>", "7" * 11, "5" * 65, with_wrong_check_digit(RENAVAM)],
 }
 
 

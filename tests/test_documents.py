@@ -1,4 +1,4 @@
-"""Testes de exemplo (casos fixos) para CPF, CNPJ, CEP e PIS.
+"""Testes de exemplo (casos fixos) para CPF, CNPJ, CEP, PIS e RENAVAM.
 
 Todos os números usados aqui foram gerados pela própria biblioteca com
 semente fixa (ou são o exemplo oficial da Receita). Nenhum é de pessoa
@@ -9,7 +9,7 @@ import random
 
 import pytest
 
-from brdocs import cep, cnpj, cpf, pis
+from brdocs import cep, cnpj, cpf, pis, renavam
 
 NOT_STRINGS = [None, 15881399803, 1.5, b"15881399803", ["158.813.998-03"]]
 
@@ -345,6 +345,116 @@ class TestPIS:
         for _ in range(200):
             number = pis.generate(rng=rng)
             assert len(set(number)) > 1
+
+
+# Códigos gerados pela biblioteca (random.Random(7) e Random(1)).
+RENAVAM_VALID = ["52601815907", "5260181590-7", "29141777638", " 5260 1815 907 "]
+
+
+class TestRENAVAM:
+    @pytest.mark.parametrize("value", RENAVAM_VALID)
+    def test_valid(self, value):
+        assert renavam.is_valid(value)
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "52601815908",  # DV errado
+            "52601815807",  # dígito da base errado
+            "00000000000",  # passa no cálculo (DV 0), mas é recusado
+            "609142720",  # código antigo sem os zeros à esquerda
+            "5260181590",  # 10 dígitos
+            "526018159077",  # 12 dígitos
+            "",
+            "abc",
+            "٥٢٦٠١٨١٥٩٠٧",  # dígitos arábicos não são aceitos
+            "<b>52601815907</b>",
+        ],
+    )
+    def test_invalid(self, value):
+        assert not renavam.is_valid(value)
+
+    @pytest.mark.parametrize("value", NOT_STRINGS)
+    def test_is_valid_never_raises(self, value):
+        assert renavam.is_valid(value) is False
+
+    def test_worked_example(self):
+        # Base 5260181590 com os pesos 3 2 9 8 7 6 5 4 3 2:
+        # 15 + 4 + 54 + 0 + 7 + 48 + 5 + 20 + 27 + 0 = 180; 180 % 11 = 4 e
+        # 11 - 4 = 7, que é o DV. Conferido contra validate-docbr e brutils.
+        digits = [5, 2, 6, 0, 1, 8, 1, 5, 9, 0]
+        weights = [3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+        total = sum(d * w for d, w in zip(digits, weights, strict=True))
+        assert total == 180
+        assert 11 - total % 11 == 7
+        assert renavam._check_digit("5260181590") == "7"
+
+    def test_weights_go_from_2_to_9_right_to_left(self):
+        # "Módulo 11, peso 9" (Portaria Denatran 27/2013): da direita para a
+        # esquerda, 2, 3, ..., 9 e recomeça em 2.
+        assert renavam._WEIGHTS[::-1] == (2, 3, 4, 5, 6, 7, 8, 9, 2, 3)
+
+    @pytest.mark.parametrize("rest", [0, 1])
+    def test_rest_zero_or_one_gives_digit_zero(self, rest):
+        bases = [f"{n:010d}" for n in range(1, 500)]
+        matching = [
+            b
+            for b in bases
+            if sum(int(d) * w for d, w in zip(b, renavam._WEIGHTS, strict=True)) % 11
+            == rest
+        ]
+        assert matching
+        for base in matching[:5]:
+            assert renavam._check_digit(base) == "0"
+            assert renavam.is_valid(base + "0")
+
+    def test_validate_messages(self):
+        with pytest.raises(ValueError) as exc:
+            renavam.validate("52601815908")
+        assert str(exc.value) == "RENAVAM com dígito verificador incorreto."
+        with pytest.raises(ValueError) as exc:
+            renavam.validate("00000000000")
+        assert str(exc.value) == "RENAVAM inválido: todos os dígitos são iguais."
+
+    def test_old_nine_digit_code_padded_with_zeros(self):
+        assert renavam.is_valid("609142720".zfill(11))
+
+    def test_format(self):
+        assert renavam.format("52601815907") == "52601815907"
+        assert renavam.format("5260181590-7") == "52601815907"
+        assert renavam.format(" 5260 1815 907 ") == "52601815907"
+
+    def test_format_does_not_check_digits(self):
+        assert renavam.format("52601815908") == "52601815908"
+
+    @pytest.mark.parametrize("value", ["123", "", "609142720", "526018159077"])
+    def test_format_wrong_length(self, value):
+        with pytest.raises(ValueError, match="RENAVAM deve ter 11 dígitos"):
+            renavam.format(value)
+
+    def test_format_error_explains_old_codes(self):
+        with pytest.raises(ValueError, match="Complete com zeros à esquerda"):
+            renavam.format("609142720")
+
+    def test_format_error_does_not_leak_value(self):
+        with pytest.raises(ValueError) as exc:
+            renavam.format("5260181590")
+        assert "5260181590" not in str(exc.value)
+
+    def test_format_type_error(self):
+        with pytest.raises(
+            TypeError, match=r"^RENAVAM deve ser informado como str, não int$"
+        ):
+            renavam.format(52601815907)  # type: ignore[arg-type]
+
+    def test_generate_is_reproducible(self):
+        assert renavam.generate(rng=random.Random(7)) == "52601815907"
+        assert renavam.generate(masked=True, rng=random.Random(1)) == "29141777638"
+
+    def test_generate_never_returns_repeated_digits(self):
+        rng = random.Random(0)
+        for _ in range(200):
+            assert len(set(renavam.generate(rng=rng))) > 1
 
 
 class TestLeadingZeroRecipe:

@@ -12,8 +12,8 @@
 [![Documentação](https://img.shields.io/badge/docs-thevini.github.io%2Fbrdocs-blue)](https://thevini.github.io/brdocs/)
 
 Valide, formate e gere documentos brasileiros: **CPF**, **CNPJ** (inclusive o
-novo formato **alfanumérico**, que a Receita emite desde julho de 2026) e
-**CEP** e **PIS/PASEP/NIS/NIT**. Sem dependências, tipada e testada.
+novo formato **alfanumérico**, que a Receita emite desde julho de 2026),
+**CEP**, **PIS/PASEP/NIS/NIT** e **RENAVAM**. Sem dependências, tipada e testada.
 
 📖 **Documentação completa:** <https://thevini.github.io/brdocs/>
 
@@ -40,6 +40,7 @@ cep.format("01001000")  # '01001-000'
 | CNPJ alfanumérico | ✅ | ✅ | ✅ `alphanumeric=True` | Regra da IN RFB 2.229/2024. `is_valid(x, alphanumeric=False)` recusa letras (sistemas ainda numéricos). |
 | CEP | ✅ (só formato) | ✅ | | Não confirma se o CEP existe. |
 | PIS/PASEP/NIS/NIT | ✅ | ✅ | ✅ | Mesmo número de 11 dígitos. Regra **sem fonte oficial** encontrada; conferida contra `validate-docbr` e `brutils`. |
+| RENAVAM | ✅ | ✅ (11 dígitos, sem máscara) | ✅ | Portaria Denatran 27/2013 (módulo 11, peso 9). O tratamento dos restos 0 e 1 **não está na portaria**; conferido contra `validate-docbr` e `brutils`. Código antigo de 9 dígitos: complete com zeros à esquerda. |
 
 ## Como a API se comporta
 
@@ -111,6 +112,7 @@ não o texto que o usuário digitou. Detalhes e como reportar uma falha em
 
 - [Perguntas e respostas sobre o CNPJ alfanumérico, Receita Federal](https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/cnpj/cnpj-alfanumerico.pdf)
 - [Cálculo do DV do CNPJ alfanumérico, Serpro](https://serpro.gov.br/menu/noticias/videos/calculodvcnpjalfanaumerico.pdf)
+- [Portaria Denatran nº 27/2013 (RENAVAM com 11 dígitos)](https://www.normasbrasil.com.br/norma/portaria-27-2013_250594.html)
 
 ## Qualidade
 
