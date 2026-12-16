@@ -69,6 +69,12 @@ def is_valid(value: object) -> bool:
         ``True`` se o CNPJ tem 14 caracteres, os 2 últimos são dígitos e os
         dígitos verificadores conferem.
 
+    Note:
+        Complexidade: tempo e espaço O(1) no pior caso. O tamanho da entrada
+        é limitado a ``MAX_INPUT_LENGTH`` (64) antes de qualquer processamento,
+        e o cálculo dos dígitos verificadores percorre uma quantidade fixa de
+        caracteres.
+
     Examples:
         >>> is_valid("12.ABC.345/01DE-35")
         True
@@ -114,6 +120,12 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
             tiver outros caracteres além de espaços, ``.``, ``-`` e ``/``, ou
             mais de 64 caracteres.
 
+    Note:
+        Complexidade: tempo e espaço O(1) no pior caso. O tamanho da entrada
+        é limitado a ``MAX_INPUT_LENGTH`` (64) antes de qualquer processamento,
+        e o cálculo dos dígitos verificadores percorre uma quantidade fixa de
+        caracteres.
+
     Examples:
         >>> format("12abc34501de35")
         '12.ABC.345/01DE-35'
@@ -150,6 +162,14 @@ def generate(
 
     Returns:
         Um CNPJ válido.
+
+    Note:
+        Complexidade: tempo esperado e espaço O(1). Cada tentativa faz 12
+        sorteios e 2 cálculos de dígito verificador (quantidade fixa). Só se
+        repete quando a base tem os 12 caracteres iguais, com probabilidade de
+        cerca de 10^-11 (numérico) ou 10^-17 (alfanumérico); o número esperado
+        de tentativas é praticamente 1 (distribuição geométrica, sem limite
+        superior no pior caso).
 
     Examples:
         >>> import random

@@ -73,6 +73,15 @@ todo sobrevivente que não esteja na lista de equivalentes em
   - Aceitar entradas com ou sem pontuação e espaços. Só dígitos e letras ASCII;
     qualquer outro caractere torna a entrada inválida (ver "Segurança").
 - Funções puras e código legível; nada de "esperteza".
+- **Complexidade (Big O), em todo código que você gerar ou alterar** (ADR
+  0010): documente tempo e espaço no pior caso (e o esperado, se houver
+  sorteio) numa seção `Note:` da docstring, dizendo o que é n e o que o
+  limita (ex.: `MAX_INPUT_LENGTH`). Vale para funções públicas e internas;
+  em exemplos, testes e scripts, comente quando houver laço sobre dados
+  grandes. Ao mudar a lógica, reveja a análise existente. Evite complexidade
+  quadrática ou pior sem justificativa e prefira o algoritmo mais simples.
+  Piorar a ordem de complexidade, ou remover o limite de entrada (ADR 0008),
+  pede um ADR novo (regra de trabalho 1).
 - Nomes em inglês no código; docs, docstrings e comentários em português.
 - Docstrings no estilo Google em toda função pública, com exemplo rodável
   por `doctest` (`pytest` já roda os doctests).

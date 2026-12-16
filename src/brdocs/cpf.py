@@ -53,6 +53,12 @@ def is_valid(value: object) -> bool:
     Returns:
         ``True`` se o CPF tem 11 dígitos e os dígitos verificadores conferem.
 
+    Note:
+        Complexidade: tempo e espaço O(1) no pior caso. O tamanho da entrada
+        é limitado a ``MAX_INPUT_LENGTH`` (64) antes de qualquer processamento,
+        e o cálculo dos dígitos verificadores percorre uma quantidade fixa de
+        caracteres.
+
     Examples:
         >>> is_valid("158.813.998-03")
         True
@@ -97,6 +103,12 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
             caracteres além de dígitos, espaços, ``.``, ``-`` e ``/``, ou
             mais de 64 caracteres.
 
+    Note:
+        Complexidade: tempo e espaço O(1) no pior caso. O tamanho da entrada
+        é limitado a ``MAX_INPUT_LENGTH`` (64) antes de qualquer processamento,
+        e o cálculo dos dígitos verificadores percorre uma quantidade fixa de
+        caracteres.
+
     Examples:
         >>> format("15881399803")
         '158.813.998-03'
@@ -130,6 +142,13 @@ def generate(masked: bool = False, rng: random.Random | None = None) -> str:
 
     Returns:
         Um CPF válido.
+
+    Note:
+        Complexidade: tempo esperado e espaço O(1). Cada tentativa faz 9
+        sorteios e 2 cálculos de dígito verificador (quantidade fixa). Só se
+        repete quando a base tem os 9 dígitos iguais, o que acontece com
+        probabilidade 10^-8; o número esperado de tentativas é praticamente 1
+        (distribuição geométrica, sem limite superior no pior caso).
 
     Examples:
         >>> import random
