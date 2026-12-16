@@ -55,6 +55,14 @@ formato.
   tamanho e o módulo 11, mas não os pesos; o cálculo segue o `validate-docbr`,
   inclusive o "desconto" do 2º dígito verificador, que não tem fonte oficial.
   Números com todos os dígitos iguais são recusados.
+- Módulo `brdocs.boleto` para o boleto de cobrança: `is_valid`, `validate` e
+  `format` para a linha digitável (47 dígitos, com máscara) e o código de
+  barras (44 dígitos). Só confere tamanho e dígitos verificadores (módulo 10
+  nos três primeiros campos e módulo 11 no dígito geral), não o valor, o
+  vencimento nem se o boleto existe. A Febraban só publica o padrão para
+  associados: as regras vêm da especificação de cobrança da Caixa, que diz
+  segui-lo. Não tem `generate`, e os boletos de arrecadação (que começam com 8)
+  não são suportados.
 
 ### Alterado
 

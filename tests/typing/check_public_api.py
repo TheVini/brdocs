@@ -10,12 +10,12 @@ from __future__ import annotations
 
 import random
 
-from brdocs import cep, cnh, cnpj, cpf, pis, placa, renavam
+from brdocs import boleto, cep, cnh, cnpj, cpf, pis, placa, renavam
 from brdocs.exceptions import InvalidChecksum, ValidationError
 from brdocs.types import Document, GeneratableDocument
 
 # Os módulos cumprem os protocolos estaticamente.
-documents: list[Document] = [cpf, cnpj, cep, pis, placa, renavam, cnh]
+documents: list[Document] = [cpf, cnpj, cep, pis, placa, renavam, cnh, boleto]
 generators: list[GeneratableDocument] = [cpf, cnpj, pis, placa, renavam, cnh]
 
 ok: bool = cpf.is_valid("158.813.998-03")

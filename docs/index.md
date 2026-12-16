@@ -3,7 +3,7 @@
 Valide, formate e gere documentos brasileiros em Python: **CPF**, **CNPJ**
 (inclusive o novo formato **alfanumérico**, que a Receita Federal emite desde
 julho de 2026), **CEP**, **PIS/PASEP/NIS/NIT**, **placa de veículo** (antiga e
-Mercosul), **RENAVAM** e **CNH**. Sem dependências,
+Mercosul), **RENAVAM**, **CNH** e **boleto** (linha digitável). Sem dependências,
 tipada e testada.
 
 ```bash
@@ -32,6 +32,7 @@ cep.format("01001000")  # '01001-000'
 | Placa de veículo | ✅ (só formato) | ✅ | ✅ | Antiga e Mercosul, com conversão entre os dois (ver [como funciona](algoritmos/placa.md)). |
 | RENAVAM | ✅ | ✅ | ✅ | Portaria Denatran 27/2013; parte da regra conferida só com outras bibliotecas (ver [algoritmo](algoritmos/renavam.md)). |
 | CNH (número de registro) | ✅ | ✅ | ✅ | Parte da regra sem fonte oficial (ver [algoritmo](algoritmos/cnh.md)). |
+| Boleto de cobrança (linha digitável e código de barras) | ✅ | ✅ | | Só tamanho e dígitos verificadores; regra de uma especificação bancária que segue o padrão Febraban (ver [como funciona](algoritmos/boleto.md)). |
 
 ## Por que usar
 
