@@ -9,7 +9,20 @@ import random
 
 import pytest
 
-from brdocs import cep, cnh, cnpj, cpf, pis, pix_aleatoria, placa, renavam
+from brdocs import (
+    boleto,
+    cep,
+    certidao,
+    cnh,
+    cnpj,
+    cns,
+    cpf,
+    pis,
+    pix_aleatoria,
+    placa,
+    renavam,
+    titulo_eleitor,
+)
 
 NOT_STRINGS = [None, 15881399803, 1.5, b"15881399803", ["158.813.998-03"]]
 
@@ -688,6 +701,513 @@ class TestCNH:
         rng = random.Random(0)
         for _ in range(200):
             assert len(set(cnh.generate(rng=rng))) > 1
+
+
+# Gerados pela biblioteca (random.Random(2026), Random(1), Random(5) e outros).
+# Os três primeiros são definitivos (começam com 1 ou 2); os demais, provisórios.
+CNS_VALID = [
+    "158813998690000",
+    "158 8139 9869 0000",
+    "291417776310002",
+    "860487647593820",
+    "945807302157367",
+    "917400297550479",
+]
+
+
+class TestCNS:
+    @pytest.mark.parametrize("value", CNS_VALID)
+    def test_valid(self, value):
+        assert cns.is_valid(value)
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "158813998690001",  # DV errado (definitivo)
+            "158813998691000",  # sufixo 000 trocado
+            "860487647593821",  # soma não divisível por 11 (provisório)
+            "360487647593820",  # 1º dígito 3
+            "000000000000000",
+            "100000000000000",
+            "15881399869000",  # 14 dígitos
+            "1588139986900000",  # 16 dígitos
+            "",
+            "abc",
+            "١٥٨٨١٣٩٩٨٦٩٠٠٠٠",  # dígitos arábicos não são aceitos
+            "<b>158813998690000</b>",
+        ],
+    )
+    def test_invalid(self, value):
+        assert not cns.is_valid(value)
+
+    @pytest.mark.parametrize("value", NOT_STRINGS)
+    def test_is_valid_never_raises(self, value):
+        assert cns.is_valid(value) is False
+
+    def test_definitive_worked_example(self):
+        # PIS 10000000000: soma 1*15 = 15, 15 % 11 = 4, DV 11 - 4 = 7. Sufixo
+        # 000. Resultado: 100000000000007.
+        assert cns._weighted_sum("10000000000") == 15
+        assert cns._definitive_tail("10000000000") == "0007"
+        assert cns.is_valid("100000000000007")
+
+    def test_definitive_dv_eleven_gives_zero(self):
+        # PIS 10000000008: soma 15 + 8*5 = 55, resto 0, DV 11 vira 0.
+        assert cns._weighted_sum("10000000008") == 55
+        assert cns._definitive_tail("10000000008") == "0000"
+        assert cns.is_valid("100000000080000")
+
+    def test_definitive_dv_ten_uses_suffix_001(self):
+        # PIS 10000000006: soma 15 + 6*5 = 45, resto 1, DV 10. Soma 2: 47,
+        # resto 3, DV 8, e o sufixo vira 001. Resultado: 100000000060018.
+        assert cns._weighted_sum("10000000006") == 45
+        assert cns._definitive_tail("10000000006") == "0018"
+        assert cns.is_valid("100000000060018")
+        assert not cns.is_valid("100000000060008")
+
+    def test_provisional_worked_example(self):
+        # 860487647593820 com pesos 15 a 1: soma 660 = 11 * 60.
+        assert cns._weighted_sum("860487647593820") == 660
+        assert 660 % 11 == 0
+
+    def test_format(self):
+        assert cns.format("158813998690000") == "158 8139 9869 0000"
+        assert cns.format("158 8139 9869 0000") == "158 8139 9869 0000"
+
+    def test_format_does_not_check_digits(self):
+        assert cns.format("158813998690001") == "158 8139 9869 0001"
+
+    @pytest.mark.parametrize("value", ["123", "", "1588139986900000"])
+    def test_format_wrong_length(self, value):
+        with pytest.raises(ValueError, match="CNS deve ter 15 dígitos"):
+            cns.format(value)
+
+    def test_format_error_does_not_leak_value(self):
+        with pytest.raises(ValueError) as exc:
+            cns.format("15881399869000")
+        assert "15881399869000" not in str(exc.value)
+
+    def test_format_type_error(self):
+        with pytest.raises(
+            TypeError, match=r"^CNS deve ser informado como str, não int$"
+        ):
+            cns.format(158813998690000)  # type: ignore[arg-type]
+
+    def test_validate_messages(self):
+        with pytest.raises(ValueError) as exc:
+            cns.validate("158813998690001")
+        assert str(exc.value) == "CNS com dígito verificador incorreto."
+        with pytest.raises(ValueError) as exc:
+            cns.validate("360487647593820")
+        assert str(exc.value) == "CNS inválido: deve começar com 1, 2, 7, 8 ou 9."
+
+    def test_generate_is_reproducible(self):
+        assert cns.generate(rng=random.Random(2026)) == "158813998690000"
+        assert cns.generate(masked=True, rng=random.Random(1)) == "291 4177 7631 0002"
+
+    def test_generate_covers_both_kinds(self):
+        rng = random.Random(0)
+        firsts = {cns.generate(rng=rng)[0] for _ in range(300)}
+        assert firsts == set("12789")
+
+
+# 690847092828 é o exemplo do brutils; os outros foram gerados pela biblioteca
+# (random.Random(2026) e Random(1)) ou montados à mão para os casos de borda.
+TITULO_VALID = ["159880011171", "1598 8001 1171", "180340641961", "690847092828"]
+
+
+def _titulo_rest(sequence: str, weights: tuple[int, ...]) -> int:
+    return sum(int(d) * w for d, w in zip(sequence, weights, strict=True)) % 11
+
+
+class TestTituloEleitor:
+    @pytest.mark.parametrize("value", TITULO_VALID)
+    def test_valid(self, value):
+        assert titulo_eleitor.is_valid(value)
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "690847092829",  # 2º DV errado
+            "690847092838",  # 1º DV errado
+            "690847192828",  # dígito do sequencial errado
+            "690847090028",  # UF 00
+            "690847092928",  # UF 29
+            "690847099928",  # UF 99
+            "69084709282",  # 11 dígitos
+            "6908470928280",  # 13 dígitos
+            "",
+            "abc",
+            "٦٩٠٨٤٧٠٩٢٨٢٨",  # dígitos arábicos não são aceitos
+            "<b>690847092828</b>",
+        ],
+    )
+    def test_invalid(self, value):
+        assert not titulo_eleitor.is_valid(value)
+
+    @pytest.mark.parametrize("value", NOT_STRINGS)
+    def test_is_valid_never_raises(self, value):
+        assert titulo_eleitor.is_valid(value) is False
+
+    def test_worked_example(self):
+        # Sequencial 69084709, UF 28. 1º DV: pesos 2 a 9, soma 233, 233 % 11 = 2.
+        # 2º DV: 2*7 + 8*8 + 2*9 = 96, 96 % 11 = 8. Resultado: 28 + 28.
+        assert _titulo_rest("69084709", titulo_eleitor._FIRST_WEIGHTS) == 2
+        assert (2 * 7 + 8 * 8 + 2 * 9) % 11 == 8
+        assert titulo_eleitor._check_digits("6908470928") == "28"
+
+    def test_rest_zero_gives_zero_outside_sao_paulo_and_minas(self):
+        # Sequencial 00000014: resto 0. Rio de Janeiro (03): DV 0.
+        assert _titulo_rest("00000014", titulo_eleitor._FIRST_WEIGHTS) == 0
+        assert titulo_eleitor.is_valid("000000140302")
+        assert not titulo_eleitor.is_valid("000000140312")
+
+    @pytest.mark.parametrize("value", ["000000140116", "000000140213"])
+    def test_rest_zero_gives_one_in_sao_paulo_and_minas(self, value):
+        # Exceção sem fonte oficial (brutils): resto 0 em SP (01) e MG (02)
+        # dá DV 1, e o validate-docbr discordaria.
+        assert titulo_eleitor.is_valid(value)
+        assert not titulo_eleitor.is_valid(value[:10] + "0" + value[11])
+
+    def test_second_rest_zero_gives_one_in_sao_paulo(self):
+        # Sequencial 00000009: 1º resto 4. 2º: 0*7 + 1*8 + 4*9 = 44, resto 0.
+        assert _titulo_rest("00000009", titulo_eleitor._FIRST_WEIGHTS) == 4
+        assert titulo_eleitor.is_valid("000000090141")
+        assert not titulo_eleitor.is_valid("000000090140")
+
+    def test_rest_ten_gives_zero(self):
+        # Sequencial 00000006, Bahia (05): 1º resto 10 -> DV 0. 2º: 0 + 5*8 +
+        # 0 = 40, resto 7.
+        assert _titulo_rest("00000006", titulo_eleitor._FIRST_WEIGHTS) == 10
+        assert titulo_eleitor.is_valid("000000060507")
+        # 2º resto 10: sequencial 00000014 (resto 0 -> DV 0), Paraná... UF 04:
+        # 0*7 + 4*8 + 0*9 = 32, resto 10 -> DV 0.
+        assert titulo_eleitor.is_valid("000000140400")
+
+    @pytest.mark.parametrize(
+        ("uf", "ok"), [("00", False), ("01", True), ("28", True), ("29", False)]
+    )
+    def test_uf_range(self, uf, ok):
+        base = "69084709" + uf
+        number = base + titulo_eleitor._check_digits(base)
+        assert titulo_eleitor.is_valid(number) is ok
+
+    def test_format(self):
+        assert titulo_eleitor.format("690847092828") == "6908 4709 2828"
+        assert titulo_eleitor.format("6908 4709 2828") == "6908 4709 2828"
+        assert titulo_eleitor.format("6908.4709.2828") == "6908 4709 2828"
+
+    def test_format_does_not_check_digits_or_uf(self):
+        assert titulo_eleitor.format("690847092829") == "6908 4709 2829"
+        assert titulo_eleitor.format("690847099928") == "6908 4709 9928"
+
+    @pytest.mark.parametrize("value", ["123", "", "6908470928280"])
+    def test_format_wrong_length(self, value):
+        with pytest.raises(ValueError, match="Título de eleitor deve ter 12 dígitos"):
+            titulo_eleitor.format(value)
+
+    def test_format_error_does_not_leak_value(self):
+        with pytest.raises(ValueError) as exc:
+            titulo_eleitor.format("69084709282")
+        assert "69084709282" not in str(exc.value)
+
+    def test_format_type_error(self):
+        with pytest.raises(
+            TypeError, match=r"^Título de eleitor deve ser informado como str, não int$"
+        ):
+            titulo_eleitor.format(690847092828)  # type: ignore[arg-type]
+
+    def test_validate_messages(self):
+        with pytest.raises(ValueError) as exc:
+            titulo_eleitor.validate("690847092829")
+        assert str(exc.value) == "Título de eleitor com dígito verificador incorreto."
+        with pytest.raises(ValueError) as exc:
+            titulo_eleitor.validate("690847099928")
+        assert str(exc.value) == (
+            "Título de eleitor inválido: o código da UF deve ir de 01 a 28."
+        )
+
+    def test_generate_is_reproducible(self):
+        assert titulo_eleitor.generate(rng=random.Random(2026)) == "159880011171"
+        assert (
+            titulo_eleitor.generate(masked=True, rng=random.Random(1))
+            == "1803 4064 1961"
+        )
+
+    def test_generate_never_returns_a_zero_sequence(self):
+        rng = random.Random(0)
+        for _ in range(500):
+            assert titulo_eleitor.generate(rng=rng)[:8] != "00000000"
+
+
+# Todos gerados pela biblioteca (random.Random(2026), Random(1) e Random(5)),
+# exceto o de 10453901552013100012021000012321, montado à mão.
+CERTIDAO_VALID = [
+    "10453901552013100012021000012321",
+    "104539.01.55.2013.1.00012.021.0000123-21",
+    "12490641552026584829880172196025",
+    "14089173552012315455507754120865",
+    "20855070552016290523201642942317",  # 1º resto 10: DV 1
+    "11870548552025732318389912279331",  # 2º resto 10: DV 1
+    "04486739552010735314484997824191",  # 1º resto 9: DV 9 (não vira 1)
+    "28005837552013163176874811193089",  # 2º resto 9: DV 9 (não vira 1)
+]
+
+
+class TestCertidao:
+    @pytest.mark.parametrize("value", CERTIDAO_VALID)
+    def test_valid(self, value):
+        assert certidao.is_valid(value)
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "10453901552013100012021000012322",  # 2º DV errado
+            "10453901552013100012021000012311",  # 1º DV errado
+            "10453901552013100012021000012421",  # dígito da base errado
+            "10453901662013100012021000012310",  # serviço 66, DV certo
+            "10453901552013800012021000012343",  # livro 8, DV certo
+            "10453901552013000012021000012387",  # livro 0, DV certo
+            "10453901662013100012021000012321",  # serviço 66
+            "10453901002013100012021000012321",  # serviço 00
+            "10453901552013000012021000012321",  # tipo de livro 0
+            "10453901552013800012021000012321",  # tipo de livro 8
+            "1045390155201310001202100001232",  # 31 dígitos
+            "104539015520131000120210000123210",  # 33 dígitos
+            "",
+            "abc",
+            "١٠٤٥٣٩٠١٥٥٢٠١٣١٠٠٠١٢٠٢١٠٠٠٠١٢٣٢١",  # dígitos arábicos
+            "<b>10453901552013100012021000012321</b>",
+        ],
+    )
+    def test_invalid(self, value):
+        assert not certidao.is_valid(value)
+
+    @pytest.mark.parametrize("value", NOT_STRINGS)
+    def test_is_valid_never_raises(self, value):
+        assert certidao.is_valid(value) is False
+
+    def test_weights(self):
+        # Pesos de 2 a 10, depois 0 e 1, e de novo (1º DV); começando em 1 no
+        # 2º DV. Os pesos 0 e 1 aparecem depois do 10.
+        assert certidao._FIRST_WEIGHTS[:12] == (2, 3, 4, 5, 6, 7, 8, 9, 10, 0, 1, 2)
+        assert certidao._FIRST_WEIGHTS[-1] == 9
+        assert certidao._SECOND_WEIGHTS[:12] == (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0, 1)
+        assert certidao._SECOND_WEIGHTS[-1] == 9
+        assert len(certidao._FIRST_WEIGHTS) == 30
+        assert len(certidao._SECOND_WEIGHTS) == 31
+
+    def test_worked_example(self):
+        # Base 104539015520131000120210000123. 1º DV: soma 288, 288 % 11 = 2.
+        # 2º DV, com o 2 no fim: soma 309, 309 % 11 = 1. Resultado: 21.
+        base = "104539015520131000120210000123"
+        first = sum(
+            int(d) * w for d, w in zip(base, certidao._FIRST_WEIGHTS, strict=True)
+        )
+        second = sum(
+            int(d) * w
+            for d, w in zip(base + "2", certidao._SECOND_WEIGHTS, strict=True)
+        )
+        assert (first, first % 11) == (288, 2)
+        assert (second, second % 11) == (309, 1)
+        assert certidao._check_digits(base) == "21"
+
+    def test_rest_ten_gives_one(self):
+        # Sem fonte oficial (validate-docbr): resto 10 vira DV 1, nos dois DV.
+        base1 = CERTIDAO_VALID[4][:30]
+        total = sum(
+            int(d) * w for d, w in zip(base1, certidao._FIRST_WEIGHTS, strict=True)
+        )
+        assert total % 11 == 10
+        assert certidao._check_digits(base1)[0] == "1"
+        base2 = CERTIDAO_VALID[5][:30]
+        first = certidao._check_digits(base2)[0]
+        total = sum(
+            int(d) * w
+            for d, w in zip(base2 + first, certidao._SECOND_WEIGHTS, strict=True)
+        )
+        assert total % 11 == 10
+        assert certidao._check_digits(base2)[1] == "1"
+
+    def test_format(self):
+        expected = "104539.01.55.2013.1.00012.021.0000123-21"
+        assert certidao.format("10453901552013100012021000012321") == expected
+        assert certidao.format(expected) == expected
+
+    def test_format_does_not_check_digits(self):
+        assert certidao.format("1" * 32) == "111111.11.11.1111.1.11111.111.1111111-11"
+
+    @pytest.mark.parametrize("value", ["123", "", "1" * 33])
+    def test_format_wrong_length(self, value):
+        with pytest.raises(ValueError, match="Certidão deve ter 32 dígitos"):
+            certidao.format(value)
+
+    def test_format_error_does_not_leak_value(self):
+        with pytest.raises(ValueError) as exc:
+            certidao.format("1045390155201310001202100001232")
+        assert "1045390155201310001202100001232" not in str(exc.value)
+
+    def test_format_type_error(self):
+        with pytest.raises(
+            TypeError, match=r"^Certidão deve ser informado como str, não int$"
+        ):
+            certidao.format(10453901552013100012021000012321)  # type: ignore[arg-type]
+
+    def test_validate_messages(self):
+        with pytest.raises(ValueError) as exc:
+            certidao.validate("10453901552013100012021000012322")
+        assert str(exc.value) == "Certidão com dígito verificador incorreto."
+        with pytest.raises(ValueError) as exc:
+            certidao.validate("10453901662013100012021000012321")
+        assert str(exc.value) == "Certidão inválida: o código do serviço deve ser 55."
+        with pytest.raises(ValueError) as exc:
+            certidao.validate("10453901552013800012021000012321")
+        assert str(exc.value) == "Certidão inválida: o tipo do livro deve ir de 1 a 7."
+
+    def test_generate_is_reproducible(self):
+        assert certidao.generate(rng=random.Random(2026)) == CERTIDAO_VALID[2]
+        assert certidao.generate(masked=True, rng=random.Random(1)) == (
+            "140891.73.55.2012.3.15455.507.7541208-65"
+        )
+
+    def test_generate_stays_in_the_official_ranges(self):
+        rng = random.Random(0)
+        for _ in range(300):
+            number = certidao.generate(rng=rng)
+            assert number[8:10] == "55"
+            assert 2010 <= int(number[10:14]) <= 2026
+            assert 1 <= int(number[14]) <= 7
+
+
+# Exemplo da especificação da Caixa (números fictícios), que diz seguir o
+# padrão Febraban:
+# https://tdn.totvs.com.br/download/attachments/271849056/EspecificacaoCodBarrasCobranca_11posicoes_NN.pdf
+BOLETO_LINHA = "10499.00127 00200.001287 70000.000128 1 10990000016000"
+BOLETO_DIGITS = "10499001270020000128770000000128110990000016000"
+# O mesmo boleto como código de barras (44 dígitos): banco 104, moeda 9, DV 1,
+# fator e valor 10990000016000 e o campo livre 9001200200001287000000012.
+BOLETO_BARCODE = "10491109900000160009001200200001287000000012"
+
+
+class TestBoleto:
+    @pytest.mark.parametrize(
+        "value", [BOLETO_LINHA, BOLETO_DIGITS, BOLETO_BARCODE, f"  {BOLETO_LINHA} "]
+    )
+    def test_valid(self, value):
+        assert boleto.is_valid(value)
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "10499.00127 00200.001287 70000.000128 2 10990000016000",  # DV geral
+            "10499.00128 00200.001287 70000.000128 1 10990000016000",  # DV do campo 1
+            "10499.00127 00200.001288 70000.000128 1 10990000016000",  # DV do campo 2
+            "10499.00127 00200.001287 70000.000129 1 10990000016000",  # DV do campo 3
+            "10499.00127 00200.001287 70000.000128 1 10990000016001",  # valor
+            "10491109900000160009001200200001287000000112",  # barras: campo livre
+            "10492109900000160009001200200001287000000012",  # barras: DV geral
+            "1049110990000016000900120020000128700000001",  # 43 dígitos
+            "104911099000001600090012002000012870000000123",  # 45 dígitos
+            "1049900127002000012877000000012811099000001600",  # 46 dígitos
+            "",
+            "abc",
+            "<b>" + BOLETO_DIGITS + "</b>",
+        ],
+    )
+    def test_invalid(self, value):
+        assert not boleto.is_valid(value)
+
+    @pytest.mark.parametrize("value", NOT_STRINGS)
+    def test_is_valid_never_raises(self, value):
+        assert boleto.is_valid(value) is False
+
+    def test_collection_slip_is_not_supported(self):
+        # Arrecadação (contas de consumo e tributos) começa com 8 e usa outro
+        # padrão: nem o código de barras nem a linha com dígitos corretos para
+        # o boleto de cobrança são aceitos.
+        head = "8019"  # banco 801, moeda 9
+        rest = BOLETO_BARCODE[5:]
+        barcode = f"{head}{boleto._mod11(head + rest)}{rest}"
+        # Sem a regra do prefixo, o DV geral estaria certo.
+        assert boleto._mod11(barcode[:4] + barcode[5:]) == int(barcode[4])
+        assert boleto.is_valid(barcode) is False
+        with pytest.raises(ValueError, match="arrecadação"):
+            boleto.validate(barcode)
+
+    def test_worked_example_from_the_spec(self):
+        # Campo 1: 104990012, pesos 2 1 2 1 2 1 2 1 2 (da direita para a
+        # esquerda): soma dos dígitos dos produtos 33, 33 % 10 = 3, DV 10 - 3.
+        assert boleto._mod10("104990012") == 7
+        assert boleto._mod10("0020000128") == 7
+        assert boleto._mod10("7000000012") == 8
+        # O 3º campo da especificação, "3200000010", dá DV 2.
+        assert boleto._mod10("3200000010") == 2
+        # DV geral: soma 362, 362 % 11 = 10, 11 - 10 = 1.
+        assert boleto._mod11(BOLETO_BARCODE[:4] + BOLETO_BARCODE[5:]) == 1
+
+    def test_mod10_zero_remainder_gives_zero(self):
+        # "19": 9 * 2 = 18 (1 + 8 = 9) e 1 * 1 = 1; soma 10, resto 0, DV 0 (e
+        # não 10).
+        assert boleto._mod10("19") == 0
+
+    @pytest.mark.parametrize("digits", ["0000", "0005", "0006"])
+    def test_mod11_remainders_that_give_one(self, digits):
+        # Soma 0 (DV 11), soma 10 (resto 10, DV 1) e soma 12 (resto 1, DV 10):
+        # nos três casos o DV é 1.
+        assert boleto._mod11(digits) == 1
+
+    @pytest.mark.parametrize(
+        ("digits", "expected"),
+        [
+            ("0001", 9),  # soma 2
+            ("0002", 7),  # soma 4
+            ("100000000", 9),  # o 9º peso da direita recomeça em 2: soma 2
+            ("010000000", 2),  # o 8º peso da direita é 9: soma 9
+        ],
+    )
+    def test_mod11_weights_cycle_from_two_to_nine(self, digits, expected):
+        assert boleto._mod11(digits) == expected
+
+    def test_format_linha_digitavel(self):
+        assert boleto.format(BOLETO_DIGITS) == BOLETO_LINHA
+        assert boleto.format(BOLETO_LINHA) == BOLETO_LINHA
+
+    def test_format_barcode_has_no_mask(self):
+        assert boleto.format(BOLETO_BARCODE) == BOLETO_BARCODE
+        assert boleto.format(
+            "1049 1109 9000 0016 0009 0012 0020 0001 2870 0000 0012"
+        ) == (BOLETO_BARCODE)
+
+    def test_format_does_not_check_digits(self):
+        assert (
+            boleto.format("1" * 47)
+            == "11111.11111 11111.111111 11111.111111 1 11111111111111"
+        )
+
+    @pytest.mark.parametrize("value", ["123", "", "1" * 45, "1" * 48])
+    def test_format_wrong_length(self, value):
+        with pytest.raises(ValueError, match="Boleto deve ter 44"):
+            boleto.format(value)
+
+    def test_format_error_does_not_leak_value(self):
+        with pytest.raises(ValueError) as exc:
+            boleto.format("1234567890123")
+        assert "1234567890123" not in str(exc.value)
+
+    def test_format_type_error(self):
+        with pytest.raises(
+            TypeError, match=r"^Boleto deve ser informado como str, não int$"
+        ):
+            boleto.format(10499001270020000128770000000128110990000016000)  # type: ignore[arg-type]
+
+    def test_validate_returns_the_digits(self):
+        assert boleto.validate(BOLETO_LINHA) == BOLETO_DIGITS
+        assert boleto.validate(BOLETO_BARCODE) == BOLETO_BARCODE
+
+    def test_validate_messages(self):
+        with pytest.raises(ValueError) as exc:
+            boleto.validate(BOLETO_LINHA[:-1] + "1")
+        assert str(exc.value) == "Boleto com dígito verificador incorreto."
 
 
 # Exemplo do Manual de Padrões para Iniciação do Pix do Banco Central (versão 1

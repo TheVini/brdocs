@@ -4,7 +4,20 @@ Todo documento é um módulo com a mesma API: `is_valid`, `format` e, quando
 faz sentido, `generate`.
 
 ```python
-from brdocs import cep, cnh, cnpj, cpf, pis, pix_aleatoria, placa, renavam
+from brdocs import (
+    boleto,
+    cep,
+    certidao,
+    cnh,
+    cnpj,
+    cns,
+    cpf,
+    pis,
+    pix_aleatoria,
+    placa,
+    renavam,
+    titulo_eleitor,
+)
 ```
 
 ## Validar: `is_valid`
@@ -36,6 +49,10 @@ renavam.is_valid("609142720".zfill(11))  # True: código antigo, de 9 dígitos
 
 cnh.is_valid("158 813 998 30")  # True (número de registro da CNH)
 
+cns.is_valid("158 8139 9869 0000")  # True (Cartão Nacional de Saúde)
+titulo_eleitor.is_valid("6908 4709 2828")  # True (título de eleitor)
+certidao.is_valid("10453901552013100012021000012321")  # True (matrícula, 32 dígitos)
+boleto.is_valid("10499.00127 00200.001287 70000.000128 1 10990000016000")  # True
 pix_aleatoria.is_valid("123e4567-e12b-12d1-a456-426655440000")  # True
 ```
 

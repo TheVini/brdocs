@@ -7,7 +7,20 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 import brdocs
-from brdocs import cep, cnh, cnpj, cpf, pis, pix_aleatoria, placa, renavam
+from brdocs import (
+    boleto,
+    cep,
+    certidao,
+    cnh,
+    cnpj,
+    cns,
+    cpf,
+    pis,
+    pix_aleatoria,
+    placa,
+    renavam,
+    titulo_eleitor,
+)
 from brdocs._utils import MAX_INPUT_LENGTH
 from brdocs.exceptions import (
     InvalidChecksum,
@@ -24,6 +37,11 @@ PIS = pis.generate(rng=random.Random(2026))
 PLACA = placa.generate(rng=random.Random(2026))
 RENAVAM = renavam.generate(rng=random.Random(7))
 CNH = cnh.generate(rng=random.Random(2026))
+CNS = cns.generate(rng=random.Random(2026))
+TITULO = titulo_eleitor.generate(rng=random.Random(2026))
+CERTIDAO = certidao.generate(rng=random.Random(2026))
+# Exemplo da especificação da Caixa, sem separadores.
+BOLETO = "10499001270020000128770000000128110990000016000"
 PIX = pix_aleatoria.generate(rng=random.Random(2026))
 DOCS = {
     cpf: CPF,
@@ -33,6 +51,10 @@ DOCS = {
     placa: PLACA,
     renavam: RENAVAM,
     cnh: CNH,
+    cns: CNS,
+    titulo_eleitor: TITULO,
+    certidao: CERTIDAO,
+    boleto: BOLETO,
     pix_aleatoria: PIX,
 }
 ids = [m.__name__ for m in DOCS]
@@ -74,7 +96,19 @@ def test_wrong_length(doc, value):
 
 
 @pytest.mark.parametrize(
-    "doc", [cpf, cnpj, pis, renavam, cnh], ids=["cpf", "cnpj", "pis", "renavam", "cnh"]
+    "doc",
+    [cpf, cnpj, pis, renavam, cnh, cns, titulo_eleitor, certidao, boleto],
+    ids=[
+        "cpf",
+        "cnpj",
+        "pis",
+        "renavam",
+        "cnh",
+        "cns",
+        "titulo_eleitor",
+        "certidao",
+        "boleto",
+    ],
 )
 def test_wrong_check_digit(doc):
     with pytest.raises(InvalidChecksum, match="dígito verificador incorreto"):
@@ -92,6 +126,13 @@ def test_wrong_check_digit(doc):
         (renavam, "77777777777", "todos os dígitos são iguais"),
         (cnh, "00000000000", "todos os dígitos são iguais"),
         (cnh, "55555555555", "todos os dígitos são iguais"),
+        (cns, "000000000000000", "começar com 1, 2, 7, 8 ou 9"),
+        (cns, "300000000000000", "começar com 1, 2, 7, 8 ou 9"),
+        (titulo_eleitor, "690847090028", "código da UF"),
+        (titulo_eleitor, "690847092928", "código da UF"),
+        (certidao, "10453901662013100012021000012321", "código do serviço"),
+        (certidao, "10453901552013800012021000012321", "tipo do livro"),
+        (certidao, "10453901552013000012021000012321", "tipo do livro"),
         (cnpj, "00000000000000", "todos os caracteres são iguais"),
         (cnpj, "GMX1TF3A7NUFA1", "devem ser números"),
         (cnpj, "gmx1tf3a7nuf1a", "devem ser números"),
@@ -153,6 +194,20 @@ BAD_VALUES = {
     placa: ["<b>SEGREDO</b>", "5" * 65, "1BC1234", "ABC12345", "ABCD234"],
     renavam: ["<b>SEGREDO</b>", "7" * 11, "5" * 65, with_wrong_check_digit(RENAVAM)],
     cnh: ["<b>SEGREDO</b>", "7" * 11, "5" * 65, with_wrong_check_digit(CNH)],
+    cns: ["<b>SEGREDO</b>", "3" * 15, "5" * 65, with_wrong_check_digit(CNS)],
+    titulo_eleitor: [
+        "<b>SEGREDO</b>",
+        "7" * 12,
+        "5" * 65,
+        with_wrong_check_digit(TITULO),
+    ],
+    certidao: [
+        "<b>SEGREDO</b>",
+        "7" * 32,
+        "5" * 65,
+        with_wrong_check_digit(CERTIDAO),
+    ],
+    boleto: ["<b>SEGREDO</b>", "7" * 47, "5" * 65, with_wrong_check_digit(BOLETO)],
     pix_aleatoria: ["<b>SEGREDO</b>", "7" * 31, "5" * 65, "g" * 32],
 }
 
@@ -193,6 +248,8 @@ def test_validate_agrees_with_is_valid_near_valid_numbers(doc, seed, pos, char):
         number = "".join(rng.choice("0123456789") for _ in range(8))
     elif doc is cnpj:
         number = cnpj.generate(alphanumeric=True, rng=rng)
+    elif doc is boleto:
+        number = BOLETO  # o boleto não tem generate
     else:
         number = doc.generate(rng=rng)
     pos %= len(number)
@@ -209,8 +266,8 @@ def test_validate_agrees_with_is_valid_near_valid_numbers(doc, seed, pos, char):
 @given(st.integers(0, 2**32))
 def test_generated_numbers_validate(doc, seed):
     rng = random.Random(seed)
-    if doc is cep:
-        return  # CEP não tem gerador
+    if doc in (cep, boleto):
+        return  # CEP e boleto não têm gerador
     number = cnpj.generate(True, rng=rng) if doc is cnpj else doc.generate(rng=rng)
     assert doc.validate(number) == number
 
