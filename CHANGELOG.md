@@ -55,6 +55,12 @@ formato.
   tamanho e o módulo 11, mas não os pesos; o cálculo segue o `validate-docbr`,
   inclusive o "desconto" do 2º dígito verificador, que não tem fonte oficial.
   Números com todos os dígitos iguais são recusados.
+- Módulo `brdocs.cns` para o Cartão Nacional de Saúde (15 dígitos):
+  `is_valid`, `validate`, `format` (`000 0000 0000 0000`) e `generate`.
+  Aceita o CNS definitivo (começa com 1 ou 2, baseado no PIS) e o provisório
+  (7, 8 ou 9). O cálculo vem do documento da ANS "Algoritmos Aplicativo de
+  carga SIB-XML"; a regra do primeiro dígito e a máscara não têm fonte oficial
+  e seguem o `validate-docbr`.
 
 ### Alterado
 

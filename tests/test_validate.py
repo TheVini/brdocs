@@ -7,7 +7,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 import brdocs
-from brdocs import cep, cnh, cnpj, cpf, pis, placa, renavam
+from brdocs import cep, cnh, cnpj, cns, cpf, pis, placa, renavam
 from brdocs._utils import MAX_INPUT_LENGTH
 from brdocs.exceptions import (
     InvalidChecksum,
@@ -24,6 +24,7 @@ PIS = pis.generate(rng=random.Random(2026))
 PLACA = placa.generate(rng=random.Random(2026))
 RENAVAM = renavam.generate(rng=random.Random(7))
 CNH = cnh.generate(rng=random.Random(2026))
+CNS = cns.generate(rng=random.Random(2026))
 DOCS = {
     cpf: CPF,
     cnpj: CNPJ,
@@ -32,6 +33,7 @@ DOCS = {
     placa: PLACA,
     renavam: RENAVAM,
     cnh: CNH,
+    cns: CNS,
 }
 ids = [m.__name__ for m in DOCS]
 
@@ -72,7 +74,9 @@ def test_wrong_length(doc, value):
 
 
 @pytest.mark.parametrize(
-    "doc", [cpf, cnpj, pis, renavam, cnh], ids=["cpf", "cnpj", "pis", "renavam", "cnh"]
+    "doc",
+    [cpf, cnpj, pis, renavam, cnh, cns],
+    ids=["cpf", "cnpj", "pis", "renavam", "cnh", "cns"],
 )
 def test_wrong_check_digit(doc):
     with pytest.raises(InvalidChecksum, match="dígito verificador incorreto"):
@@ -90,6 +94,8 @@ def test_wrong_check_digit(doc):
         (renavam, "77777777777", "todos os dígitos são iguais"),
         (cnh, "00000000000", "todos os dígitos são iguais"),
         (cnh, "55555555555", "todos os dígitos são iguais"),
+        (cns, "000000000000000", "começar com 1, 2, 7, 8 ou 9"),
+        (cns, "300000000000000", "começar com 1, 2, 7, 8 ou 9"),
         (cnpj, "00000000000000", "todos os caracteres são iguais"),
         (cnpj, "GMX1TF3A7NUFA1", "devem ser números"),
         (cnpj, "gmx1tf3a7nuf1a", "devem ser números"),
@@ -149,6 +155,7 @@ BAD_VALUES = {
     placa: ["<b>SEGREDO</b>", "5" * 65, "1BC1234", "ABC12345", "ABCD234"],
     renavam: ["<b>SEGREDO</b>", "7" * 11, "5" * 65, with_wrong_check_digit(RENAVAM)],
     cnh: ["<b>SEGREDO</b>", "7" * 11, "5" * 65, with_wrong_check_digit(CNH)],
+    cns: ["<b>SEGREDO</b>", "3" * 15, "5" * 65, with_wrong_check_digit(CNS)],
 }
 
 
