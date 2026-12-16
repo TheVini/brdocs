@@ -19,6 +19,7 @@ from brdocs import (
     cns,
     cpf,
     inscricao_estadual,
+    nome,
     pis,
     pix_aleatoria,
     placa,
@@ -69,6 +70,9 @@ old_plate: str = placa.generate(mercosul=False)
 ie_ok: bool = inscricao_estadual.is_valid("110.042.490.114", uf="SP")
 ie_masked: str = inscricao_estadual.format("110042490114", uf="SP")
 ie_ufs: tuple[str, ...] = inscricao_estadual.SUPPORTED_UFS
+person: str = nome.full_name(first_names=2, surnames=3, sex="F", rng=random.Random(1))
+given: str = nome.first_name(sex="M")
+family: str = nome.last_name(particles=False)
 state: uf.UF = uf.get("SP")
 state_code: int = uf.get(35).ibge_code
 state_name: str = state.name
@@ -87,3 +91,16 @@ def ie_needs_a_uf() -> bool:
 
 uf_not_a_document: Document = uf  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
 cep_cannot_generate: GeneratableDocument = cep  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
+
+
+def name_sex_is_checked() -> str:
+    # Nunca chamada: o sexo só aceita "F", "M" ou None.
+    return nome.first_name(sex="X")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
+
+
+def name_params_are_keyword_only() -> str:
+    # Nunca chamada: os parâmetros de nome são só por nome (ADR 0018).
+    return nome.full_name(2)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue, reportUnknownVariableType]
+
+
+name_is_not_a_document: Document = nome  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
