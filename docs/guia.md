@@ -4,7 +4,7 @@ Todo documento é um módulo com a mesma API: `is_valid`, `format` e, quando
 faz sentido, `generate`.
 
 ```python
-from brdocs import cep, cnpj, cpf
+from brdocs import cep, cnpj, cpf, pis
 ```
 
 ## Validar: `is_valid`
@@ -25,6 +25,8 @@ cnpj.is_valid("12abc34501de35")  # True, minúsculas são aceitas
 cnpj.is_valid("88.447.294/0557-13")  # True, numérico
 
 cep.is_valid("01001-000")  # True (só o formato)
+
+pis.is_valid("158.81399.86-6")  # True (PIS, PASEP, NIS e NIT)
 ```
 
 ### Entrada estrita

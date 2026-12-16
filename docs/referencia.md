@@ -9,4 +9,6 @@ pública (ver a [política de versionamento](projeto/versionamento.md)).
 
 ::: brdocs.cep
 
+::: brdocs.pis
+
 ::: brdocs.types

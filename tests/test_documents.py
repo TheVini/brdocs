@@ -1,4 +1,4 @@
-"""Testes de exemplo (casos fixos) para CPF, CNPJ e CEP.
+"""Testes de exemplo (casos fixos) para CPF, CNPJ, CEP e PIS.
 
 Todos os números usados aqui foram gerados pela própria biblioteca com
 semente fixa (ou são o exemplo oficial da Receita). Nenhum é de pessoa
@@ -9,7 +9,7 @@ import random
 
 import pytest
 
-from brdocs import cep, cnpj, cpf
+from brdocs import cep, cnpj, cpf, pis
 
 NOT_STRINGS = [None, 15881399803, 1.5, b"15881399803", ["158.813.998-03"]]
 
@@ -206,3 +206,94 @@ class TestCEP:
             TypeError, match=r"^CEP deve ser informado como str, não int$"
         ):
             cep.format(1001000)  # type: ignore[arg-type]
+
+
+# Números gerados pela biblioteca (random.Random(2026) e Random(1)).
+PIS_VALID = ["158.81399.86-6", "15881399866", "291.41777.63-8", " 158 81399 86 6 "]
+
+
+class TestPIS:
+    @pytest.mark.parametrize("value", PIS_VALID)
+    def test_valid(self, value):
+        assert pis.is_valid(value)
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "158.81399.86-7",  # DV errado
+            "158.81399.87-6",  # dígito da base errado
+            "111.11111.11-1",  # todos iguais
+            "000.00000.00-0",  # passa no cálculo (DV 0), mas é recusado
+            "1588139986",  # 10 dígitos
+            "158813998666",  # 12 dígitos
+            "",
+            "abc",
+            "١٥٨٨١٣٩٩٨٦٦",  # dígitos arábicos não são aceitos
+            "<b>158.81399.86-6</b>",
+        ],
+    )
+    def test_invalid(self, value):
+        assert not pis.is_valid(value)
+
+    @pytest.mark.parametrize("value", NOT_STRINGS)
+    def test_is_valid_never_raises(self, value):
+        assert pis.is_valid(value) is False
+
+    def test_worked_example(self):
+        # Soma ponderada de 1588139986 com os pesos 3 2 9 8 7 6 5 4 3 2:
+        # 3 + 10 + 72 + 64 + 7 + 18 + 45 + 36 + 24 + 12 = 291; 291 % 11 = 5 e
+        # 11 - 5 = 6, que é o DV. Conferido contra validate-docbr e brutils.
+        digits = [1, 5, 8, 8, 1, 3, 9, 9, 8, 6]
+        weights = [3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+        total = sum(d * w for d, w in zip(digits, weights, strict=True))
+        assert total == 291
+        assert 11 - total % 11 == 6
+        assert pis._check_digit("1588139986") == "6"
+
+    @pytest.mark.parametrize("rest", [0, 1])
+    def test_rest_zero_or_one_gives_digit_zero(self, rest):
+        bases = [f"{n:010d}" for n in range(1, 500)]
+        matching = [
+            b
+            for b in bases
+            if sum(int(d) * w for d, w in zip(b, pis._WEIGHTS, strict=True)) % 11
+            == rest
+        ]
+        assert matching
+        for base in matching[:5]:
+            assert pis._check_digit(base) == "0"
+            assert pis.is_valid(base + "0") or len(set(base)) == 1
+
+    def test_format(self):
+        assert pis.format("15881399866") == "158.81399.86-6"
+        assert pis.format("158.81399.86-6") == "158.81399.86-6"
+        assert pis.format("158 81399 86 6") == "158.81399.86-6"
+
+    def test_format_does_not_check_digits(self):
+        assert pis.format("15881399867") == "158.81399.86-7"
+
+    @pytest.mark.parametrize("value", ["123", "", "158813998666"])
+    def test_format_wrong_length(self, value):
+        with pytest.raises(ValueError, match="PIS deve ter 11 dígitos"):
+            pis.format(value)
+
+    def test_format_error_does_not_leak_value(self):
+        with pytest.raises(ValueError) as exc:
+            pis.format("1588139986")
+        assert "1588139986" not in str(exc.value)
+
+    def test_format_type_error(self):
+        with pytest.raises(
+            TypeError, match=r"^PIS deve ser informado como str, não int$"
+        ):
+            pis.format(15881399866)  # type: ignore[arg-type]
+
+    def test_generate_is_reproducible(self):
+        assert pis.generate(rng=random.Random(2026)) == "15881399866"
+        assert pis.generate(masked=True, rng=random.Random(1)) == "291.41777.63-8"
+
+    def test_generate_never_returns_repeated_digits(self):
+        rng = random.Random(0)
+        for _ in range(200):
+            number = pis.generate(rng=rng)
+            assert len(set(number)) > 1

@@ -22,6 +22,11 @@ formato.
 
 - Site de documentação em <https://thevini.github.io/brdocs/>, com guia de
   uso, exemplos, o passo a passo de cada algoritmo e a referência da API.
+- Módulo `brdocs.pis` para PIS, PASEP, NIS e NIT (o mesmo número de 11
+  dígitos): `is_valid`, `format` (`000.00000.00-0`) e `generate`. A regra do
+  dígito verificador não tem fonte oficial encontrada: foi conferida contra o
+  `validate-docbr` e o `brutils`. Números com todos os dígitos iguais são
+  recusados.
 
 ### Removido
 

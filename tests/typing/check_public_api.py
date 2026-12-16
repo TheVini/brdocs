@@ -10,12 +10,12 @@ from __future__ import annotations
 
 import random
 
-from brdocs import cep, cnpj, cpf
+from brdocs import cep, cnpj, cpf, pis
 from brdocs.types import Document, GeneratableDocument
 
 # Os módulos cumprem os protocolos estaticamente.
-documents: list[Document] = [cpf, cnpj, cep]
-generators: list[GeneratableDocument] = [cpf, cnpj]
+documents: list[Document] = [cpf, cnpj, cep, pis]
+generators: list[GeneratableDocument] = [cpf, cnpj, pis]
 
 ok: bool = cpf.is_valid("158.813.998-03")
 masked: str = cnpj.format("12abc34501de35")

@@ -9,7 +9,7 @@ import random
 from hypothesis import given
 from hypothesis import strategies as st
 
-from brdocs import cep, cnpj, cpf
+from brdocs import cep, cnpj, cpf, pis
 
 seeds = st.integers(min_value=0, max_value=2**32)
 
@@ -18,6 +18,35 @@ seeds = st.integers(min_value=0, max_value=2**32)
 def test_generated_cpf_is_valid(seed, masked):
     value = cpf.generate(masked=masked, rng=random.Random(seed))
     assert cpf.is_valid(value)
+
+
+@given(seeds, st.booleans())
+def test_generated_pis_is_valid(seed, masked):
+    value = pis.generate(masked=masked, rng=random.Random(seed))
+    assert pis.is_valid(value)
+
+
+@given(seeds, st.integers(min_value=0, max_value=10), st.integers(1, 9))
+def test_changing_a_pis_digit_only_collides_when_both_rests_give_digit_zero(
+    seed, position, delta
+):
+    # Trocar o DV sempre invalida. Trocar um dígito da base muda o resto da
+    # soma ponderada (os pesos vão de 2 a 9 e a troca de 1 a 9, e 11 é primo,
+    # então o produto nunca é múltiplo de 11). O DV só continua igual quando o
+    # resto antigo e o novo são ambos 0 ou 1 (os dois dão DV 0).
+    value = pis.generate(rng=random.Random(seed))
+    changed = (int(value[position]) + delta) % 10
+    broken = value[:position] + str(changed) + value[position + 1 :]
+
+    def rest(number: str) -> int:
+        weights = (3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
+        return sum(int(d) * w for d, w in zip(number[:10], weights, strict=True)) % 11
+
+    if position == 10:
+        assert not pis.is_valid(broken)
+    elif pis.is_valid(broken):
+        assert rest(value) < 2
+        assert rest(broken) < 2
 
 
 @given(seeds, st.booleans(), st.booleans())
@@ -70,7 +99,7 @@ def test_changing_one_cnpj_check_digit_invalidates(seed, position, delta):
 
 @given(st.text())
 def test_is_valid_never_raises_on_any_text(text):
-    for module in (cpf, cnpj, cep):
+    for module in (cpf, cnpj, cep, pis):
         assert module.is_valid(text) in (True, False)
 
 

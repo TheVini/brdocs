@@ -46,6 +46,7 @@ nav:
       - CPF: algoritmos/cpf.md
       - CNPJ alfanumérico: algoritmos/cnpj.md
       - CEP: algoritmos/cep.md
+      - PIS/NIT: algoritmos/pis.md
   - Referência da API: referencia.md
   - Projeto:
       - Versionamento: projeto/versionamento.md
