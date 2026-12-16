@@ -7,7 +7,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 import brdocs
-from brdocs import cep, cnh, cnpj, cpf, pis, placa, renavam
+from brdocs import cep, cnh, cnpj, cpf, pis, pix_aleatoria, placa, renavam
 from brdocs._utils import MAX_INPUT_LENGTH
 from brdocs.exceptions import (
     InvalidChecksum,
@@ -24,6 +24,7 @@ PIS = pis.generate(rng=random.Random(2026))
 PLACA = placa.generate(rng=random.Random(2026))
 RENAVAM = renavam.generate(rng=random.Random(7))
 CNH = cnh.generate(rng=random.Random(2026))
+PIX = pix_aleatoria.generate(rng=random.Random(2026))
 DOCS = {
     cpf: CPF,
     cnpj: CNPJ,
@@ -32,6 +33,7 @@ DOCS = {
     placa: PLACA,
     renavam: RENAVAM,
     cnh: CNH,
+    pix_aleatoria: PIX,
 }
 ids = [m.__name__ for m in DOCS]
 
@@ -97,6 +99,8 @@ def test_wrong_check_digit(doc):
         (placa, "ABCD234", "fora do padrão"),
         (placa, "ABC12D4", "fora do padrão"),
         (placa, "1234567", "fora do padrão"),
+        (pix_aleatoria, "g" * 32, "dígitos hexadecimais"),
+        (pix_aleatoria, "123e4567-e12b-12d1-a456-42665544000z", "dígitos hexadecimais"),
     ],
 )
 def test_invalid_format(doc, value, message):
@@ -149,6 +153,7 @@ BAD_VALUES = {
     placa: ["<b>SEGREDO</b>", "5" * 65, "1BC1234", "ABC12345", "ABCD234"],
     renavam: ["<b>SEGREDO</b>", "7" * 11, "5" * 65, with_wrong_check_digit(RENAVAM)],
     cnh: ["<b>SEGREDO</b>", "7" * 11, "5" * 65, with_wrong_check_digit(CNH)],
+    pix_aleatoria: ["<b>SEGREDO</b>", "7" * 31, "5" * 65, "g" * 32],
 }
 
 

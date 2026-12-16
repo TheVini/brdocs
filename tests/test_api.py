@@ -12,12 +12,12 @@ import warnings
 import pytest
 
 import brdocs
-from brdocs import cep, cnh, cnpj, cpf, pis, placa, renavam
+from brdocs import cep, cnh, cnpj, cpf, pis, pix_aleatoria, placa, renavam
 from brdocs._deprecation import deprecated, renamed_parameter
 from brdocs.types import Document, GeneratableDocument
 
-DOCUMENTS = [cpf, cnpj, cep, pis, placa, renavam, cnh]
-GENERATABLE = [cpf, cnpj, pis, placa, renavam, cnh]
+DOCUMENTS = [cpf, cnpj, cep, pis, placa, renavam, cnh, pix_aleatoria]
+GENERATABLE = [cpf, cnpj, pis, placa, renavam, cnh, pix_aleatoria]
 
 PUBLIC_API = {
     brdocs: [
@@ -28,6 +28,7 @@ PUBLIC_API = {
         "cpf",
         "exceptions",
         "pis",
+        "pix_aleatoria",
         "placa",
         "renavam",
         "types",
@@ -45,6 +46,7 @@ PUBLIC_API = {
     placa: ["format", "generate", "is_valid", "to_mercosul", "to_old", "validate"],
     renavam: ["format", "generate", "is_valid", "validate"],
     cnh: ["format", "generate", "is_valid", "validate"],
+    pix_aleatoria: ["format", "generate", "is_valid", "validate"],
     brdocs.types: ["Document", "GeneratableDocument"],
 }
 

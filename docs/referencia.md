@@ -17,6 +17,8 @@ pública (ver a [política de versionamento](projeto/versionamento.md)).
 
 ::: brdocs.cnh
 
+::: brdocs.pix_aleatoria
+
 ::: brdocs.types
 
 ::: brdocs.exceptions

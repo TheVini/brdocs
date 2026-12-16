@@ -55,6 +55,13 @@ formato.
   tamanho e o módulo 11, mas não os pesos; o cálculo segue o `validate-docbr`,
   inclusive o "desconto" do 2º dígito verificador, que não tem fonte oficial.
   Números com todos os dígitos iguais são recusados.
+- Módulo `brdocs.pix_aleatoria` para a chave Pix aleatória (UUID do DICT):
+  `is_valid`, `validate`, `format` (`8-4-4-4-12`, minúsculas) e `generate`
+  (UUID versão 4). Segue o formato do Manual Operacional do DICT do Banco
+  Central; aceita qualquer versão de UUID e qualquer caixa, porque o manual não
+  exige versão nem caixa. Só confere o formato, não se a chave existe. As
+  outras chaves Pix (CPF, CNPJ, telefone e e-mail) não entram: CPF e CNPJ já
+  têm módulo, e telefone e e-mail não têm regra única.
 
 ### Alterado
 

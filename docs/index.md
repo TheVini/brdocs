@@ -3,7 +3,7 @@
 Valide, formate e gere documentos brasileiros em Python: **CPF**, **CNPJ**
 (inclusive o novo formato **alfanumérico**, que a Receita Federal emite desde
 julho de 2026), **CEP**, **PIS/PASEP/NIS/NIT**, **placa de veículo** (antiga e
-Mercosul), **RENAVAM** e **CNH**. Sem dependências,
+Mercosul), **RENAVAM**, **CNH** e **chave Pix aleatória**. Sem dependências,
 tipada e testada.
 
 ```bash
@@ -32,6 +32,7 @@ cep.format("01001000")  # '01001-000'
 | Placa de veículo | ✅ (só formato) | ✅ | ✅ | Antiga e Mercosul, com conversão entre os dois (ver [como funciona](algoritmos/placa.md)). |
 | RENAVAM | ✅ | ✅ | ✅ | Portaria Denatran 27/2013; parte da regra conferida só com outras bibliotecas (ver [algoritmo](algoritmos/renavam.md)). |
 | CNH (número de registro) | ✅ | ✅ | ✅ | Parte da regra sem fonte oficial (ver [algoritmo](algoritmos/cnh.md)). |
+| Chave Pix aleatória | ✅ (só formato) | ✅ | ✅ | UUID do DICT, formato do Banco Central (ver [como funciona](algoritmos/pix_aleatoria.md)). Só esta chave: as outras têm módulo próprio ou não têm regra única. |
 
 ## Por que usar
 

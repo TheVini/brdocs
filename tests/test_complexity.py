@@ -11,7 +11,7 @@ Ver docs/adr/0010-complexidade-big-o.md e docs/adr/0008-entrada-estrita.md.
 
 import pytest
 
-from brdocs import cep, cnh, cnpj, cpf, pis, placa, renavam
+from brdocs import cep, cnh, cnpj, cpf, pis, pix_aleatoria, placa, renavam
 from brdocs._utils import MAX_INPUT_LENGTH
 
 # Documento -> nome da varredura linear que ele importa de ``_utils``.
@@ -23,6 +23,7 @@ SCANNERS = [
     (placa, "only_alnum"),
     (renavam, "only_digits"),
     (cnh, "only_digits"),
+    (pix_aleatoria, "only_alnum"),
 ]
 HUGE = "1" * (MAX_INPUT_LENGTH + 1)
 VERY_HUGE = "1" * 10_000_000

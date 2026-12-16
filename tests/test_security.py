@@ -9,7 +9,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from brdocs import cep, cnh, cnpj, cpf, pis, placa, renavam
+from brdocs import cep, cnh, cnpj, cpf, pis, pix_aleatoria, placa, renavam
 from brdocs._utils import MAX_INPUT_LENGTH
 
 VALID = {
@@ -20,6 +20,7 @@ VALID = {
     placa: "DKQ-8139",  # gerada com random.Random(2026)
     renavam: "5260181590-7",  # gerado com random.Random(7)
     cnh: "158 813 998 30",  # gerado com random.Random(2026)
+    pix_aleatoria: "f38b2ffc-80a4-4f5a-91c9-bc701e7ea419",  # Random(2026)
 }
 DOCS = list(VALID)
 ids = [m.__name__ for m in DOCS]
@@ -105,7 +106,7 @@ def test_error_messages_never_echo_input(doc):
 @given(st.text(min_size=1), st.sampled_from(DOCS))
 def test_any_disallowed_character_makes_input_invalid(text, doc):
     allowed = set("0123456789 .-/\t\u00a0")
-    if doc in (cnpj, placa):
+    if doc in (cnpj, placa, pix_aleatoria):
         allowed |= set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz")
     if set(text) - allowed:
         assert doc.is_valid(VALID[doc] + text) is False
@@ -154,6 +155,11 @@ def test_format_accepts_input_at_exact_length_limit(doc):
             cnh,
             "CNH contém caracteres não permitidos; "
             "use só dígitos, espaços, '.', '-' e '/'.",
+        ),
+        (
+            pix_aleatoria,
+            "Chave Pix aleatória contém caracteres não permitidos; "
+            "use só letras, dígitos, espaços, '.', '-' e '/'.",
         ),
     ],
     ids=ids,

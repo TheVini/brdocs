@@ -5,6 +5,9 @@ acrescente aqui com o link.
 
 - RFB: https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/cnpj/cnpj-alfanumerico.pdf
 - Serpro: https://serpro.gov.br/menu/noticias/videos/calculodvcnpjalfanaumerico.pdf
+- BCB, Manual Operacional do DICT 8.5 (formato 8-4-4-4-12, RFC 4122) e Manual
+  de Padrões para Iniciação do Pix 2.10.0, seção 2.5.1 (exemplo):
+  https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf
 - Contran, Resolução 886/2021 (CNH), Art. 4º:
   https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao8862021F.pdf/@@display-file/file
 - Contran, Resolução 969/2022 (placas), anexos:
@@ -13,7 +16,7 @@ acrescente aqui com o link.
 
 import pytest
 
-from brdocs import cnh, cnpj, placa
+from brdocs import cnh, cnpj, pix_aleatoria, placa
 from brdocs.cnpj import _FIRST_WEIGHTS, _SECOND_WEIGHTS, _check_digit, _value
 
 # Serpro, tabela de conversão do exemplo: valor = ASCII - 48.
@@ -108,3 +111,12 @@ def test_contran_cnh_length():
     # Art. 4º, I: "9 (nove) caracteres mais 2 (dois) dígitos verificadores".
     assert cnh._BASE_LENGTH == 9
     assert cnh._LENGTH == 11
+
+
+def test_bcb_pix_random_key_example():
+    # Manual de Padrões para Iniciação do Pix, seção 2.5.1: a chave aleatória
+    # é codificada com pontuação, "123e4567-e12b-12d1-a456-426655440000".
+    example = "123e4567-e12b-12d1-a456-426655440000"
+    assert pix_aleatoria.is_valid(example)
+    assert pix_aleatoria.format(example) == example
+    assert len(example) == 36

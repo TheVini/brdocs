@@ -50,6 +50,7 @@ nav:
       - Placa: algoritmos/placa.md
       - RENAVAM: algoritmos/renavam.md
       - CNH: algoritmos/cnh.md
+      - Chave Pix aleatória: algoritmos/pix_aleatoria.md
   - Referência da API: referencia.md
   - Projeto:
       - Versionamento: projeto/versionamento.md
