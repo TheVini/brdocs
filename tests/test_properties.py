@@ -9,7 +9,7 @@ import random
 from hypothesis import given
 from hypothesis import strategies as st
 
-from brdocs import cep, cnpj, cpf, pis, placa, renavam
+from brdocs import cep, cnh, cnpj, cpf, pis, placa, renavam
 
 seeds = st.integers(min_value=0, max_value=2**32)
 
@@ -117,6 +117,32 @@ def test_leading_zeros_do_not_change_the_renavam_check_digit(base9):
     assert renavam.is_valid(old.zfill(11)) or len(set(old.zfill(11))) == 1
 
 
+@given(seeds, st.booleans())
+def test_generated_cnh_is_valid(seed, masked):
+    value = cnh.generate(masked=masked, rng=random.Random(seed))
+    assert cnh.is_valid(value)
+    assert cnh.format(value) == value
+
+
+@given(seeds, st.integers(min_value=9, max_value=10), st.integers(1, 9))
+def test_changing_one_cnh_check_digit_invalidates(seed, position, delta):
+    value = cnh.generate(rng=random.Random(seed))
+    changed = (int(value[position]) + delta) % 10
+    broken = value[:position] + str(changed) + value[position + 1 :]
+    assert not cnh.is_valid(broken)
+
+
+@given(st.text(alphabet="0123456789", min_size=9, max_size=9))
+def test_cnh_first_digit_matches_the_contran_rule(base):
+    # Resolução Contran 886/2021, Art. 4º, § 1º: módulo 11, e resto 0 ou 1 dá
+    # DV 0. Com os pesos complementares (2 a 10), DV = 11 - resto é o mesmo
+    # que o resto dos pesos 9 a 1 que a biblioteca usa.
+    complement = sum(int(d) * w for d, w in zip(base, range(2, 11), strict=True))
+    rest = complement % 11
+    expected = 0 if rest < 2 else 11 - rest
+    assert cnh._first_check_digit(base) == str(expected)
+
+
 @given(seeds, st.booleans(), st.booleans())
 def test_generated_cnpj_is_valid(seed, alphanumeric, masked):
     rng = random.Random(seed)
@@ -173,7 +199,7 @@ def test_changing_one_cnpj_check_digit_invalidates(seed, position, delta):
 
 @given(st.text())
 def test_is_valid_never_raises_on_any_text(text):
-    for module in (cpf, cnpj, cep, pis, placa, renavam):
+    for module in (cpf, cnpj, cep, pis, placa, renavam, cnh):
         assert module.is_valid(text) in (True, False)
 
 

@@ -49,6 +49,7 @@ nav:
       - PIS/NIT: algoritmos/pis.md
       - Placa: algoritmos/placa.md
       - RENAVAM: algoritmos/renavam.md
+      - CNH: algoritmos/cnh.md
   - Referência da API: referencia.md
   - Projeto:
       - Versionamento: projeto/versionamento.md

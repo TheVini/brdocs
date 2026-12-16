@@ -49,6 +49,12 @@ formato.
   tratamento dos restos 0 e 1 não está na portaria e foi conferido contra o
   `validate-docbr` e o `brutils`. Códigos antigos, de 9 dígitos, precisam dos
   zeros à esquerda (`zfill(11)`). `00000000000` é recusado.
+- Módulo `brdocs.cnh` para o número de registro da CNH (11 dígitos):
+  `is_valid`, `validate`, `format` (os 11 dígitos juntos, porque não há
+  máscara oficial) e `generate`. A Resolução Contran 886/2021 define o
+  tamanho e o módulo 11, mas não os pesos; o cálculo segue o `validate-docbr`,
+  inclusive o "desconto" do 2º dígito verificador, que não tem fonte oficial.
+  Números com todos os dígitos iguais são recusados.
 
 ### Alterado
 
