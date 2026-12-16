@@ -12,3 +12,5 @@ pública (ver a [política de versionamento](projeto/versionamento.md)).
 ::: brdocs.pis
 
 ::: brdocs.types
+
+::: brdocs.exceptions

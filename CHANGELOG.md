@@ -22,11 +22,32 @@ formato.
 
 - Site de documentação em <https://thevini.github.io/brdocs/>, com guia de
   uso, exemplos, o passo a passo de cada algoritmo e a referência da API.
+- `cnpj.is_valid(valor, *, alphanumeric=True)`: com `alphanumeric=False`,
+  recusa CNPJs com letras. Serve para sistemas que ainda guardam o CNPJ como
+  número durante a migração para o formato alfanumérico. O padrão aceita os
+  dois formatos, como antes.
+- `cpf.validate`, `cnpj.validate` e `cep.validate`: devolvem o número sem
+  máscara ou lançam `InvalidLength`, `InvalidFormat` ou `InvalidChecksum`
+  (novo módulo `brdocs.exceptions`, todas subclasses de `ValueError`), para
+  mostrar o motivo da invalidez. As mensagens nunca repetem o valor recebido.
 - Módulo `brdocs.pis` para PIS, PASEP, NIS e NIT (o mesmo número de 11
-  dígitos): `is_valid`, `format` (`000.00000.00-0`) e `generate`. A regra do
+  dígitos): `is_valid`, `validate`, `format` (`000.00000.00-0`) e `generate`. A regra do
   dígito verificador não tem fonte oficial encontrada: foi conferida contra o
   `validate-docbr` e o `brutils`. Números com todos os dígitos iguais são
   recusados.
+
+### Alterado
+
+- `format` (e a checagem de entrada) agora lança `InvalidLength` ou
+  `InvalidFormat`, subclasses de `ValueError`. Quem captura `ValueError`
+  continua funcionando e as mensagens são as mesmas.
+
+### Descontinuado
+
+- `cnpj.format` com letras nos 2 últimos caracteres (os dígitos verificadores,
+  que são sempre numéricos): hoje devolve um texto com cara de CNPJ que nunca
+  pode existir. Passa a emitir `DeprecationWarning` e, na 0.4.0, lançará
+  `ValueError`. **Como migrar:** confira com `cnpj.is_valid` antes de formatar.
 
 ### Removido
 

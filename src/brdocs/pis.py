@@ -24,8 +24,9 @@ from __future__ import annotations
 import random
 
 from ._utils import check_input, is_well_formed, only_digits
+from .exceptions import InvalidChecksum, InvalidFormat, InvalidLength
 
-__all__ = ["format", "generate", "is_valid"]
+__all__ = ["format", "generate", "is_valid", "validate"]
 
 _LENGTH = 11
 _BASE_LENGTH = 10
@@ -39,6 +40,59 @@ def _check_digit(base: str) -> str:
     rest = total % 11
     # Resto 0 ou 1 daria DV 11 ou 10: nesses casos o DV é 0.
     return str(0 if rest < 2 else 11 - rest)
+
+
+def _digits(value: str) -> str:
+    # Parte comum de format e validate: confere tipo, tamanho e caracteres
+    # (ADR 0008) e a quantidade de dígitos.
+    digits = only_digits(check_input(value, "PIS"))
+    if len(digits) != _LENGTH:
+        # A mensagem não repete o valor recebido (LGPD, ADR 0006).
+        raise InvalidLength(
+            f"PIS deve ter {_LENGTH} dígitos, mas a entrada tem {len(digits)}."
+        )
+    return digits
+
+
+def validate(value: str) -> str:
+    """Confere o PIS/PASEP/NIS/NIT e diz o motivo se for inválido.
+
+    Faz as mesmas checagens de :func:`is_valid`, mas em vez de ``False``
+    lança uma exceção que explica o problema. As mensagens nunca repetem o
+    valor recebido.
+
+    Args:
+        value: Número com ou sem máscara.
+
+    Returns:
+        Os 11 dígitos, sem máscara (a forma que se guarda no banco).
+
+    Raises:
+        TypeError: Se ``value`` não for ``str``.
+        InvalidFormat: Se tiver caracteres não permitidos, mais de 64
+            caracteres ou todos os dígitos iguais.
+        InvalidLength: Se não tiver exatamente 11 dígitos.
+        InvalidChecksum: Se o dígito verificador não conferir.
+
+    Note:
+        Complexidade: tempo e espaço O(1) no pior caso, pelo mesmo motivo de
+        :func:`is_valid`: o tamanho é limitado a ``MAX_INPUT_LENGTH`` (64)
+        antes de qualquer varredura e o cálculo percorre 10 dígitos.
+
+    Examples:
+        >>> validate("158.81399.86-6")
+        '15881399866'
+        >>> validate("158.81399.86-7")
+        Traceback (most recent call last):
+            ...
+        brdocs.exceptions.InvalidChecksum: PIS com dígito verificador incorreto.
+    """
+    digits = _digits(value)
+    if digits == digits[0] * _LENGTH:
+        raise InvalidFormat("PIS inválido: todos os dígitos são iguais.")
+    if digits[_BASE_LENGTH:] != _check_digit(digits[:_BASE_LENGTH]):
+        raise InvalidChecksum("PIS com dígito verificador incorreto.")
+    return digits
 
 
 def is_valid(value: object) -> bool:
@@ -114,14 +168,9 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         >>> format("123")
         Traceback (most recent call last):
             ...
-        ValueError: PIS deve ter 11 dígitos, mas a entrada tem 3.
+        brdocs.exceptions.InvalidLength: PIS deve ter 11 dígitos, mas a entrada tem 3.
     """
-    digits = only_digits(check_input(value, "PIS"))
-    if len(digits) != _LENGTH:
-        # A mensagem não repete o valor recebido (LGPD, ADR 0006).
-        raise ValueError(
-            f"PIS deve ter {_LENGTH} dígitos, mas a entrada tem {len(digits)}."
-        )
+    digits = _digits(value)
     return f"{digits[:3]}.{digits[3:8]}.{digits[8:10]}-{digits[10:]}"
 
 

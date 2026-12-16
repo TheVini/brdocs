@@ -41,6 +41,8 @@ def test_rejects_valid_number_wrapped_in_other_characters(doc, wrapper):
     assert doc.is_valid(value) is False
     with pytest.raises(ValueError, match="caracteres não permitidos"):
         doc.format(value)
+    with pytest.raises(ValueError, match="caracteres não permitidos"):
+        doc.validate(value)
 
 
 @pytest.mark.parametrize("doc", DOCS, ids=ids)
@@ -70,6 +72,9 @@ def test_length_limit(doc):
     assert doc.is_valid(padded + " ") is False
     with pytest.raises(ValueError, match="longo demais"):
         doc.format(padded + " ")
+    assert doc.validate(padded) == doc.validate(VALID[doc])
+    with pytest.raises(ValueError, match="longo demais"):
+        doc.validate(padded + " ")
 
 
 @pytest.mark.parametrize("doc", DOCS, ids=ids)
@@ -79,6 +84,8 @@ def test_huge_input_is_rejected_fast(doc):
     assert doc.is_valid(huge) is False
     with pytest.raises(ValueError):
         doc.format(huge)
+    with pytest.raises(ValueError):
+        doc.validate(huge)
     # Sem o limite, isto levava ~0,5 s por chamada. Com ele, é instantâneo.
     assert time.perf_counter() - start < 0.05
 

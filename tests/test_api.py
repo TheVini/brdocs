@@ -20,11 +20,17 @@ DOCUMENTS = [cpf, cnpj, cep, pis]
 GENERATABLE = [cpf, cnpj, pis]
 
 PUBLIC_API = {
-    brdocs: ["__version__", "cep", "cnpj", "cpf", "pis", "types"],
-    cpf: ["format", "generate", "is_valid"],
-    cnpj: ["format", "generate", "is_valid"],
-    cep: ["format", "is_valid"],
-    pis: ["format", "generate", "is_valid"],
+    brdocs: ["__version__", "cep", "cnpj", "cpf", "exceptions", "pis", "types"],
+    cpf: ["format", "generate", "is_valid", "validate"],
+    cnpj: ["format", "generate", "is_valid", "validate"],
+    cep: ["format", "is_valid", "validate"],
+    brdocs.exceptions: [
+        "InvalidChecksum",
+        "InvalidFormat",
+        "InvalidLength",
+        "ValidationError",
+    ],
+    pis: ["format", "generate", "is_valid", "validate"],
     brdocs.types: ["Document", "GeneratableDocument"],
 }
 
@@ -73,6 +79,16 @@ def test_contract_format_errors(doc):
         doc.format("1")
     with pytest.raises(TypeError):
         doc.format(1)
+
+
+@pytest.mark.parametrize("doc", DOCUMENTS, ids=lambda m: m.__name__)
+def test_contract_validate(doc):
+    # validate não está no protocolo Document (acrescentar um método quebraria
+    # quem implementa o protocolo; ADR 0012), mas todo documento o tem.
+    with pytest.raises(brdocs.exceptions.ValidationError):
+        doc.validate("1")
+    with pytest.raises(TypeError):
+        doc.validate(1)
 
 
 @pytest.mark.parametrize("doc", DOCUMENTS, ids=lambda m: m.__name__)

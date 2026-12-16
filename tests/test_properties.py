@@ -56,6 +56,12 @@ def test_generated_cnpj_is_valid(seed, alphanumeric, masked):
     assert cnpj.is_valid(value)
 
 
+@given(seeds, st.booleans())
+def test_alphanumeric_false_accepts_exactly_the_numeric_cnpjs(seed, alphanumeric):
+    value = cnpj.generate(alphanumeric=alphanumeric, rng=random.Random(seed))
+    assert cnpj.is_valid(value, alphanumeric=False) == value.isdigit()
+
+
 @given(seeds)
 def test_format_round_trip(seed):
     rng = random.Random(seed)
