@@ -8,19 +8,24 @@ from brdocs import inscricao_estadual as ie
 
 ie.is_valid("110.042.490.114", uf="SP")  # True
 ie.format("062307904 0081", uf="MG")  # '062.307.904/0081'
-ie.SUPPORTED_UFS  # ('MG', 'PR', 'RJ', 'RS', 'SP')
+ie.SUPPORTED_UFS  # ('BA', 'CE', 'GO', 'MG', 'PE', 'PR', 'RJ', 'RS', 'SC', 'SP')
 ```
 
 Uma UF fora de `SUPPORTED_UFS` lança `ValueError`, inclusive em `is_valid`:
 devolver `False` recusaria em silêncio inscrições válidas de outras UFs. Só o
 `value` nunca faz `is_valid` lançar. O módulo não segue o contrato dos outros
 documentos (o [ADR 0014](../adr/0014-inscricao-estadual-por-uf.md) explica por
-quê). Só inscrições numéricas: a de produtor rural de SP (começa com `P`) não
+quê), e o [ADR 0015](../adr/0015-inscricao-estadual-em-lotes.md) explica
+as UFs com mais de um tamanho (BA e PE) ou com prefixo obrigatório (GO). Só
+inscrições numéricas: a de produtor rural de SP (começa com `P`) não
 é suportada.
 
 As regras vêm dos "roteiros de crítica" das secretarias de fazenda, publicados
-no Sintegra (`sintegra.gov.br/Cad_Estados/cad_UF.html`) e, para o PR, também na
-[página da Fazenda do Paraná](https://www.fazenda.pr.gov.br/Pagina/calculo-digito-verificador).
+no Sintegra (`sintegra.gov.br/Cad_Estados/cad_UF.html`, troque `UF` pela
+sigla; conferidos em 2026-12-16). Para o PR, também a
+[página da Fazenda do Paraná](https://www.fazenda.pr.gov.br/Pagina/calculo-digito-verificador),
+e para GO, o
+[roteiro da Secretaria da Economia](https://goias.gov.br/economia/roteiro-de-critica-da-inscricao-estadual-de-goias/).
 
 !!! warning "Lacunas nas fontes"
     - **RJ:** a página do Sintegra só traz a regra do resto. Os pesos
@@ -30,6 +35,16 @@ no Sintegra (`sintegra.gov.br/Cad_Estados/cad_UF.html`) e, para o PR, também na
       de 10. Aqui o DV é 0.
     - **SP:** o roteiro tem um erro de digitação no exemplo do 2º DV (escreve
       118, mas a soma é 125); vale o cálculo, que bate com o número do exemplo.
+    - **BA:** o roteiro só diz o que fazer com resto 0 (e 1, no módulo 11) no 2º
+      DV; aqui o 1º DV segue a mesma regra. Não há exemplo de módulo 11 com 9
+      dígitos.
+    - **GO:** o Sintegra aceita os prefixos 10, 11 e 20 a 29 e dá DV 0 para
+      resto 1; o roteiro da secretaria aceita 10, 11 e 15, dá DV 1 para resto 1
+      entre 10103105 e 10119997 e aceita DV 0 ou 1 em 11094402. Aqui valem os
+      dois juntos (ADR 0015).
+    - **PE:** no formato antigo (CACEPE), o texto não diz o que fazer quando
+      11 − resto passa de 9; aqui se subtrai 10, como no programa de exemplo da
+      mesma página.
 
 ## SP (12 dígitos, `000.000.000.000`)
 
@@ -72,3 +87,63 @@ resto 6, DV 5; soma 166, resto 1, DV 0.
 
 Os 9 primeiros dígitos pelos pesos `2 9 8 7 6 5 4 3 2`. O DV é 11 − resto; se
 der 10 ou 11, é 0. Exemplo `224/3658792`: soma 207, resto 9, DV 2.
+
+## BA (8 ou 9 dígitos, `000000-00` ou `0000000-00`)
+
+Os dois últimos dígitos são DVs, mas o **2º é calculado antes**, e o 1º usa o
+2º. O módulo depende de um dígito: o 1º (com 8 dígitos) ou o 2º (com 9). Se for
+0, 1, 2, 3, 4, 5 ou 8, módulo 10; se for 6, 7 ou 9, módulo 11. O DV é o módulo
+menos o resto; resto 0 (e 1, no módulo 11) dá DV 0. `generate` gera com 9
+dígitos.
+
+- 2º DV: a base (6 ou 7 dígitos) pelos pesos decrescentes que terminam em 2
+  (`7 6 5 4 3 2` ou `8 7 6 5 4 3 2`).
+- 1º DV: a base mais o 2º DV, pesos começando um acima.
+
+Exemplos: `123456-63` (módulo 10: somas 77 e 104, DVs 3 e 6), `612345-57`
+(módulo 11: somas 92 e 127, DVs 7 e 5) e `1000003-06` (somas 14 e 30, DVs 6 e
+0).
+
+## SC e CE (9 dígitos, `000.000.000` e `00000000-0`)
+
+Os 8 primeiros dígitos pelos pesos `9 8 7 6 5 4 3 2`. Resto 0 ou 1 dá DV 0;
+senão, 11 − resto. Exemplos: SC `251.040.852` (soma 119, resto 9, DV 2) e CE
+`06000001-5` (soma 50, resto 6, DV 5). As duas UFs usam a mesma regra.
+
+## GO (9 dígitos, `00.000.000-0`)
+
+A mesma conta de SC, com três diferenças:
+
+- Os dois primeiros dígitos têm que ser 10, 11, 15 ou de 20 a 29.
+- Resto 1 dá DV **1** se os 8 primeiros dígitos estiverem entre 10103105 e
+  10119997 (os dois limites incluídos); fora dessa faixa, DV 0.
+- A inscrição 11094402 vale com DV 0 ou 1.
+
+Exemplo `10.987.654-7`: soma 202, resto 4, DV 7.
+
+## PE (9 ou 14 dígitos, `0000000-00` ou `00.0.000.0000000-0`)
+
+- **e-Fisco** (atual, 9 dígitos): 1º DV com os 7 primeiros dígitos pelos pesos
+  `8 7 6 5 4 3 2`; 2º DV com os 8 primeiros pelos pesos `9 8 7 6 5 4 3 2`.
+  Resto 0 ou 1 dá DV 0. Exemplo `0321418-40`: soma 73, DV 4; soma 100, resto
+  1, DV 0.
+- **CACEPE** (antigo, 14 dígitos): os 13 primeiros dígitos pelos pesos
+  `5 4 3 2 1 9 8 7 6 5 4 3 2`; o DV é 11 − resto e, se passar de 9, menos 10
+  (resto 0 dá DV 1 e resto 1 dá DV 0). Exemplo `18.1.001.0000004-9`: soma 57,
+  resto 2, DV 9.
+
+`generate` gera no formato e-Fisco.
+
+## Conferência com outra biblioteca
+
+Nem o `validate-docbr`, nem o `brutils`, nem o `python-stdnum` validam
+inscrição estadual. A comparação foi feita com o `erpbrasil.base` 2.5.1
+(`erpbrasil.base.fiscal.ie`), em 50 mil números gerados pelo `brdocs` e 50 mil
+sequências aleatórias por UF (só números gerados, nunca dados reais):
+
+- **SP, MG, RJ, PR, RS, BA, SC e CE:** nenhuma divergência.
+- **GO:** o `erpbrasil.base` só aceita os prefixos 10, 11 e 20; o `brdocs`
+  aceita também 15 (roteiro da secretaria) e 21 a 29 (Sintegra).
+- **PE, formato CACEPE:** quando o resto é 1 (11 − 1 = 10), o `erpbrasil.base`
+  calcula DV 10 e recusa o número; o `brdocs` subtrai 10 e aceita DV 0, como o
+  programa de exemplo do Sintegra.
