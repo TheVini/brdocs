@@ -12,6 +12,8 @@ então eles nunca ficam desatualizados.
 | `05_cnpj_alfanumerico.py` | O antes e o depois do CNPJ alfanumérico. |
 | `06_pandas.py` | Coluna de CPFs num DataFrame (precisa de `pandas`). |
 | `07_pydantic.py` | Validador num modelo Pydantic v2 (precisa de `pydantic`). |
+| `08_pyspark.py` | UDFs para validar e formatar CPFs num DataFrame Spark (precisa de `pyspark` e Java). |
+| `09_great_expectations.py` | Expectativa do Great Expectations 1.x sobre uma coluna de CPFs (precisa de `great-expectations` e `pandas`). |
 
 Todos os números são fictícios, gerados pela própria biblioteca, exceto
 `12.ABC.345/01DE-35`, que é o exemplo oficial da Receita Federal.

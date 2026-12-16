@@ -72,7 +72,7 @@ except ValueError as erro:
 
 A pasta [`examples/`](examples/) tem scripts prontos: validar um formulário,
 limpar uma coluna de CNPJs de uma planilha, gerar dados de teste, usar com
-pandas e com Pydantic, e o antes e depois do CNPJ alfanumérico.
+pandas, PySpark, Great Expectations e Pydantic, e o antes e depois do CNPJ alfanumérico.
 
 ## Limitações (com transparência)
 
