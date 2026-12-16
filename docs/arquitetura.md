@@ -36,6 +36,8 @@ O que o projeto **não** fará, para que o escopo não cresça sem controle:
   Elas ficam em `examples/`. Um extra opcional só será criado se houver
   demanda real e o código não puder ficar no lado do usuário.
 - **Gerar números para uso real.** `generate` serve só para testes.
+- **Tratar nomes de pessoas** (validar, separar nome e sobrenome, dizer o
+  sexo). `brdocs.nome` só gera nomes fictícios para testes (ADR 0018).
 - **Mascarar ou anonimizar** (ex.: `***.813.998-**`). Pode virar um módulo
   próprio no futuro, mas não é validação.
 
@@ -58,6 +60,8 @@ src/brdocs/
 ├── boleto.py
 ├── pix_aleatoria.py
 ├── inscricao_estadual.py
+├── nome.py          # nomes fictícios: só gera, não é documento (ADR 0018)
+├── _name_data.py    # listas do IBGE usadas por nome.py (interno)
 ├── _utils.py        # normalização de entrada (interno)
 └── _deprecation.py  # aviso de descontinuação (interno)
 ```
@@ -105,6 +109,8 @@ docstring (ver ADR 0010). Resumo, no pior caso, com n = tamanho da entrada:
 | `certidao.generate` | O(1) | O(1) | 7 sorteios (serventia, acervo, ano, livro, livro, folha e termo), sem nova tentativa: toda base sorteada é válida. |
 | `pix_aleatoria.generate` | O(1) | O(1) | Um sorteio de 128 bits, sem nova tentativa: todo UUID é uma chave válida. |
 | `inscricao_estadual.generate` | O(1) | O(1) | Um sorteio de prefixo (nas UFs que exigem) e até 14 sorteios de dígito, sem nova tentativa: os dígitos verificadores são recalculados sobre qualquer base. |
+| `nome.first_name`, `nome.last_name` | O(1) | O(1) | Um ou dois sorteios em listas de tamanho fixo (200). |
+| `nome.full_name` | O(k) | O(k) | k = nomes + sobrenomes, limitado a 400; `random.sample` copia no máximo uma lista de 200. |
 | `_utils.only_digits`, `only_alnum` | O(n) | O(n) | Uma passagem da regex, sem retrocesso. Só são chamadas depois da checagem de tamanho, então n <= 64 na prática. |
 | `_deprecation.*` | O(1) por chamada | O(1) | Custo fixo de um `warnings.warn`; o repasse de argumentos é O(k), com k = número de argumentos nomeados. |
 

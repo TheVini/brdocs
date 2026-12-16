@@ -127,6 +127,15 @@ formato.
   RR (24) conferem o prefixo. Lacunas das fontes: o formato atual do TO vem da
   página da Sefaz-TO (o Sintegra só traz o antigo), e o roteiro de RR não diz
   com todas as letras que o prefixo 24 é obrigatório.
+- Módulo `brdocs.nome` para nomes fictícios em dados de teste:
+  `first_name(sex=None)`, `last_name(particles=True)` e
+  `full_name(first_names=1, surnames=2, sex=None, particles=True)`, todos só
+  por nome e com `rng` para resultados reproduzíveis. Escolha de 1 a 200 nomes
+  e de 1 a 200 sobrenomes, sem repetição. Sorteio uniforme entre os 200 nomes
+  femininos, os 200 masculinos e 200 sobrenomes mais frequentes do Censo
+  Demográfico 2022 do IBGE ("Nomes no Brasil"). Os acentos e as partículas
+  ("dos Santos") foram postos de memória, porque o IBGE os ignora. Nome não é
+  documento: o módulo não valida nem formata (ver o ADR 0018).
 
 ### Alterado
 
