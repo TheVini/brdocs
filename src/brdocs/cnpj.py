@@ -23,6 +23,7 @@ Examples:
 from __future__ import annotations
 
 import random
+import warnings
 
 from ._utils import check_input, is_well_formed, only_alnum
 from .exceptions import InvalidChecksum, InvalidFormat, InvalidLength
@@ -171,6 +172,11 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
     confere os dígitos verificadores. Use :func:`is_valid` antes se precisar
     dessa garantia.
 
+    Descontinuado desde a 0.3.0: se os 2 últimos caracteres (os dígitos
+    verificadores) não forem números, a função emite ``DeprecationWarning``,
+    porque o resultado nunca pode ser um CNPJ. A partir da 0.4.0 ela lançará
+    ``ValueError`` nesse caso.
+
     Args:
         value: CNPJ numérico ou alfanumérico, com ou sem máscara.
 
@@ -200,6 +206,18 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         brdocs.exceptions.InvalidLength: CNPJ deve ter 14 caracteres, mas a entrada tem 3.
     """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     c = _compact(value)
+    # Receita e Serpro: os 2 dígitos verificadores são sempre numéricos. Com
+    # letra neles, o texto formatado pareceria um CNPJ, mas nunca é um.
+    # Descontinuação antes de lançar erro, como manda o VERSIONAMENTO.md.
+    # Inspirado no validate-docbr #37/#69 (máscara que devolve lixo).
+    if not c[_BASE_LENGTH:].isdigit():
+        warnings.warn(
+            "format() com letras nos 2 últimos caracteres (dígitos "
+            "verificadores) está descontinuado desde a 0.3.0 e passará a "
+            "lançar ValueError na 0.4.0. Use is_valid() antes de formatar.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
     return f"{c[:2]}.{c[2:5]}.{c[5:8]}/{c[8:12]}-{c[12:]}"
 
 

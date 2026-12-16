@@ -53,7 +53,9 @@ cep.format("01001000")  # '01001-000'
   formulários.
 - **`format(value)`** devolve a máscara padrão. Lança `ValueError` se o
   tamanho estiver errado e `TypeError` se não receber `str`. Só confere o
-  tamanho: valide antes com `is_valid` se precisar.
+  tamanho: valide antes com `is_valid` se precisar. No CNPJ, letras nos 2
+  últimos caracteres (os dígitos verificadores) emitem `DeprecationWarning` e
+  passarão a lançar `ValueError` na 0.4.0.
 - **`generate(masked=False, rng=None)`** cria números válidos para testes.
   Passe `rng=random.Random(42)` para resultados reproduzíveis.
 

@@ -33,6 +33,13 @@ formato.
   `InvalidFormat`, subclasses de `ValueError`. Quem captura `ValueError`
   continua funcionando e as mensagens são as mesmas.
 
+### Descontinuado
+
+- `cnpj.format` com letras nos 2 últimos caracteres (os dígitos verificadores,
+  que são sempre numéricos): hoje devolve um texto com cara de CNPJ que nunca
+  pode existir. Passa a emitir `DeprecationWarning` e, na 0.4.0, lançará
+  `ValueError`. **Como migrar:** confira com `cnpj.is_valid` antes de formatar.
+
 ### Removido
 
 - **QUEBRA:** suporte ao Python 3.9, que deixou de receber correções de
