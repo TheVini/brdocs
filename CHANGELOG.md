@@ -20,6 +20,11 @@ formato.
 
 ### Adicionado
 
+- Módulo `brdocs.ddd`: `ufs("61")` diz em que UFs um DDD é usado (tupla,
+  porque o 61 cobre o DF e o entorno goiano), e `is_valid` e `validate`
+  conferem se o código está entre os 67 do plano da Anatel. Não lista os
+  municípios. A tabela foi escrita de memória e conferida com uma lista não
+  oficial; só o 61 foi conferido em documento da Anatel.
 - Site de documentação em <https://thevini.github.io/brdocs/>, com guia de
   uso, exemplos, o passo a passo de cada algoritmo e a referência da API.
 - `cnpj.is_valid(valor, *, alphanumeric=True)`: com `alphanumeric=False`,

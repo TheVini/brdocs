@@ -18,6 +18,7 @@ from brdocs import (
     cnpj,
     cns,
     cpf,
+    ddd,
     inscricao_estadual,
     pis,
     pix_aleatoria,
@@ -68,6 +69,8 @@ old_plate: str = placa.generate(mercosul=False)
 ie_ok: bool = inscricao_estadual.is_valid("110.042.490.114", uf="SP")
 ie_masked: str = inscricao_estadual.format("110042490114", uf="SP")
 ie_ufs: tuple[str, ...] = inscricao_estadual.SUPPORTED_UFS
+ddd_ok: bool = ddd.is_valid("11")
+ddd_ufs: tuple[str, ...] = ddd.ufs("61")
 
 # Usos errados que o type checker precisa rejeitar.
 not_a_str: int = cpf.format("15881399803")  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]

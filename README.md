@@ -51,6 +51,24 @@ cep.format("01001000")  # '01001-000'
 | Chave Pix aleatória | ✅ (só formato) | ✅ (UUID com hífens, minúsculas) | ✅ | UUID do DICT (formato do Manual Operacional do DICT, RFC 4122). Aceita qualquer versão de UUID e qualquer caixa. Só esta chave: CPF e CNPJ têm módulo próprio, e telefone e e-mail não têm regra única. Não confirma se a chave existe. |
 | Inscrição estadual | ✅ | ✅ (máscara da UF) | ✅ | **SP, MG, RJ, PR e RS** por ora; a UF é obrigatória e só por nome (`is_valid(valor, uf="SP")`), e uma UF sem regra lança `ValueError`. Regras dos roteiros do Sintegra, com lacunas sinalizadas (RJ, MG e SP). Só inscrições numéricas (sem a de produtor rural de SP). |
 
+## Telefone: DDD
+
+`ddd.ufs` diz em que UF um DDD é usado; `ddd.is_valid` e `ddd.validate`
+conferem se o código existe no plano da Anatel (67 códigos):
+
+```python
+from brdocs import ddd
+
+ddd.ufs("11")  # ('SP',)
+ddd.ufs("61")  # ('DF', 'GO'): Brasília e o entorno goiano
+ddd.is_valid("20")  # False, código não usado
+```
+
+Não lista os municípios de cada DDD (são mais de 5.500 e mudam quando a
+Anatel revisa o plano). A tabela por UF foi escrita de memória e conferida
+com uma lista não oficial; só o caso do 61 foi conferido em documento da
+Anatel.
+
 ## Como a API se comporta
 
 - **`is_valid(value)`** retorna `True` ou `False` e **nunca lança exceção**,
