@@ -32,7 +32,7 @@ O que o projeto **não** fará, para que o escopo não cresça sem controle:
 - **Consultar serviços externos** (Receita, Correios, APIs de CEP). Isso exige
   rede, chaves e tratamento de falhas; cabe em outro pacote que use o `brdocs`.
 - **Dizer se um documento existe ou está ativo.** Só se ele é bem formado.
-- **Integrações específicas** (Django, Pydantic, pandas) como parte do pacote.
+- **Integrações específicas** (Django, Pydantic, pandas, PySpark, Great Expectations) como parte do pacote.
   Elas ficam em `examples/`. Um extra opcional só será criado se houver
   demanda real e o código não puder ficar no lado do usuário.
 - **Gerar números para uso real.** `generate` serve só para testes.
