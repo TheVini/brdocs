@@ -31,6 +31,8 @@ pública (ver a [política de versionamento](projeto/versionamento.md)).
 ::: brdocs.ddd
 ::: brdocs.nome
 
+::: brdocs.uf
+
 ::: brdocs.types
 
 ::: brdocs.exceptions
