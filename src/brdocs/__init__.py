@@ -14,29 +14,39 @@ Examples:
 """
 
 from . import (
+    boleto,
     cep,
+    certidao,
     cnh,
     cnpj,
+    cns,
     cpf,
     exceptions,
     inscricao_estadual,
     pis,
+    pix_aleatoria,
     placa,
     renavam,
+    titulo_eleitor,
     types,
 )
 
 __all__ = [
     "__version__",
+    "boleto",
     "cep",
+    "certidao",
     "cnh",
     "cnpj",
+    "cns",
     "cpf",
     "exceptions",
     "inscricao_estadual",
     "pis",
+    "pix_aleatoria",
     "placa",
     "renavam",
+    "titulo_eleitor",
     "types",
 ]
 __version__ = "0.2.0"

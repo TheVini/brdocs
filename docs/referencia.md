@@ -17,6 +17,15 @@ pública (ver a [política de versionamento](projeto/versionamento.md)).
 
 ::: brdocs.cnh
 
+::: brdocs.cns
+::: brdocs.titulo_eleitor
+
+::: brdocs.certidao
+
+::: brdocs.boleto
+
+::: brdocs.pix_aleatoria
+
 ::: brdocs.inscricao_estadual
 
 ::: brdocs.types

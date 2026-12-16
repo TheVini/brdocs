@@ -5,6 +5,11 @@ acrescente aqui com o link.
 
 - RFB: https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/cnpj/cnpj-alfanumerico.pdf
 - Serpro: https://serpro.gov.br/menu/noticias/videos/calculodvcnpjalfanaumerico.pdf
+- Caixa, especificação do código de barras de cobrança (padrão Febraban):
+  https://tdn.totvs.com.br/download/attachments/271849056/EspecificacaoCodBarrasCobranca_11posicoes_NN.pdf
+- BCB, Manual Operacional do DICT 8.5 (formato 8-4-4-4-12, RFC 4122) e Manual
+  de Padrões para Iniciação do Pix 2.10.0, seção 2.5.1 (exemplo):
+  https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf
 - Contran, Resolução 886/2021 (CNH), Art. 4º:
   https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao8862021F.pdf/@@display-file/file
 - Contran, Resolução 969/2022 (placas), anexos:
@@ -13,7 +18,7 @@ acrescente aqui com o link.
 
 import pytest
 
-from brdocs import cnh, cnpj, placa
+from brdocs import boleto, cnh, cnpj, pix_aleatoria, placa, titulo_eleitor
 from brdocs.cnpj import _FIRST_WEIGHTS, _SECOND_WEIGHTS, _check_digit, _value
 
 # Serpro, tabela de conversão do exemplo: valor = ASCII - 48.
@@ -108,3 +113,39 @@ def test_contran_cnh_length():
     # Art. 4º, I: "9 (nove) caracteres mais 2 (dois) dígitos verificadores".
     assert cnh._BASE_LENGTH == 9
     assert cnh._LENGTH == 11
+
+
+def test_tse_titulo_eleitor_structure():
+    # Resolução TSE 23.659/2021, Art. 36, parágrafo único: até 12 algarismos;
+    # 8 sequenciais, 2 da UF (01 a 27 e 28 para o exterior) e 2 verificadores.
+    # https://www.tse.jus.br/legislacao/compilada/res/2021/resolucao-no-23-659-de-26-de-outubro-de-2021
+    assert titulo_eleitor._LENGTH == 12
+    assert titulo_eleitor._SEQUENCE_LENGTH == 8
+    assert titulo_eleitor._UF_END - titulo_eleitor._SEQUENCE_LENGTH == 2
+    assert (titulo_eleitor._MIN_UF, titulo_eleitor._MAX_UF) == (1, 28)
+
+
+def test_caixa_boleto_example():
+    # Exemplo da especificação da Caixa (padrão Febraban): linha digitável com
+    # os DVs 7, 7 e 8 nos campos 1 a 3 (módulo 10), DV geral 1 (módulo 11,
+    # soma 362, resto 10) e o campo 3 de outro exemplo, "3200000010", com DV 2.
+    linha = "10499.00127 00200.001287 70000.000128 1 10990000016000"
+    assert boleto.is_valid(linha)
+    assert [boleto._mod10(f) for f in ("104990012", "0020000128", "7000000012")] == [
+        7,
+        7,
+        8,
+    ]
+    assert boleto._mod10("3200000010") == 2
+    # Os quatro primeiros e os 39 últimos dígitos do código de barras.
+    barcode = "10491109900000160009001200200001287000000012"
+    assert boleto._mod11(barcode[:4] + barcode[5:]) == 1
+
+
+def test_bcb_pix_random_key_example():
+    # Manual de Padrões para Iniciação do Pix, seção 2.5.1: a chave aleatória
+    # é codificada com pontuação, "123e4567-e12b-12d1-a456-426655440000".
+    example = "123e4567-e12b-12d1-a456-426655440000"
+    assert pix_aleatoria.is_valid(example)
+    assert pix_aleatoria.format(example) == example
+    assert len(example) == 36

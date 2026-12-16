@@ -12,25 +12,69 @@ import warnings
 import pytest
 
 import brdocs
-from brdocs import cep, cnh, cnpj, cpf, inscricao_estadual, pis, placa, renavam
+from brdocs import (
+    boleto,
+    cep,
+    certidao,
+    cnh,
+    cnpj,
+    cns,
+    cpf,
+    inscricao_estadual,
+    pis,
+    pix_aleatoria,
+    placa,
+    renavam,
+    titulo_eleitor,
+)
 from brdocs._deprecation import deprecated, renamed_parameter
 from brdocs.types import Document, GeneratableDocument
 
-DOCUMENTS = [cpf, cnpj, cep, pis, placa, renavam, cnh]
-GENERATABLE = [cpf, cnpj, pis, placa, renavam, cnh]
+DOCUMENTS = [
+    cpf,
+    cnpj,
+    cep,
+    pis,
+    pix_aleatoria,
+    placa,
+    renavam,
+    cnh,
+    cns,
+    titulo_eleitor,
+    certidao,
+    boleto,
+    pix_aleatoria,
+]
+GENERATABLE = [
+    cpf,
+    cnpj,
+    pis,
+    placa,
+    renavam,
+    cnh,
+    cns,
+    titulo_eleitor,
+    certidao,
+    pix_aleatoria,
+]
 
 PUBLIC_API = {
     brdocs: [
         "__version__",
+        "boleto",
         "cep",
+        "certidao",
         "cnh",
         "cnpj",
+        "cns",
         "cpf",
         "exceptions",
         "inscricao_estadual",
         "pis",
+        "pix_aleatoria",
         "placa",
         "renavam",
+        "titulo_eleitor",
         "types",
     ],
     cpf: ["format", "generate", "is_valid", "validate"],
@@ -46,6 +90,11 @@ PUBLIC_API = {
     placa: ["format", "generate", "is_valid", "to_mercosul", "to_old", "validate"],
     renavam: ["format", "generate", "is_valid", "validate"],
     cnh: ["format", "generate", "is_valid", "validate"],
+    cns: ["format", "generate", "is_valid", "validate"],
+    titulo_eleitor: ["format", "generate", "is_valid", "validate"],
+    certidao: ["format", "generate", "is_valid", "validate"],
+    boleto: ["format", "is_valid", "validate"],
+    pix_aleatoria: ["format", "generate", "is_valid", "validate"],
     # A UF é parâmetro obrigatório: não cumpre o protocolo Document (ADR 0014).
     inscricao_estadual: ["SUPPORTED_UFS", "format", "generate", "is_valid", "validate"],
     brdocs.types: ["Document", "GeneratableDocument"],

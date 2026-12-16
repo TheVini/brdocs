@@ -50,6 +50,11 @@ nav:
       - Placa: algoritmos/placa.md
       - RENAVAM: algoritmos/renavam.md
       - CNH: algoritmos/cnh.md
+      - CNS: algoritmos/cns.md
+      - Título de eleitor: algoritmos/titulo_eleitor.md
+      - Certidão: algoritmos/certidao.md
+      - Boleto: algoritmos/boleto.md
+      - Chave Pix aleatória: algoritmos/pix_aleatoria.md
       - Inscrição estadual: algoritmos/inscricao_estadual.md
   - Referência da API: referencia.md
   - Projeto:
