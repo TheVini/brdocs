@@ -1,0 +1,13 @@
+# Guarda todo arquivo de texto com fim de linha LF no repositório e no
+# checkout, em qualquer sistema. Sem isto, o Git no Windows (core.autocrlf)
+# grava CRLF na cópia de trabalho e arquivos idênticos aparecem como
+# modificados no `git status`.
+* text=auto eol=lf
+
+# Binários conhecidos: nunca converter.
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.whl binary
+*.gz binary
