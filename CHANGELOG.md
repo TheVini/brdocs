@@ -55,6 +55,16 @@ formato.
   tamanho e o módulo 11, mas não os pesos; o cálculo segue o `validate-docbr`,
   inclusive o "desconto" do 2º dígito verificador, que não tem fonte oficial.
   Números com todos os dígitos iguais são recusados.
+- Módulo `brdocs.inscricao_estadual` para a inscrição estadual de **SP, MG,
+  RJ, PR e RS** (as outras UFs entram aos poucos): `is_valid`, `validate`,
+  `format` e `generate`, todas com a UF obrigatória e só por nome
+  (`is_valid(valor, uf="SP")`), e `SUPPORTED_UFS`. Uma UF sem regra lança
+  `ValueError`, inclusive em `is_valid`. Regras dos roteiros do Sintegra; no
+  RJ os pesos vêm de um site independente (a página oficial só traz a regra do
+  resto), e em MG o roteiro não diz o que fazer quando a soma do 1º dígito é
+  múltipla de 10 (aqui, dígito 0). Só inscrições numéricas: a de produtor
+  rural de SP não é suportada. Este é o único módulo que não cumpre o
+  protocolo `Document` (ver o ADR 0014).
 
 ### Alterado
 

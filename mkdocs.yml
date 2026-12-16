@@ -50,6 +50,7 @@ nav:
       - Placa: algoritmos/placa.md
       - RENAVAM: algoritmos/renavam.md
       - CNH: algoritmos/cnh.md
+      - Inscrição estadual: algoritmos/inscricao_estadual.md
   - Referência da API: referencia.md
   - Projeto:
       - Versionamento: projeto/versionamento.md

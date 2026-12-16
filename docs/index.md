@@ -3,7 +3,7 @@
 Valide, formate e gere documentos brasileiros em Python: **CPF**, **CNPJ**
 (inclusive o novo formato **alfanumérico**, que a Receita Federal emite desde
 julho de 2026), **CEP**, **PIS/PASEP/NIS/NIT**, **placa de veículo** (antiga e
-Mercosul), **RENAVAM** e **CNH**. Sem dependências,
+Mercosul), **RENAVAM**, **CNH** e **inscrição estadual** (algumas UFs). Sem dependências,
 tipada e testada.
 
 ```bash
@@ -32,6 +32,7 @@ cep.format("01001000")  # '01001-000'
 | Placa de veículo | ✅ (só formato) | ✅ | ✅ | Antiga e Mercosul, com conversão entre os dois (ver [como funciona](algoritmos/placa.md)). |
 | RENAVAM | ✅ | ✅ | ✅ | Portaria Denatran 27/2013; parte da regra conferida só com outras bibliotecas (ver [algoritmo](algoritmos/renavam.md)). |
 | CNH (número de registro) | ✅ | ✅ | ✅ | Parte da regra sem fonte oficial (ver [algoritmo](algoritmos/cnh.md)). |
+| Inscrição estadual (SP, MG, RJ, PR, RS) | ✅ | ✅ | ✅ | A UF é obrigatória (`uf="SP"`); as outras UFs entram aos poucos. Regras do Sintegra, com lacunas sinalizadas (ver [como funciona](algoritmos/inscricao_estadual.md)). |
 
 ## Por que usar
 

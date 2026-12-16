@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import random
 
-from brdocs import cep, cnh, cnpj, cpf, pis, placa, renavam
+from brdocs import cep, cnh, cnpj, cpf, inscricao_estadual, pis, placa, renavam
 from brdocs.exceptions import InvalidChecksum, ValidationError
 from brdocs.types import Document, GeneratableDocument
 
@@ -27,7 +27,17 @@ only_numeric: bool = cnpj.is_valid("88.447.294/0557-13", alphanumeric=False)
 generated: str = cnpj.generate(alphanumeric=True, masked=True, rng=random.Random(1))
 mercosul: str = placa.to_mercosul("ABC-1234")
 old_plate: str = placa.generate(mercosul=False)
+ie_ok: bool = inscricao_estadual.is_valid("110.042.490.114", uf="SP")
+ie_masked: str = inscricao_estadual.format("110042490114", uf="SP")
+ie_ufs: tuple[str, ...] = inscricao_estadual.SUPPORTED_UFS
 
 # Usos errados que o type checker precisa rejeitar.
 not_a_str: int = cpf.format("15881399803")  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
+
+
+def ie_needs_a_uf() -> bool:
+    # Nunca chamada: só o type checker olha. A UF é obrigatória.
+    return inscricao_estadual.is_valid("110.042.490.114")  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue, reportUnknownVariableType]
+
+
 cep_cannot_generate: GeneratableDocument = cep  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]

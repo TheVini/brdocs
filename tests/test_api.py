@@ -12,7 +12,7 @@ import warnings
 import pytest
 
 import brdocs
-from brdocs import cep, cnh, cnpj, cpf, pis, placa, renavam
+from brdocs import cep, cnh, cnpj, cpf, inscricao_estadual, pis, placa, renavam
 from brdocs._deprecation import deprecated, renamed_parameter
 from brdocs.types import Document, GeneratableDocument
 
@@ -27,6 +27,7 @@ PUBLIC_API = {
         "cnpj",
         "cpf",
         "exceptions",
+        "inscricao_estadual",
         "pis",
         "placa",
         "renavam",
@@ -45,6 +46,8 @@ PUBLIC_API = {
     placa: ["format", "generate", "is_valid", "to_mercosul", "to_old", "validate"],
     renavam: ["format", "generate", "is_valid", "validate"],
     cnh: ["format", "generate", "is_valid", "validate"],
+    # A UF é parâmetro obrigatório: não cumpre o protocolo Document (ADR 0014).
+    inscricao_estadual: ["SUPPORTED_UFS", "format", "generate", "is_valid", "validate"],
     brdocs.types: ["Document", "GeneratableDocument"],
 }
 

@@ -6,7 +6,7 @@ o guia é o `CONTRIBUTING.md`; para quem usa a biblioteca, o `README.md`.
 ## Projeto
 
 `brdocs`: biblioteca Python que valida, formata e gera documentos brasileiros
-(CPF, CNPJ numérico e alfanumérico, CEP, PIS/NIT, placa de veículo, RENAVAM e CNH). Layout `src/`, build com hatchling,
+(CPF, CNPJ numérico e alfanumérico, CEP, PIS/NIT, placa de veículo, RENAVAM, CNH e inscrição estadual). Layout `src/`, build com hatchling,
 versão em `src/brdocs/__init__.py`.
 
 Antes de qualquer mudança grande, leia:
