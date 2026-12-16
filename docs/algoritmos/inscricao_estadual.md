@@ -8,7 +8,7 @@ from brdocs import inscricao_estadual as ie
 
 ie.is_valid("110.042.490.114", uf="SP")  # True
 ie.format("062307904 0081", uf="MG")  # '062.307.904/0081'
-ie.SUPPORTED_UFS  # 15 UFs: AM, BA, CE, ES, GO, MA, MG, MT, PA, PE, PR, RJ, RS, SC, SP
+ie.SUPPORTED_UFS  # 21 UFs; faltam SE, RO, TO, AC, AP e RR
 ```
 
 Uma UF fora de `SUPPORTED_UFS` lança `ValueError`, inclusive em `is_valid`:
@@ -16,8 +16,8 @@ devolver `False` recusaria em silêncio inscrições válidas de outras UFs. Só
 `value` nunca faz `is_valid` lançar. O módulo não segue o contrato dos outros
 documentos (o [ADR 0014](../adr/0014-inscricao-estadual-por-uf.md) explica por
 quê), e o [ADR 0015](../adr/0015-inscricao-estadual-em-lotes.md) explica
-as UFs com mais de um tamanho (BA e PE) ou com prefixo obrigatório (GO, PA e
-MA). Só
+as UFs com mais de um tamanho (BA, PE e RN) ou com prefixo obrigatório (AL,
+GO, MA, MS, PA e RN). Só
 inscrições numéricas: a de produtor rural de SP (começa com `P`) não
 é suportada.
 
@@ -55,6 +55,14 @@ e para GO, o
     - **MT:** o roteiro usa 10 dígitos e o DV, com zeros à esquerda
       (`0013000001-9`). Aqui só valem os 11 dígitos: complete com zeros antes
       uma inscrição antiga mais curta.
+    - **DF:** a página do Sintegra só tem imagens que não consegui ler. Os pesos,
+      a regra e a máscara vêm do Buscador NCM, que diz citar o roteiro (como no
+      RJ). Nenhum prefixo é conferido.
+    - **MS:** o roteiro não traz exemplo nem máscara; a máscara `00.000.000-0` é
+      a de outras bibliotecas.
+    - **PB:** a página traz o mesmo exemplo do CE (`06000001-5`).
+    - **RN:** aceita 9 ou 10 dígitos; `generate` gera com 10, o formato que o
+      roteiro chama de ampliado.
 
 ## SP (12 dígitos, `000.000.000.000`)
 
@@ -114,10 +122,10 @@ Exemplos: `123456-63` (módulo 10: somas 77 e 104, DVs 3 e 6), `612345-57`
 (módulo 11: somas 92 e 127, DVs 7 e 5) e `1000003-06` (somas 14 e 30, DVs 6 e
 0).
 
-## SC, CE, ES, AM, PA e MA (9 dígitos)
+## SC, CE, ES, AM, PA, MA, MS, PB e PI (9 dígitos)
 
 Os 8 primeiros dígitos pelos pesos `9 8 7 6 5 4 3 2`. Resto 0 ou 1 dá DV 0;
-senão, 11 − resto. As seis UFs usam a mesma regra; mudam a máscara e o
+senão, 11 − resto. Essas UFs usam a mesma regra; mudam a máscara e o
 prefixo:
 
 | UF | Máscara | Prefixo exigido | Exemplo do roteiro |
@@ -128,6 +136,22 @@ prefixo:
 | AM | `00.000.000-0` | nenhum | sem exemplo |
 | PA | `00000000-0` | 15, 75, 76, 77, 78 ou 79 | `15999999-5` (soma 292, DV 5) e `75000002-3` (soma 107, DV 3) |
 | MA | `000000000` | 12 | `120000385` (soma 50, resto 6, DV 5) |
+| MS | `00.000.000-0` (sem fonte) | 28 ou 50 | sem exemplo |
+| PB | `00000000-0` | nenhum | `06000001-5` (o mesmo do CE) |
+| PI | `000000000` | nenhum | `012345679` (soma 112, resto 2, DV 9) |
+
+## AL e RN ("soma vezes 10")
+
+A soma ponderada (pesos decrescentes até 2) é multiplicada por 10 e dividida
+por 11; o resto é o DV, e resto 10 dá DV 0. Na prática dá o mesmo DV da regra
+comum acima.
+
+- **AL** (9 dígitos, sem pontuação): começa com 24, e o 3º dígito é o tipo de
+  empresa: 0 (normal), 3 (produtor rural), 5 (substituta), 7 (microempresa
+  ambulante) ou 8 (microempresa). Exemplo `240000048`: soma 58, 580 % 11 = 8.
+- **RN** (9 ou 10 dígitos, `00.000.000-0` ou `00.0.000.000-0`): começa com 20.
+  Exemplos `20.040.040-1` (soma 54, 540 % 11 = 1) e `20.0.040.040-0` (soma 56,
+  560 % 11 = 10, DV 0).
 
 ## GO (9 dígitos, `00.000.000-0`)
 
@@ -158,6 +182,13 @@ Exemplo `10.987.654-7`: soma 202, resto 4, DV 7.
 Os 10 primeiros dígitos pelos pesos `3 2 9 8 7 6 5 4 3 2`. Resto 0 ou 1 dá DV
 0; senão, 11 − resto. Exemplo `0013000001-9`: soma 35, resto 2, DV 9.
 
+## DF (13 dígitos, `00.000000.000-00`)
+
+Fonte: Buscador NCM (o roteiro do Sintegra é só imagem). 1º DV: os 11 primeiros
+dígitos pelos pesos `4 3 2 9 8 7 6 5 4 3 2`; 2º DV: os 12 primeiros pelos pesos
+`5 4 3 2 9 8 7 6 5 4 3 2`. Resto 0 ou 1 dá DV 0. Exemplo `07.300001.001-09`:
+soma 34, resto 1, DV 0; soma 46, resto 2, DV 9.
+
 ## Conferência com outra biblioteca
 
 Nem o `validate-docbr`, nem o `brutils`, nem o `python-stdnum` validam
@@ -165,10 +196,13 @@ inscrição estadual. A comparação foi feita com o `erpbrasil.base` 2.5.1
 (`erpbrasil.base.fiscal.ie`), em 50 mil números gerados pelo `brdocs` e 50 mil
 sequências aleatórias por UF (só números gerados, nunca dados reais):
 
-- **SP, MG, RJ, PR, RS, BA, SC, CE, PA, MA, AM, ES e MT:** nenhuma divergência
+- **SP, MG, RJ, PR, RS, BA, SC, CE, PA, MA, AM, ES, MT, MS, DF, PB, RN e PI:**
+  nenhuma divergência
   em números com o tamanho certo. O `erpbrasil.base` completa com zeros à
   esquerda os números curtos (por exemplo, um MT de 9 dígitos); o `brdocs` os
   recusa.
+- **AL:** o `erpbrasil.base` não confere o 3º dígito (tipo de empresa); o
+  `brdocs` recusa os que o roteiro não lista (1, 2, 4, 6 e 9).
 - **GO:** o `erpbrasil.base` só aceita os prefixos 10, 11 e 20; o `brdocs`
   aceita também 15 (roteiro da secretaria) e 21 a 29 (Sintegra).
 - **PE, formato CACEPE:** quando o resto é 1 (11 − 1 = 10), o `erpbrasil.base`
