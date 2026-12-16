@@ -56,6 +56,7 @@ nav:
       - Boleto: algoritmos/boleto.md
       - Chave Pix aleatória: algoritmos/pix_aleatoria.md
       - Inscrição estadual: algoritmos/inscricao_estadual.md
+      - UFs e vizinhos: algoritmos/uf.md
   - Referência da API: referencia.md
   - Projeto:
       - Versionamento: projeto/versionamento.md

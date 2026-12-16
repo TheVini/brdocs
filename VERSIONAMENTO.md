@@ -40,7 +40,8 @@ topo deste documento.
   `brdocs.cnpj`, `brdocs.cep`, `brdocs.pis`, `brdocs.placa`,
   `brdocs.renavam`, `brdocs.cnh`, `brdocs.cns`, `brdocs.titulo_eleitor`,
   `brdocs.certidao`, `brdocs.boleto`, `brdocs.pix_aleatoria`,
-  `brdocs.inscricao_estadual`), de `brdocs.exceptions`
+  `brdocs.inscricao_estadual`), do módulo de dados de referência `brdocs.uf`,
+  de `brdocs.exceptions`
   e `brdocs.types`. O teste `tests/test_api.py` trava essa lista.
 - Os nomes, a ordem e os valores padrão dos parâmetros dessas funções.
 - Os tipos de retorno e as exceções documentadas (`ValueError`, `TypeError`).

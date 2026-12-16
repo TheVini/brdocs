@@ -7,7 +7,8 @@ arquivo, em [`adr/`](adr/).
 ## Objetivo
 
 Ser a forma mais **confiável** e **previsível** de validar, formatar e gerar
-documentos brasileiros em Python: pequena, sem dependências, tipada e com
+documentos brasileiros em Python, com as tabelas de referência que andam junto
+com eles (UFs, por exemplo; ADR 0017): pequena, sem dependências, tipada e com
 cada regra ligada à sua fonte oficial.
 
 ## Princípios (em ordem de prioridade)
@@ -36,6 +37,9 @@ O que o projeto **não** fará, para que o escopo não cresça sem controle:
   Elas ficam em `examples/`. Um extra opcional só será criado se houver
   demanda real e o código não puder ficar no lado do usuário.
 - **Gerar números para uso real.** `generate` serve só para testes.
+- **Bases grandes ou que mudam o tempo todo**, como ruas, cruzamentos e
+  CEPs. Tabelas pequenas e estáveis (UFs, DDD, feriados) entram como dados
+  de referência embutidos (ADR 0017).
 - **Mascarar ou anonimizar** (ex.: `***.813.998-**`). Pode virar um módulo
   próprio no futuro, mas não é validação.
 
@@ -43,7 +47,7 @@ O que o projeto **não** fará, para que o escopo não cresça sem controle:
 
 ```
 src/brdocs/
-├── __init__.py      # API pública: os módulos cpf, cnpj, cep, pis, placa, renavam, cnh, cns, titulo_eleitor, certidao, boleto, pix_aleatoria, inscricao_estadual, types
+├── __init__.py      # API pública: os módulos cpf, cnpj, cep, pis, placa, renavam, cnh, cns, titulo_eleitor, certidao, boleto, pix_aleatoria, inscricao_estadual, uf, types
 ├── types.py         # contrato (Protocol) que todo documento cumpre
 ├── cpf.py           # um módulo por documento
 ├── cnpj.py
@@ -58,6 +62,7 @@ src/brdocs/
 ├── boleto.py
 ├── pix_aleatoria.py
 ├── inscricao_estadual.py
+├── uf.py            # dado de referência: UFs e vizinhos (ADR 0017)
 ├── _utils.py        # normalização de entrada (interno)
 └── _deprecation.py  # aviso de descontinuação (interno)
 ```
@@ -105,6 +110,7 @@ docstring (ver ADR 0010). Resumo, no pior caso, com n = tamanho da entrada:
 | `certidao.generate` | O(1) | O(1) | 7 sorteios (serventia, acervo, ano, livro, livro, folha e termo), sem nova tentativa: toda base sorteada é válida. |
 | `pix_aleatoria.generate` | O(1) | O(1) | Um sorteio de 128 bits, sem nova tentativa: todo UUID é uma chave válida. |
 | `inscricao_estadual.generate` | O(1) | O(1) | Até 13 sorteios, sem nova tentativa: os dígitos verificadores são recalculados sobre qualquer base. |
+| `uf.get`, `uf.is_valid`, `uf.neighbors` | O(1) | O(1) | Entrada acima de 64 caracteres é recusada por `len`; a normalização percorre no máximo 64 caracteres e a busca é num dicionário de tamanho fixo. |
 | `_utils.only_digits`, `only_alnum` | O(n) | O(n) | Uma passagem da regex, sem retrocesso. Só são chamadas depois da checagem de tamanho, então n <= 64 na prática. |
 | `_deprecation.*` | O(1) por chamada | O(1) | Custo fixo de um `warnings.warn`; o repasse de argumentos é O(k), com k = número de argumentos nomeados. |
 

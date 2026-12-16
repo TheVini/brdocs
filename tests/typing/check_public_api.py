@@ -24,6 +24,7 @@ from brdocs import (
     placa,
     renavam,
     titulo_eleitor,
+    uf,
 )
 from brdocs.exceptions import InvalidChecksum, ValidationError
 from brdocs.types import Document, GeneratableDocument
@@ -68,6 +69,12 @@ old_plate: str = placa.generate(mercosul=False)
 ie_ok: bool = inscricao_estadual.is_valid("110.042.490.114", uf="SP")
 ie_masked: str = inscricao_estadual.format("110042490114", uf="SP")
 ie_ufs: tuple[str, ...] = inscricao_estadual.SUPPORTED_UFS
+state: uf.UF = uf.get("SP")
+state_code: int = uf.get(35).ibge_code
+state_name: str = state.name
+borders: tuple[str, ...] = uf.neighbors("DF")
+abbreviations: tuple[str, ...] = uf.ABBREVIATIONS
+is_abbreviation: bool = uf.is_valid("SP")
 
 # Usos errados que o type checker precisa rejeitar.
 not_a_str: int = cpf.format("15881399803")  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
@@ -78,4 +85,5 @@ def ie_needs_a_uf() -> bool:
     return inscricao_estadual.is_valid("110.042.490.114")  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue, reportUnknownVariableType]
 
 
+uf_not_a_document: Document = uf  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
 cep_cannot_generate: GeneratableDocument = cep  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
