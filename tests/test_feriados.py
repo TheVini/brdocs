@@ -1,14 +1,11 @@
 """Testes do módulo de feriados nacionais (ADR 0020).
 
-A conferência com a biblioteca ``holidays`` (e com ``dateutil.easter``, que
-vem com ela) é só de teste: o pacote continua sem dependências (ADR 0002).
+A conferência com bibliotecas de terceiros fica em test_feriados_reference.py.
 """
 
 from datetime import date, datetime, timedelta
 
-import holidays as reference
 import pytest
-from dateutil.easter import easter as dateutil_easter
 from hypothesis import given
 from hypothesis import strategies as st
 
@@ -34,20 +31,6 @@ KNOWN_EASTERS = [
 @pytest.mark.parametrize("expected", KNOWN_EASTERS, ids=str)
 def test_known_easter_dates(expected):
     assert easter(expected.year) == expected
-
-
-def test_easter_matches_dateutil_for_every_supported_year():
-    # Laço de 7.000 anos, O(1) cada: menos de 0,1 s.
-    for year in range(FIRST_YEAR, LAST_YEAR + 1):
-        assert easter(year) == dateutil_easter(year), year
-
-
-def test_matches_holidays_library():
-    # A biblioteca holidays só vai até 2100.
-    for year in range(FIRST_YEAR, 2101):
-        ours = {h.date for h in holidays(year)}
-        theirs = set(reference.Brazil(years=year, categories=("public",)))
-        assert ours == theirs, year
 
 
 def test_2026_has_ten_holidays_with_official_names():
