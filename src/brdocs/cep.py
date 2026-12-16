@@ -16,10 +16,60 @@ Examples:
 from __future__ import annotations
 
 from ._utils import check_input, is_well_formed, only_digits
+from .exceptions import InvalidFormat, InvalidLength
 
-__all__ = ["format", "is_valid"]
+__all__ = ["format", "is_valid", "validate"]
 
 _LENGTH = 8
+
+
+def _digits(value: str) -> str:
+    # Parte comum de format e validate: confere tipo, tamanho e caracteres
+    # (ADR 0008) e a quantidade de dígitos.
+    digits = only_digits(check_input(value, "CEP"))
+    if len(digits) != _LENGTH:
+        raise InvalidLength(
+            f"CEP deve ter {_LENGTH} dígitos, mas a entrada tem {len(digits)}."
+        )
+    return digits
+
+
+def validate(value: str) -> str:
+    """Confere o formato do CEP e diz o motivo se for inválido.
+
+    Faz as mesmas checagens de :func:`is_valid` (só o formato, não confirma
+    se o CEP existe), mas em vez de ``False`` lança uma exceção que explica
+    o problema. As mensagens nunca repetem o valor recebido.
+
+    Args:
+        value: CEP com ou sem hífen.
+
+    Returns:
+        Os 8 dígitos do CEP, sem máscara.
+
+    Raises:
+        TypeError: Se ``value`` não for ``str``.
+        InvalidFormat: Se tiver caracteres não permitidos, mais de 64
+            caracteres ou for ``00000-000``.
+        InvalidLength: Se não tiver exatamente 8 dígitos.
+
+    Note:
+        Complexidade: tempo e espaço O(1) no pior caso, pelo mesmo motivo de
+        :func:`is_valid`: o tamanho é limitado a ``MAX_INPUT_LENGTH`` (64)
+        antes de qualquer varredura.
+
+    Examples:
+        >>> validate("01001-000")
+        '01001000'
+        >>> validate("00000-000")
+        Traceback (most recent call last):
+            ...
+        brdocs.exceptions.InvalidFormat: CEP inválido: nenhuma faixa de CEP começa com zeros.
+    """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
+    digits = _digits(value)
+    if digits == "0" * _LENGTH:
+        raise InvalidFormat("CEP inválido: nenhuma faixa de CEP começa com zeros.")
+    return digits
 
 
 def is_valid(value: object) -> bool:
@@ -68,7 +118,9 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         TypeError: Se ``value`` não for ``str``.
         ValueError: Se a entrada não tiver exatamente 8 dígitos, tiver
             caracteres além de dígitos, espaços, ``.``, ``-`` e ``/``, ou
-            mais de 64 caracteres.
+            mais de 64 caracteres. Na prática é uma subclasse
+            (:class:`~brdocs.exceptions.InvalidLength` ou
+            :class:`~brdocs.exceptions.InvalidFormat`).
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso. O tamanho da entrada
@@ -80,11 +132,7 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         >>> format("0100")
         Traceback (most recent call last):
             ...
-        ValueError: CEP deve ter 8 dígitos, mas a entrada tem 4.
+        brdocs.exceptions.InvalidLength: CEP deve ter 8 dígitos, mas a entrada tem 4.
     """
-    digits = only_digits(check_input(value, "CEP"))
-    if len(digits) != _LENGTH:
-        raise ValueError(
-            f"CEP deve ter {_LENGTH} dígitos, mas a entrada tem {len(digits)}."
-        )
+    digits = _digits(value)
     return f"{digits[:5]}-{digits[5:]}"

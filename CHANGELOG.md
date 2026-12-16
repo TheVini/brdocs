@@ -26,6 +26,16 @@ formato.
   recusa CNPJs com letras. Serve para sistemas que ainda guardam o CNPJ como
   número durante a migração para o formato alfanumérico. O padrão aceita os
   dois formatos, como antes.
+- `cpf.validate`, `cnpj.validate` e `cep.validate`: devolvem o número sem
+  máscara ou lançam `InvalidLength`, `InvalidFormat` ou `InvalidChecksum`
+  (novo módulo `brdocs.exceptions`, todas subclasses de `ValueError`), para
+  mostrar o motivo da invalidez. As mensagens nunca repetem o valor recebido.
+
+### Alterado
+
+- `format` (e a checagem de entrada) agora lança `InvalidLength` ou
+  `InvalidFormat`, subclasses de `ValueError`. Quem captura `ValueError`
+  continua funcionando e as mensagens são as mesmas.
 
 ### Descontinuado
 

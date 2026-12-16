@@ -47,6 +47,10 @@ cep.format("01001000")  # '01001-000'
   letras minúsculas. Por segurança, recusa qualquer outro caractere (HTML,
   quebras de linha, rótulos como `"CPF: "`) e entradas com mais de 64
   caracteres.
+- **`validate(value)`** devolve o número sem máscara ou lança uma exceção que
+  diz o motivo (`InvalidLength`, `InvalidFormat` ou `InvalidChecksum`, de
+  `brdocs.exceptions`, todas `ValueError`). Útil para mensagens melhores em
+  formulários.
 - **`format(value)`** devolve a máscara padrão. Lança `ValueError` se o
   tamanho estiver errado e `TypeError` se não receber `str`. Só confere o
   tamanho: valide antes com `is_valid` se precisar. No CNPJ, letras nos 2
