@@ -146,6 +146,34 @@ normalizar(cpf, "15881399803")  # '158.813.998-03'
 normalizar(cnpj, "123")  # None
 ```
 
+## Quando o zero à esquerda sumiu
+
+CPF, CNPJ e CEP podem começar com zero. Planilhas e bibliotecas como o pandas
+leem uma coluna de números como inteiros, e o zero some: o CPF
+`07981933102` vira `7981933102`, com 10 dígitos. O `brdocs` recusa esse valor
+(`is_valid` devolve `False`, e `validate` lança `InvalidLength`) de propósito:
+ele não pode saber se faltou um zero ou se o usuário errou o número.
+
+O melhor é **não deixar o zero sumir**: leia a coluna como texto
+(`pd.read_csv(arquivo, dtype=str)` no pandas, ou o módulo `csv`, que sempre
+devolve `str`) e nunca guarde documento em coluna numérica do banco.
+
+Se você só tem o número e sabe que os zeros se perderam, complete com zeros e
+**valide em seguida**; os dígitos verificadores pegam quase todos os erros:
+
+```python
+from brdocs import cnpj, cpf
+
+cpf.is_valid(7981933102)  # False: não é str (e o zero já sumiu)
+cpf.is_valid(str(7981933102).zfill(11))  # True: '07981933102'
+cnpj.is_valid(str(2931375858480).zfill(14))  # True: '02931375858480'
+```
+
+!!! warning "Só use `zfill` quando tiver certeza da origem"
+    Completar com zeros um valor que *não* perdeu zeros pode transformar um
+    número errado em um válido por coincidência. Prefira corrigir a leitura
+    dos dados a consertar depois.
+
 ## Limitações
 
 - **CEP:** só o formato. Saber se o CEP existe exige consultar os Correios ou
