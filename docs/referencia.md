@@ -17,6 +17,8 @@ pública (ver a [política de versionamento](projeto/versionamento.md)).
 
 ::: brdocs.cnh
 
+::: brdocs.titulo_eleitor
+
 ::: brdocs.types
 
 ::: brdocs.exceptions

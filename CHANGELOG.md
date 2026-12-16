@@ -55,6 +55,12 @@ formato.
   tamanho e o módulo 11, mas não os pesos; o cálculo segue o `validate-docbr`,
   inclusive o "desconto" do 2º dígito verificador, que não tem fonte oficial.
   Números com todos os dígitos iguais são recusados.
+- Módulo `brdocs.titulo_eleitor` para o número de inscrição do título de
+  eleitor (12 dígitos): `is_valid`, `validate`, `format` (`0000 0000 0000`) e
+  `generate`. A Resolução TSE 23.659/2021 define as partes (8 sequenciais, 2 da
+  UF, de 01 a 28, e 2 dígitos verificadores pelo módulo 11), mas não os pesos.
+  O cálculo segue o `brutils`, inclusive a exceção de SP e MG (resto 0 vira
+  DV 1), que não tem fonte oficial e que o `validate-docbr` não aplica.
 
 ### Alterado
 
