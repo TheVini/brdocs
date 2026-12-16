@@ -3,7 +3,7 @@
 Valide, formate e gere documentos brasileiros em Python: **CPF**, **CNPJ**
 (inclusive o novo formato **alfanumérico**, que a Receita Federal emite desde
 julho de 2026), **CEP**, **PIS/PASEP/NIS/NIT**, **placa de veículo** (antiga e
-Mercosul), **RENAVAM**, **CNH** e **boleto** (linha digitável). Sem dependências,
+Mercosul), **RENAVAM**, **CNH**, **CNS**, **título de eleitor**, **certidão** (matrícula) e **boleto** (linha digitável). Sem dependências,
 tipada e testada.
 
 ```bash
@@ -32,6 +32,9 @@ cep.format("01001000")  # '01001-000'
 | Placa de veículo | ✅ (só formato) | ✅ | ✅ | Antiga e Mercosul, com conversão entre os dois (ver [como funciona](algoritmos/placa.md)). |
 | RENAVAM | ✅ | ✅ | ✅ | Portaria Denatran 27/2013; parte da regra conferida só com outras bibliotecas (ver [algoritmo](algoritmos/renavam.md)). |
 | CNH (número de registro) | ✅ | ✅ | ✅ | Parte da regra sem fonte oficial (ver [algoritmo](algoritmos/cnh.md)). |
+| CNS (Cartão SUS) | ✅ | ✅ | ✅ | Cálculo do guia da ANS; primeiro dígito e máscara sem fonte oficial (ver [algoritmo](algoritmos/cns.md)). |
+| Título de eleitor | ✅ | ✅ | ✅ | Estrutura da Resolução TSE 23.659/2021; os pesos e a exceção de SP e MG **não têm fonte oficial** (ver [algoritmo](algoritmos/titulo_eleitor.md)). |
+| Certidão (matrícula de 32 dígitos) | ✅ | ✅ | ✅ | Estrutura do Provimento CNJ 149/2023; o cálculo do DV **não tem fonte oficial** e não foi conferido com uma segunda biblioteca (ver [algoritmo](algoritmos/certidao.md)). |
 | Boleto de cobrança (linha digitável e código de barras) | ✅ | ✅ | | Só tamanho e dígitos verificadores; regra de uma especificação bancária que segue o padrão Febraban (ver [como funciona](algoritmos/boleto.md)). |
 
 ## Por que usar

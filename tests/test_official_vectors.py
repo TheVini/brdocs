@@ -15,7 +15,7 @@ acrescente aqui com o link.
 
 import pytest
 
-from brdocs import boleto, cnh, cnpj, placa
+from brdocs import boleto, cnh, cnpj, placa, titulo_eleitor
 from brdocs.cnpj import _FIRST_WEIGHTS, _SECOND_WEIGHTS, _check_digit, _value
 
 # Serpro, tabela de conversão do exemplo: valor = ASCII - 48.
@@ -110,6 +110,16 @@ def test_contran_cnh_length():
     # Art. 4º, I: "9 (nove) caracteres mais 2 (dois) dígitos verificadores".
     assert cnh._BASE_LENGTH == 9
     assert cnh._LENGTH == 11
+
+
+def test_tse_titulo_eleitor_structure():
+    # Resolução TSE 23.659/2021, Art. 36, parágrafo único: até 12 algarismos;
+    # 8 sequenciais, 2 da UF (01 a 27 e 28 para o exterior) e 2 verificadores.
+    # https://www.tse.jus.br/legislacao/compilada/res/2021/resolucao-no-23-659-de-26-de-outubro-de-2021
+    assert titulo_eleitor._LENGTH == 12
+    assert titulo_eleitor._SEQUENCE_LENGTH == 8
+    assert titulo_eleitor._UF_END - titulo_eleitor._SEQUENCE_LENGTH == 2
+    assert (titulo_eleitor._MIN_UF, titulo_eleitor._MAX_UF) == (1, 28)
 
 
 def test_caixa_boleto_example():
