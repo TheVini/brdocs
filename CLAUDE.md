@@ -124,6 +124,35 @@ todo sobrevivente que não esteja na lista de equivalentes em
   workflows.
 - Nunca use `eval`, `exec`, `pickle`, `subprocess` ou I/O no pacote.
 
+## Dependências e vulnerabilidades
+
+Ao gerar ou mudar código, e em toda manutenção, valide o que o projeto usa. O
+pacote não tem dependências de execução, então o foco é o que roda no
+desenvolvimento, no CI e na publicação: as ferramentas dos extras `dev`,
+`bench` e `mutation` (e as dependências delas), o `hatchling`, as GitHub
+Actions de `.github/workflows/` e as versões de Python do CI.
+
+1. **Procure avisos recentes** de segurança e bugs graves nesses itens:
+   `pip-audit --skip-editable` (rode também no menor Python suportado, porque
+   a correção pode exigir um Python mais novo), alertas do Dependabot, a GitHub
+   Advisory Database, changelogs e notícias de pacotes ou actions
+   comprometidos em outros projetos.
+2. **Avalie o impacto neste projeto:** a versão afetada é a que usamos? O
+   caminho vulnerável é usado aqui? Entra no pacote publicado ou só no
+   desenvolvimento e no CI? Diga o que concluiu, com a fonte, e o que não
+   conseguiu verificar.
+3. **Se afetar negativamente, corrija:** numa branch, com pull request (regra
+   de trabalho 3), atualizando a versão, trocando o hash da action ou
+   removendo o uso. Rode os comandos da seção "Comandos" e, se afetar quem usa
+   a biblioteca, registre no CHANGELOG em "Segurança". Esta regra autoriza o
+   commit e o push da correção nessa branch; merge, tag e publicação no PyPI
+   continuam só com pedido explícito. Se a correção contrariar um ADR ou o
+   `VERSIONAMENTO.md` (por exemplo, adicionar dependência de execução ou
+   subir o Python mínimo), pare e consulte a pessoa (regra de trabalho 1).
+4. **Se não afetar,** registre a conclusão no `README_DETAILED.md`.
+5. **Incidente grave** (pacote ou action comprometido que o projeto usa, ou
+   segredo exposto): avise a pessoa na hora, sem esperar a próxima manutenção.
+
 ## Publicação no PyPI
 
 Só com pedido explícito (regra de trabalho 2). Ao preparar ou fazer uma
