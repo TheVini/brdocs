@@ -27,6 +27,7 @@ from brdocs import (
     placa,
     renavam,
     titulo_eleitor,
+    uf,
 )
 from brdocs._deprecation import deprecated, renamed_parameter
 from brdocs.types import Document, GeneratableDocument
@@ -78,6 +79,7 @@ PUBLIC_API = {
         "renavam",
         "titulo_eleitor",
         "types",
+        "uf",
     ],
     cpf: ["format", "generate", "is_valid", "validate"],
     cnpj: ["format", "generate", "is_valid", "validate"],
@@ -102,6 +104,8 @@ PUBLIC_API = {
     # Nome não é documento: só gera, fora do protocolo Document (ADR 0018).
     nome: ["first_name", "full_name", "last_name"],
     brdocs.types: ["Document", "GeneratableDocument"],
+    # Dado de referência, não documento: fora do protocolo Document (ADR 0017).
+    uf: ["ABBREVIATIONS", "UF", "get", "is_valid", "neighbors"],
 }
 
 

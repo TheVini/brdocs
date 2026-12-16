@@ -97,7 +97,7 @@ formato.
   RJ os pesos vêm de um site independente (a página oficial só traz a regra do
   resto), e em MG o roteiro não diz o que fazer quando a soma do 1º dígito é
   múltipla de 10 (aqui, dígito 0). Só inscrições numéricas: a de produtor
-  rural de SP não é suportada. Este é o único módulo que não cumpre o
+  rural de SP não é suportada. Este é o único documento que não cumpre o
   protocolo `Document` (ver o ADR 0014).
 - Inscrição estadual de **BA, SC, GO, PE e CE** em `brdocs.inscricao_estadual`.
   A BA aceita 8 ou 9 dígitos, e PE aceita o e-Fisco (9 dígitos) e o formato
@@ -122,6 +122,13 @@ formato.
   Demográfico 2022 do IBGE ("Nomes no Brasil"). Os acentos e as partículas
   ("dos Santos") foram postos de memória, porque o IBGE os ignora. Nome não é
   documento: o módulo não valida nem formata (ver o ADR 0018).
+
+- Módulo `brdocs.uf`, o primeiro dado de referência (não é um documento):
+  as 27 UFs com sigla, nome, código do IBGE e região (`uf.get`, que aceita
+  sigla, nome com ou sem acento ou código), as UFs que fazem divisa com cada
+  uma (`uf.neighbors`), `uf.is_valid` para siglas e a tupla
+  `uf.ABBREVIATIONS`. Dados do IBGE (API de localidades e malha territorial),
+  embutidos e sem rede.
 
 ### Alterado
 
