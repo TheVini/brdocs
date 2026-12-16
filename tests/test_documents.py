@@ -1,4 +1,4 @@
-"""Testes de exemplo (casos fixos) para CPF, CNPJ, CEP, PIS e RENAVAM.
+"""Testes de exemplo (casos fixos) para CPF, CNPJ, CEP, PIS, placa e RENAVAM.
 
 Todos os números usados aqui foram gerados pela própria biblioteca com
 semente fixa (ou são o exemplo oficial da Receita). Nenhum é de pessoa
@@ -9,7 +9,7 @@ import random
 
 import pytest
 
-from brdocs import cep, cnpj, cpf, pis, renavam
+from brdocs import cep, cnpj, cpf, pis, placa, renavam
 
 NOT_STRINGS = [None, 15881399803, 1.5, b"15881399803", ["158.813.998-03"]]
 
@@ -345,6 +345,119 @@ class TestPIS:
         for _ in range(200):
             number = pis.generate(rng=rng)
             assert len(set(number)) > 1
+
+
+# Placas geradas pela biblioteca (random.Random(2026) e Random(7)) e o exemplo
+# do Anexo II da Resolução Contran 969/2022 (ABC1234 -> ABC1C34).
+PLACA_OLD = ["DKQ-8139", "dkq8139", "KEM 0181", "ABC-1234"]
+PLACA_MERCOSUL = ["DKQ8U13", "dkq8u13", "KEM0C81", "ABC1C34", " ABC 1C34 "]
+
+
+class TestPlaca:
+    @pytest.mark.parametrize("value", PLACA_OLD + PLACA_MERCOSUL)
+    def test_valid(self, value):
+        assert placa.is_valid(value)
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "DKQ-813",  # 6 caracteres
+            "DKQ-81399",  # 8 caracteres
+            "1KQ-8139",  # número onde vai letra
+            "DK1-8139",
+            "DKQA139",  # letra no 4º caractere
+            "DKQ8U1A",  # letra no fim
+            "DKQ81U3",  # letra no 6º caractere
+            "DKQ8UU3",
+            "1234567",
+            "ABCDEFG",
+            "",
+            "ÁBC1234",  # letra acentuada não é ASCII
+            "DKQ-8139\n",
+            "<b>DKQ8U13</b>",
+        ],
+    )
+    def test_invalid(self, value):
+        assert not placa.is_valid(value)
+
+    @pytest.mark.parametrize("value", NOT_STRINGS)
+    def test_is_valid_never_raises(self, value):
+        assert placa.is_valid(value) is False
+
+    @pytest.mark.parametrize(
+        ("value", "expected"),
+        [
+            ("dkq8139", "DKQ-8139"),
+            ("DKQ-8139", "DKQ-8139"),
+            ("DKQ 8139", "DKQ-8139"),
+            ("dkq8u13", "DKQ8U13"),
+            ("DKQ-8U13", "DKQ8U13"),  # Mercosul não tem separador
+        ],
+    )
+    def test_format(self, value, expected):
+        assert placa.format(value) == expected
+
+    @pytest.mark.parametrize("value", ["123", "", "DKQ81390"])
+    def test_format_wrong_length(self, value):
+        with pytest.raises(ValueError, match="Placa deve ter 7 caracteres"):
+            placa.format(value)
+
+    def test_format_wrong_pattern(self):
+        with pytest.raises(ValueError, match="Placa fora do padrão"):
+            placa.format("DKQA139")
+
+    def test_format_error_does_not_leak_value(self):
+        for value in ("DKQA139", "DKQ81390"):
+            with pytest.raises(ValueError) as exc:
+                placa.format(value)
+            assert value not in str(exc.value)
+
+    def test_format_type_error(self):
+        with pytest.raises(
+            TypeError, match=r"^Placa deve ser informado como str, não int$"
+        ):
+            placa.format(1234567)  # type: ignore[arg-type]
+
+    def test_validate_returns_compact_uppercase(self):
+        assert placa.validate("dkq-8139") == "DKQ8139"
+        assert placa.validate("dkq8u13") == "DKQ8U13"
+
+    def test_to_mercosul(self):
+        assert placa.to_mercosul("DKQ-8139") == "DKQ8B39"
+        assert placa.to_mercosul("dkq-8039") == "DKQ8A39"
+        assert placa.to_mercosul("DKQ8U13") == "DKQ8U13"
+
+    def test_to_old(self):
+        assert placa.to_old("DKQ8B39") == "DKQ8139"
+        assert placa.to_old("dkq8j39") == "DKQ8939"
+        assert placa.to_old("DKQ-8139") == "DKQ8139"
+
+    @pytest.mark.parametrize("letter", "KLMNOPQRSTUVWXYZ")
+    def test_to_old_without_equivalent(self, letter):
+        with pytest.raises(ValueError) as exc:
+            placa.to_old(f"DKQ8{letter}13")
+        assert str(exc.value) == (
+            "Placa Mercosul sem equivalente no padrão antigo: o 5º caractere "
+            "precisa estar entre A e J."
+        )
+
+    @pytest.mark.parametrize("func", [placa.to_mercosul, placa.to_old])
+    def test_conversions_reject_invalid_plates(self, func):
+        with pytest.raises(ValueError, match="fora do padrão"):
+            func("DKQA139")
+        with pytest.raises(TypeError):
+            func(1234567)
+
+    def test_generate_is_reproducible(self):
+        assert placa.generate(rng=random.Random(2026)) == "DKQ8U13"
+        assert placa.generate(masked=True, rng=random.Random(2026)) == "DKQ8U13"
+        old = placa.generate(rng=random.Random(2026), mercosul=False)
+        assert old == "DKQ8139"
+        assert placa.generate(True, random.Random(7), mercosul=False) == "KEM-0181"
+
+    def test_generate_mercosul_is_keyword_only(self):
+        with pytest.raises(TypeError):
+            placa.generate(False, None, False)  # type: ignore[misc]
 
 
 # Códigos gerados pela biblioteca (random.Random(7) e Random(1)).

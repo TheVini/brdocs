@@ -20,3 +20,4 @@ Modelo: copie [`0000-modelo.md`](https://github.com/TheVini/brdocs/blob/main/doc
 | [0010](0010-complexidade-big-o.md) | Documentar a complexidade (Big O) de todo código | Aceito |
 | [0011](0011-site-de-documentacao.md) | Site de documentação com Zensical no GitHub Pages | Aceito |
 | [0012](0012-validate-e-excecoes.md) | `validate` e exceções que explicam a invalidez | Aceito |
+| [0013](0013-placa-de-veiculo.md) | Placa de veículo: um módulo para os dois padrões, com conversão | Aceito |

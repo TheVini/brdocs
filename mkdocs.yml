@@ -47,6 +47,7 @@ nav:
       - CNPJ alfanumérico: algoritmos/cnpj.md
       - CEP: algoritmos/cep.md
       - PIS/NIT: algoritmos/pis.md
+      - Placa: algoritmos/placa.md
       - RENAVAM: algoritmos/renavam.md
   - Referência da API: referencia.md
   - Projeto:

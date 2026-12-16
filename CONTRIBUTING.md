@@ -75,5 +75,5 @@ Benchmarks (opcional): `pip install -e ".[bench]"` e `pytest benchmarks --no-cov
 
 ## Boas primeiras contribuições
 
-Título de eleitor, placa Mercosul, CNH e melhorias na
+Título de eleitor, CNH e melhorias na
 documentação. Procure as issues marcadas com `good first issue`.

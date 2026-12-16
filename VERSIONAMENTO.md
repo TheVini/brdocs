@@ -37,7 +37,8 @@ topo deste documento.
 ## 2. O que é API pública (coberto pela promessa)
 
 - Os nomes no `__all__` de `brdocs`, de cada módulo de documento (`brdocs.cpf`,
-  `brdocs.cnpj`, `brdocs.cep`, `brdocs.pis`, `brdocs.renavam`), de `brdocs.exceptions`
+  `brdocs.cnpj`, `brdocs.cep`, `brdocs.pis`, `brdocs.placa`,
+  `brdocs.renavam`), de `brdocs.exceptions`
   e `brdocs.types`. O teste `tests/test_api.py` trava essa lista.
 - Os nomes, a ordem e os valores padrão dos parâmetros dessas funções.
 - Os tipos de retorno e as exceções documentadas (`ValueError`, `TypeError`).

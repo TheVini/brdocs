@@ -5,11 +5,13 @@ acrescente aqui com o link.
 
 - RFB: https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/cnpj/cnpj-alfanumerico.pdf
 - Serpro: https://serpro.gov.br/menu/noticias/videos/calculodvcnpjalfanaumerico.pdf
+- Contran, Resolução 969/2022 (placas), anexos:
+  https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/resolucao9692022anexos.pdf/@@display-file/file
 """
 
 import pytest
 
-from brdocs import cnpj
+from brdocs import cnpj, placa
 from brdocs.cnpj import _FIRST_WEIGHTS, _SECOND_WEIGHTS, _check_digit, _value
 
 # Serpro, tabela de conversão do exemplo: valor = ASCII - 48.
@@ -63,3 +65,22 @@ def test_serpro_rest_zero_or_one_gives_zero(rest):
     assert matching
     for base in matching:
         assert _check_digit(base, _FIRST_WEIGHTS) == "0"
+
+
+def test_contran_plate_conversion_example():
+    # Anexo II, item 1: "A placa anterior ABC1234 será substituída pela nova
+    # placa com o padrão alfanumérico ABC1C34."
+    assert placa.to_mercosul("ABC1234") == "ABC1C34"
+    assert placa.to_old("ABC1C34") == "ABC1234"
+    assert placa.format("ABC1234") == "ABC-1234"  # Art. 2º, § 3º: "AAA-1111"
+    assert placa.format("ABC1C34") == "ABC1C34"  # Anexo I, 1.2: sem separador
+
+
+CONTRAN_CONVERSION = list(zip("0123456789", "ABCDEFGHIJ", strict=True))
+
+
+@pytest.mark.parametrize(("digit", "letter"), CONTRAN_CONVERSION)
+def test_contran_plate_conversion_table(digit, letter):
+    # Anexo II, tabela de conversão do antepenúltimo caractere: 0 -> A ... 9 -> J.
+    assert placa.to_mercosul(f"ABC1{digit}34") == f"ABC1{letter}34"
+    assert placa.to_old(f"ABC1{letter}34") == f"ABC1{digit}34"
