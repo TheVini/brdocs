@@ -60,6 +60,23 @@ pix_aleatoria.is_valid("123e4567-e12b-12d1-a456-426655440000")  # True
 inscricao_estadual.is_valid("110.042.490.114", uf="SP")  # True
 ```
 
+## Dados de referência: UFs
+
+O módulo `uf` traz a tabela das 27 UFs, embutida e sem rede (ADR 0017):
+
+```python
+from brdocs import uf
+
+uf.get(
+    "Sao Paulo"
+)  # UF(abbreviation='SP', name='São Paulo', ibge_code=35, region='Sudeste')
+uf.neighbors("DF")  # ('GO', 'MG'): UFs que fazem divisa
+uf.is_valid("rj")  # True: é uma sigla de UF
+```
+
+Veja as fontes e como os vizinhos foram calculados em
+[UFs e vizinhos](algoritmos/uf.md).
+
 Se algum sistema seu ainda guarda o CNPJ como número, use
 `cnpj.is_valid(valor, alphanumeric=False)` para recusar os CNPJs com letras
 até concluir a migração.
@@ -169,6 +186,28 @@ placa.generate(masked=True, mercosul=False)  # ex.: 'DKQ-8139'
     Os números são matematicamente válidos, mas aleatórios: podem coincidir
     com o de uma pessoa ou empresa real. O gerador não é criptograficamente
     seguro (e não precisa ser).
+
+### Nomes fictícios
+
+Para montar uma pessoa de teste completa, `brdocs.nome` sorteia nomes entre os
+mais comuns do Censo 2022 do IBGE. Escolha quantos nomes e sobrenomes quiser
+(de 1 a 200 cada), o sexo e se quer partículas como "dos Santos":
+
+```python
+import random
+
+from brdocs import cpf, nome
+
+rng = random.Random(2026)
+pessoa = {
+    "nome": nome.full_name(first_names=2, surnames=3, sex="F", rng=rng),
+    "cpf": cpf.generate(masked=True, rng=rng),
+}
+nome.last_name(particles=False)  # ex.: 'Santos'
+```
+
+Nome não é documento: o módulo não valida nem formata nomes. A fonte e o que
+foi escrito de memória estão em [Nomes fictícios](algoritmos/nome.md).
 
 ## Converter placas: `to_mercosul` e `to_old`
 

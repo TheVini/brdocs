@@ -22,11 +22,13 @@ from brdocs import (
     cpf,
     feriados,
     inscricao_estadual,
+    nome,
     pis,
     pix_aleatoria,
     placa,
     renavam,
     titulo_eleitor,
+    uf,
 )
 from brdocs._deprecation import deprecated, renamed_parameter
 from brdocs.types import Document, GeneratableDocument
@@ -72,12 +74,14 @@ PUBLIC_API = {
         "exceptions",
         "feriados",
         "inscricao_estadual",
+        "nome",
         "pis",
         "pix_aleatoria",
         "placa",
         "renavam",
         "titulo_eleitor",
         "types",
+        "uf",
     ],
     cpf: ["format", "generate", "is_valid", "validate"],
     cnpj: ["format", "generate", "is_valid", "validate"],
@@ -99,6 +103,8 @@ PUBLIC_API = {
     pix_aleatoria: ["format", "generate", "is_valid", "validate"],
     # A UF é parâmetro obrigatório: não cumpre o protocolo Document (ADR 0014).
     inscricao_estadual: ["SUPPORTED_UFS", "format", "generate", "is_valid", "validate"],
+    # Nome não é documento: só gera, fora do protocolo Document (ADR 0018).
+    nome: ["first_name", "full_name", "last_name"],
     # Não é documento: dados de referência calculados por regra (ADR 0020).
     feriados: [
         "FIRST_YEAR",
@@ -109,6 +115,8 @@ PUBLIC_API = {
         "is_holiday",
     ],
     brdocs.types: ["Document", "GeneratableDocument"],
+    # Dado de referência, não documento: fora do protocolo Document (ADR 0017).
+    uf: ["ABBREVIATIONS", "UF", "get", "is_valid", "neighbors"],
 }
 
 

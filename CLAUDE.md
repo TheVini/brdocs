@@ -6,7 +6,8 @@ o guia é o `CONTRIBUTING.md`; para quem usa a biblioteca, o `README.md`.
 ## Projeto
 
 `brdocs`: biblioteca Python que valida, formata e gera documentos brasileiros
-(CPF, CNPJ numérico e alfanumérico, CEP, PIS/NIT, placa de veículo, RENAVAM, CNH, CNS, título de eleitor, certidão, boleto e chave Pix aleatória e inscrição estadual), além de feriados nacionais calculados por regra (`feriados`, ADR 0020). Layout `src/`, build com hatchling,
+(CPF, CNPJ numérico e alfanumérico, CEP, PIS/NIT, placa de veículo, RENAVAM, CNH, CNS, título de eleitor, certidão, boleto e chave Pix aleatória e inscrição estadual), e gera nomes
+fictícios para testes (`brdocs.nome`, que não é documento; ADR 0018), além de feriados nacionais e estaduais calculados por regra (`brdocs.feriados`, ADR 0020). Layout `src/`, build com hatchling,
 versão em `src/brdocs/__init__.py`.
 
 Antes de qualquer mudança grande, leia:
@@ -88,6 +89,9 @@ todo sobrevivente que não esteja na lista de equivalentes em
 - Comentários explicam o porquê e citam a fonte oficial de cada regra. Se a
   regra foi escrita de memória, diga isso no comentário e no
   `README_DETAILED.md`.
+- `brdocs.nome` não é documento: só gera, fica fora de `DOCUMENTS` e tem
+  testes em `tests/test_nome.py`. Mudar `_name_data.py` muda os nomes gerados
+  com semente (QUEBRA). Acentos e partículas foram escritos de memória.
 - Todo documento segue o contrato `brdocs.types.Document` (e
   `GeneratableDocument` se gerar). Documento novo entra em `tests/test_api.py`.
 - Inscrição estadual (ADR 0014 e 0015): UF nova entra em `_MASKS` e `_FILL`

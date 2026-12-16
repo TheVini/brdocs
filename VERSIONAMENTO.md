@@ -40,7 +40,8 @@ topo deste documento.
   `brdocs.cnpj`, `brdocs.cep`, `brdocs.pis`, `brdocs.placa`,
   `brdocs.renavam`, `brdocs.cnh`, `brdocs.cns`, `brdocs.titulo_eleitor`,
   `brdocs.certidao`, `brdocs.boleto`, `brdocs.pix_aleatoria`,
-  `brdocs.inscricao_estadual`), de `brdocs.feriados`, de `brdocs.exceptions`
+  `brdocs.inscricao_estadual`), dos módulos `brdocs.nome`, `brdocs.uf` e `brdocs.feriados` (nomes
+  fictícios e dados de referência), de `brdocs.exceptions`
   e `brdocs.types`. O teste `tests/test_api.py` trava essa lista.
 - Os nomes, a ordem e os valores padrão dos parâmetros dessas funções.
 - Os tipos de retorno e as exceções documentadas (`ValueError`, `TypeError`).
@@ -48,8 +49,9 @@ topo deste documento.
   - `is_valid` nunca lança exceção;
   - quais entradas são aceitas como válidas;
   - o formato de saída de `format`;
-  - o número gerado por `generate(rng=random.Random(semente))`, porque testes
-    de quem usa a biblioteca podem depender dele.
+  - o número gerado por `generate(rng=random.Random(semente))`, e o nome
+    gerado pelas funções de `brdocs.nome` com semente, porque testes de quem
+    usa a biblioteca podem depender deles.
 
 Exceção, nos feriados (`brdocs.feriados`): a lista de um ano segue a lei. Se
 uma lei criar, mudar ou extinguir um feriado, a versão seguinte muda a

@@ -14,7 +14,7 @@
 Valide, formate e gere documentos brasileiros: **CPF**, **CNPJ** (inclusive o
 novo formato **alfanumérico**, que a Receita emite desde julho de 2026),
 **CEP**, **PIS/PASEP/NIS/NIT**, **placa de veículo** (antiga e Mercosul),
-**RENAVAM**, **CNH**, **CNS**, **título de eleitor**, **certidão** (matrícula de 32 dígitos), **boleto** (linha digitável), **chave Pix aleatória** e **inscrição estadual** (algumas UFs). Também calcula os **feriados nacionais** de 2003 a 9999. Sem dependências, tipada e testada.
+**RENAVAM**, **CNH**, **CNS**, **título de eleitor**, **certidão** (matrícula de 32 dígitos), **boleto** (linha digitável), **chave Pix aleatória** e **inscrição estadual** (algumas UFs). Traz também a tabela das **UFs** (sigla, nome, código do IBGE, região e UFs vizinhas). Também calcula os **feriados nacionais** de 2003 a 9999. Sem dependências, tipada e testada.
 
 📖 **Documentação completa:** <https://thevini.github.io/brdocs/>
 
@@ -49,7 +49,30 @@ cep.format("01001000")  # '01001-000'
 | Certidão (matrícula de 32 dígitos) | ✅ | ✅<br>`000000.00.00`<br>`.0000.0.00000`<br>`.000.0000000-00` | ✅ | Vale para nascimento, casamento, óbito e as demais certidões. A estrutura é do Provimento CNJ 149/2023, Art. 473 (código do serviço 55 e tipo do livro de 1 a 7 são conferidos). O cálculo dos dígitos verificadores **não tem fonte oficial**: segue o `validate-docbr`, a única implementação que achei, e **não foi conferido** com uma segunda biblioteca nem com uma certidão real. |
 | Boleto de cobrança | ✅ | ✅ (linha digitável com máscara) | | Linha digitável (47 dígitos) e código de barras (44). Só confere tamanho e dígitos verificadores, não o valor, o vencimento nem se o boleto existe. A Febraban só publica o padrão para associados: as regras vêm da especificação da Caixa, que diz segui-lo. Arrecadação (contas de consumo, começa com 8) não é suportada. |
 | Chave Pix aleatória | ✅ (só formato) | ✅ (UUID com hífens, minúsculas) | ✅ | UUID do DICT (formato do Manual Operacional do DICT, RFC 4122). Aceita qualquer versão de UUID e qualquer caixa. Só esta chave: CPF e CNPJ têm módulo próprio, e telefone e e-mail não têm regra única. Não confirma se a chave existe. |
-| Inscrição estadual | ✅ | ✅ (máscara da UF) | ✅ | **SP, MG, RJ, PR, RS, BA, SC, GO, PE e CE** por ora; a UF é obrigatória e só por nome (`is_valid(valor, uf="SP")`), e uma UF sem regra lança `ValueError`. BA aceita 8 ou 9 dígitos e PE, o e-Fisco (9) e o antigo CACEPE (14). Regras dos roteiros do Sintegra (e, em GO, da secretaria), com lacunas sinalizadas (RJ, MG, SP, BA, GO e PE). Só inscrições numéricas (sem a de produtor rural de SP). |
+| Nomes fictícios (`brdocs.nome`) | | | ✅ `full_name`, `first_name`, `last_name` | Não é documento: só gera nomes para dados de teste, com quantos nomes e sobrenomes quiser (`full_name(first_names=2, surnames=3)`). Sorteio entre os 200 nomes femininos, 200 masculinos e 200 sobrenomes mais comuns do Censo 2022 do IBGE. Acentos e partículas ("dos Santos") **foram postos de memória**. |
+| Inscrição estadual | ✅ | ✅ (máscara da UF) | ✅ | **SP, MG, RJ, PR, RS, BA, SC, GO, PE, CE, PA, MA, AM, ES e MT** por ora; a UF é obrigatória e só por nome (`is_valid(valor, uf="SP")`), e uma UF sem regra lança `ValueError`. BA aceita 8 ou 9 dígitos e PE, o e-Fisco (9) e o antigo CACEPE (14). Regras dos roteiros do Sintegra (e, em GO, da secretaria), com lacunas sinalizadas (RJ, MG, SP, BA, GO, PE, AM, MA e MT). Só inscrições numéricas (sem a de produtor rural de SP). |
+
+## UFs (dado de referência)
+
+O módulo `uf` traz as 27 UFs, embutidas e sem acesso à rede, com dados do
+IBGE (códigos e regiões da API de localidades; vizinhos calculados da malha
+territorial oficial, conferidos em 2026-12-16):
+
+```python
+from brdocs import uf
+
+uf.get(
+    "Sao Paulo"
+)  # UF(abbreviation='SP', name='São Paulo', ibge_code=35, region='Sudeste')
+uf.get(53).abbreviation  # 'DF' (código do IBGE)
+uf.neighbors("DF")  # ('GO', 'MG'): UFs que fazem divisa
+uf.is_valid("rj")  # True: é uma sigla de UF
+uf.ABBREVIATIONS  # as 27 siglas, em ordem alfabética
+```
+
+`get` aceita sigla, nome (com ou sem acento) ou código do IBGE e lança
+`ValueError` se nada corresponder. Municípios ainda não entram; ruas e CEPs
+estão fora do escopo.
 
 ### Feriados nacionais
 
@@ -123,6 +146,9 @@ pandas, PySpark, Great Expectations e Pydantic, e o antes e depois do CNPJ alfan
 - **Zero à esquerda**: um CPF, CNPJ ou CEP lido como número (planilha, pandas)
   perde o zero e é recusado de propósito. Leia a coluna como texto; o
   [guia](https://thevini.github.io/brdocs/guia/) mostra como recuperar com `zfill`.
+- **Nomes**: `brdocs.nome` só gera; não valida nomes. O sorteio é uniforme
+  (não segue a frequência real) e qualquer nome comum pode coincidir com o de
+  uma pessoa real. Use só em testes.
 - **Feriados**: só os nacionais, de 2003 a 9999. Anos futuros seguem a lei
   vigente quando a versão saiu.
 - **`generate`** não é criptograficamente seguro (nem precisa ser) e pode,
@@ -151,7 +177,9 @@ não o texto que o usuário digitou. Detalhes e como reportar uma falha em
 - [Provimento CNJ nº 149/2023, Art. 473 (matrícula da certidão)](https://www.legjur.com/legislacao/art/out_2026020900001492023-473)
 - [Especificação do código de barras de cobrança, Caixa (padrão Febraban)](https://tdn.totvs.com.br/download/attachments/271849056/EspecificacaoCodBarrasCobranca_11posicoes_NN.pdf)
 - [Manual Operacional do DICT, Banco Central (chave Pix aleatória)](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/versoes_futuras/X_ManualOperacionaldoDICT-versao8-5.pdf)
+- [API de localidades do IBGE (UFs)](https://servicodados.ibge.gov.br/api/v1/localidades/estados) e [malha territorial do IBGE (vizinhos)](https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR?intrarregiao=UF&formato=application/json&qualidade=maxima)
 - [Roteiros de crítica da inscrição estadual, Sintegra](http://www.sintegra.gov.br/)
+- [Nomes no Brasil, Censo Demográfico 2022, IBGE (nomes fictícios)](https://censo2022.ibge.gov.br/nomes/nota_tecnica/notatecnica.pdf)
 - [Lei nº 662/1949](https://www.planalto.gov.br/ccivil_03/leis/l0662.htm) (redação da [Lei nº 10.607/2002](https://www.planalto.gov.br/ccivil_03/leis/2002/l10607.htm)), [Lei nº 6.802/1980](https://www.planalto.gov.br/ccivil_03/leis/l6802.htm), [Lei nº 9.093/1995](https://www.planalto.gov.br/ccivil_03/leis/l9093.htm) e [Lei nº 14.759/2023](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14759.htm) (feriados nacionais)
 - [Resolução Contran nº 886/2021 (CNH), Art. 4º](https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao8862021F.pdf/@@display-file/file)
 
