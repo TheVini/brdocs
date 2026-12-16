@@ -39,7 +39,8 @@ topo deste documento.
 - Os nomes no `__all__` de `brdocs`, de cada módulo de documento (`brdocs.cpf`,
   `brdocs.cnpj`, `brdocs.cep`, `brdocs.pis`, `brdocs.placa`,
   `brdocs.renavam`, `brdocs.cnh`, `brdocs.cns`, `brdocs.titulo_eleitor`,
-  `brdocs.certidao`, `brdocs.boleto`, `brdocs.pix_aleatoria`), de `brdocs.exceptions`
+  `brdocs.certidao`, `brdocs.boleto`, `brdocs.pix_aleatoria`,
+  `brdocs.inscricao_estadual`), de `brdocs.exceptions`
   e `brdocs.types`. O teste `tests/test_api.py` trava essa lista.
 - Os nomes, a ordem e os valores padrão dos parâmetros dessas funções.
 - Os tipos de retorno e as exceções documentadas (`ValueError`, `TypeError`).

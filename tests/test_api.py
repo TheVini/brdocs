@@ -20,6 +20,7 @@ from brdocs import (
     cnpj,
     cns,
     cpf,
+    inscricao_estadual,
     pis,
     pix_aleatoria,
     placa,
@@ -68,6 +69,7 @@ PUBLIC_API = {
         "cns",
         "cpf",
         "exceptions",
+        "inscricao_estadual",
         "pis",
         "pix_aleatoria",
         "placa",
@@ -93,6 +95,8 @@ PUBLIC_API = {
     certidao: ["format", "generate", "is_valid", "validate"],
     boleto: ["format", "is_valid", "validate"],
     pix_aleatoria: ["format", "generate", "is_valid", "validate"],
+    # A UF é parâmetro obrigatório: não cumpre o protocolo Document (ADR 0014).
+    inscricao_estadual: ["SUPPORTED_UFS", "format", "generate", "is_valid", "validate"],
     brdocs.types: ["Document", "GeneratableDocument"],
 }
 

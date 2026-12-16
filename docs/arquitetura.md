@@ -43,7 +43,7 @@ O que o projeto **não** fará, para que o escopo não cresça sem controle:
 
 ```
 src/brdocs/
-├── __init__.py      # API pública: os módulos cpf, cnpj, cep, pis, placa, renavam, cnh, cns, titulo_eleitor, certidao, boleto, pix_aleatoria, types
+├── __init__.py      # API pública: os módulos cpf, cnpj, cep, pis, placa, renavam, cnh, cns, titulo_eleitor, certidao, boleto, pix_aleatoria, inscricao_estadual, types
 ├── types.py         # contrato (Protocol) que todo documento cumpre
 ├── cpf.py           # um módulo por documento
 ├── cnpj.py
@@ -57,6 +57,7 @@ src/brdocs/
 ├── certidao.py
 ├── boleto.py
 ├── pix_aleatoria.py
+├── inscricao_estadual.py
 ├── _utils.py        # normalização de entrada (interno)
 └── _deprecation.py  # aviso de descontinuação (interno)
 ```
@@ -97,12 +98,13 @@ docstring (ver ADR 0010). Resumo, no pior caso, com n = tamanho da entrada:
 
 | Função | Tempo | Espaço | Por quê |
 |---|---|---|---|
-| `is_valid`, `format`, `validate` (CPF, CNPJ, CEP, PIS, placa, RENAVAM, CNH, CNS, título de eleitor, certidão, boleto, chave Pix aleatória) e `placa.to_mercosul`, `placa.to_old` | O(1) | O(1) | `len` é O(1) e recusa entradas acima de 64 caracteres antes de varrê-las (ADR 0008); o cálculo do DV percorre uma quantidade fixa de caracteres. |
+| `is_valid`, `format`, `validate` (CPF, CNPJ, CEP, PIS, placa, RENAVAM, CNH, CNS, título de eleitor, certidão, boleto, chave Pix aleatória, inscrição estadual) e `placa.to_mercosul`, `placa.to_old` | O(1) | O(1) | `len` é O(1) e recusa entradas acima de 64 caracteres antes de varrê-las (ADR 0008); o cálculo do DV percorre uma quantidade fixa de caracteres. |
 | `cpf.generate`, `cnpj.generate`, `pis.generate`, `renavam.generate`, `cnh.generate`, `cns.generate` | O(1) esperado | O(1) | Cada tentativa tem custo fixo; só repete se a base tiver todos os caracteres iguais (10^-8 no CPF e na CNH, 10^-9 no PIS e no RENAVAM, 10^-11 no CNPJ numérico; no CNS provisório, 1/11 por tentativa), então o esperado é cerca de 1 tentativa. Sem limite superior no pior caso. |
 | `placa.generate` | O(1) | O(1) | 7 sorteios, sem nova tentativa: toda combinação sorteada já é uma placa válida. |
 | `titulo_eleitor.generate` | O(1) | O(1) | 2 sorteios (sequencial de 1 a 99999999 e UF de 1 a 28), sem nova tentativa: toda base sorteada é válida. |
 | `certidao.generate` | O(1) | O(1) | 7 sorteios (serventia, acervo, ano, livro, livro, folha e termo), sem nova tentativa: toda base sorteada é válida. |
 | `pix_aleatoria.generate` | O(1) | O(1) | Um sorteio de 128 bits, sem nova tentativa: todo UUID é uma chave válida. |
+| `inscricao_estadual.generate` | O(1) | O(1) | Até 13 sorteios, sem nova tentativa: os dígitos verificadores são recalculados sobre qualquer base. |
 | `_utils.only_digits`, `only_alnum` | O(n) | O(n) | Uma passagem da regex, sem retrocesso. Só são chamadas depois da checagem de tamanho, então n <= 64 na prática. |
 | `_deprecation.*` | O(1) por chamada | O(1) | Custo fixo de um `warnings.warn`; o repasse de argumentos é O(k), com k = número de argumentos nomeados. |
 
@@ -149,6 +151,11 @@ isso nenhum teste pode matá-los:
   `strict` no cálculo do DV (a base sempre tem os mesmos 10 dígitos dos
   pesos), e o padrão de `masked` em `generate` trocado (o RENAVAM não tem
   máscara, então `masked` não muda o resultado).
+- Em `inscricao_estadual`: `==` trocado por `>=` na checagem de tamanho de
+  `is_valid` (`_fill_*` devolve sempre o tamanho da UF, então um número mais
+  longo nunca é igual ao recalculado) e `zip(..., strict=True)` trocado por
+  `strict=False` ou sem `strict` em `_weighted` (os pesos têm sempre o tamanho
+  da base).
 - Em `cnh`: `zip(..., strict=True)` trocado por `strict=False` ou sem `strict`
   (a base sempre tem os 9 dígitos dos pesos), e o padrão de `masked` em
   `generate` trocado (a CNH não tem máscara, então `masked` não muda nada).

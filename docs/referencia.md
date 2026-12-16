@@ -26,6 +26,8 @@ pública (ver a [política de versionamento](projeto/versionamento.md)).
 
 ::: brdocs.pix_aleatoria
 
+::: brdocs.inscricao_estadual
+
 ::: brdocs.types
 
 ::: brdocs.exceptions

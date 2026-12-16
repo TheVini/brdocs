@@ -21,3 +21,4 @@ Modelo: copie [`0000-modelo.md`](https://github.com/TheVini/brdocs/blob/main/doc
 | [0011](0011-site-de-documentacao.md) | Site de documentação com Zensical no GitHub Pages | Aceito |
 | [0012](0012-validate-e-excecoes.md) | `validate` e exceções que explicam a invalidez | Aceito |
 | [0013](0013-placa-de-veiculo.md) | Placa de veículo: um módulo para os dois padrões, com conversão | Aceito |
+| [0014](0014-inscricao-estadual-por-uf.md) | Inscrição estadual: a UF é parâmetro obrigatório, e só algumas UFs | Aceito |
