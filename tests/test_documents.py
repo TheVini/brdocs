@@ -9,7 +9,7 @@ import random
 
 import pytest
 
-from brdocs import cep, cnh, cnpj, cpf, pis, placa, renavam
+from brdocs import cep, certidao, cnh, cnpj, cpf, pis, placa, renavam
 
 NOT_STRINGS = [None, 15881399803, 1.5, b"15881399803", ["158.813.998-03"]]
 
@@ -688,6 +688,145 @@ class TestCNH:
         rng = random.Random(0)
         for _ in range(200):
             assert len(set(cnh.generate(rng=rng))) > 1
+
+
+# Todos gerados pela biblioteca (random.Random(2026), Random(1) e Random(5)),
+# exceto o de 10453901552013100012021000012321, montado à mão.
+CERTIDAO_VALID = [
+    "10453901552013100012021000012321",
+    "104539.01.55.2013.1.00012.021.0000123-21",
+    "12490641552026584829880172196025",
+    "14089173552012315455507754120865",
+    "20855070552016290523201642942317",  # 1º resto 10: DV 1
+    "11870548552025732318389912279331",  # 2º resto 10: DV 1
+    "04486739552010735314484997824191",  # 1º resto 9: DV 9 (não vira 1)
+    "28005837552013163176874811193089",  # 2º resto 9: DV 9 (não vira 1)
+]
+
+
+class TestCertidao:
+    @pytest.mark.parametrize("value", CERTIDAO_VALID)
+    def test_valid(self, value):
+        assert certidao.is_valid(value)
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "10453901552013100012021000012322",  # 2º DV errado
+            "10453901552013100012021000012311",  # 1º DV errado
+            "10453901552013100012021000012421",  # dígito da base errado
+            "10453901662013100012021000012310",  # serviço 66, DV certo
+            "10453901552013800012021000012343",  # livro 8, DV certo
+            "10453901552013000012021000012387",  # livro 0, DV certo
+            "10453901662013100012021000012321",  # serviço 66
+            "10453901002013100012021000012321",  # serviço 00
+            "10453901552013000012021000012321",  # tipo de livro 0
+            "10453901552013800012021000012321",  # tipo de livro 8
+            "1045390155201310001202100001232",  # 31 dígitos
+            "104539015520131000120210000123210",  # 33 dígitos
+            "",
+            "abc",
+            "١٠٤٥٣٩٠١٥٥٢٠١٣١٠٠٠١٢٠٢١٠٠٠٠١٢٣٢١",  # dígitos arábicos
+            "<b>10453901552013100012021000012321</b>",
+        ],
+    )
+    def test_invalid(self, value):
+        assert not certidao.is_valid(value)
+
+    @pytest.mark.parametrize("value", NOT_STRINGS)
+    def test_is_valid_never_raises(self, value):
+        assert certidao.is_valid(value) is False
+
+    def test_weights(self):
+        # Pesos de 2 a 10, depois 0 e 1, e de novo (1º DV); começando em 1 no
+        # 2º DV. Os pesos 0 e 1 aparecem depois do 10.
+        assert certidao._FIRST_WEIGHTS[:12] == (2, 3, 4, 5, 6, 7, 8, 9, 10, 0, 1, 2)
+        assert certidao._FIRST_WEIGHTS[-1] == 9
+        assert certidao._SECOND_WEIGHTS[:12] == (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0, 1)
+        assert certidao._SECOND_WEIGHTS[-1] == 9
+        assert len(certidao._FIRST_WEIGHTS) == 30
+        assert len(certidao._SECOND_WEIGHTS) == 31
+
+    def test_worked_example(self):
+        # Base 104539015520131000120210000123. 1º DV: soma 288, 288 % 11 = 2.
+        # 2º DV, com o 2 no fim: soma 309, 309 % 11 = 1. Resultado: 21.
+        base = "104539015520131000120210000123"
+        first = sum(
+            int(d) * w for d, w in zip(base, certidao._FIRST_WEIGHTS, strict=True)
+        )
+        second = sum(
+            int(d) * w
+            for d, w in zip(base + "2", certidao._SECOND_WEIGHTS, strict=True)
+        )
+        assert (first, first % 11) == (288, 2)
+        assert (second, second % 11) == (309, 1)
+        assert certidao._check_digits(base) == "21"
+
+    def test_rest_ten_gives_one(self):
+        # Sem fonte oficial (validate-docbr): resto 10 vira DV 1, nos dois DV.
+        base1 = CERTIDAO_VALID[4][:30]
+        total = sum(
+            int(d) * w for d, w in zip(base1, certidao._FIRST_WEIGHTS, strict=True)
+        )
+        assert total % 11 == 10
+        assert certidao._check_digits(base1)[0] == "1"
+        base2 = CERTIDAO_VALID[5][:30]
+        first = certidao._check_digits(base2)[0]
+        total = sum(
+            int(d) * w
+            for d, w in zip(base2 + first, certidao._SECOND_WEIGHTS, strict=True)
+        )
+        assert total % 11 == 10
+        assert certidao._check_digits(base2)[1] == "1"
+
+    def test_format(self):
+        expected = "104539.01.55.2013.1.00012.021.0000123-21"
+        assert certidao.format("10453901552013100012021000012321") == expected
+        assert certidao.format(expected) == expected
+
+    def test_format_does_not_check_digits(self):
+        assert certidao.format("1" * 32) == "111111.11.11.1111.1.11111.111.1111111-11"
+
+    @pytest.mark.parametrize("value", ["123", "", "1" * 33])
+    def test_format_wrong_length(self, value):
+        with pytest.raises(ValueError, match="Certidão deve ter 32 dígitos"):
+            certidao.format(value)
+
+    def test_format_error_does_not_leak_value(self):
+        with pytest.raises(ValueError) as exc:
+            certidao.format("1045390155201310001202100001232")
+        assert "1045390155201310001202100001232" not in str(exc.value)
+
+    def test_format_type_error(self):
+        with pytest.raises(
+            TypeError, match=r"^Certidão deve ser informado como str, não int$"
+        ):
+            certidao.format(10453901552013100012021000012321)  # type: ignore[arg-type]
+
+    def test_validate_messages(self):
+        with pytest.raises(ValueError) as exc:
+            certidao.validate("10453901552013100012021000012322")
+        assert str(exc.value) == "Certidão com dígito verificador incorreto."
+        with pytest.raises(ValueError) as exc:
+            certidao.validate("10453901662013100012021000012321")
+        assert str(exc.value) == "Certidão inválida: o código do serviço deve ser 55."
+        with pytest.raises(ValueError) as exc:
+            certidao.validate("10453901552013800012021000012321")
+        assert str(exc.value) == "Certidão inválida: o tipo do livro deve ir de 1 a 7."
+
+    def test_generate_is_reproducible(self):
+        assert certidao.generate(rng=random.Random(2026)) == CERTIDAO_VALID[2]
+        assert certidao.generate(masked=True, rng=random.Random(1)) == (
+            "140891.73.55.2012.3.15455.507.7541208-65"
+        )
+
+    def test_generate_stays_in_the_official_ranges(self):
+        rng = random.Random(0)
+        for _ in range(300):
+            number = certidao.generate(rng=rng)
+            assert number[8:10] == "55"
+            assert 2010 <= int(number[10:14]) <= 2026
+            assert 1 <= int(number[14]) <= 7
 
 
 class TestLeadingZeroRecipe:

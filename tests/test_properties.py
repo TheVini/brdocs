@@ -9,7 +9,7 @@ import random
 from hypothesis import given
 from hypothesis import strategies as st
 
-from brdocs import cep, cnh, cnpj, cpf, pis, placa, renavam
+from brdocs import cep, certidao, cnh, cnpj, cpf, pis, placa, renavam
 
 seeds = st.integers(min_value=0, max_value=2**32)
 
@@ -118,6 +118,23 @@ def test_leading_zeros_do_not_change_the_renavam_check_digit(base9):
 
 
 @given(seeds, st.booleans())
+def test_generated_certidao_is_valid(seed, masked):
+    value = certidao.generate(masked=masked, rng=random.Random(seed))
+    assert certidao.is_valid(value)
+    assert certidao.validate(value) == "".join(c for c in value if c.isdigit())
+
+
+@given(seeds, st.integers(min_value=30, max_value=31), st.integers(1, 9))
+def test_changing_one_certidao_check_digit_invalidates(seed, position, delta):
+    # O 1º DV entra no cálculo do 2º; trocar qualquer um dos dois quebra a
+    # matrícula, porque o 2º DV (peso 0 a 10) muda ou o 1º deixa de bater.
+    value = certidao.generate(rng=random.Random(seed))
+    changed = (int(value[position]) + delta) % 10
+    broken = value[:position] + str(changed) + value[position + 1 :]
+    assert not certidao.is_valid(broken)
+
+
+@given(seeds, st.booleans())
 def test_generated_cnh_is_valid(seed, masked):
     value = cnh.generate(masked=masked, rng=random.Random(seed))
     assert cnh.is_valid(value)
@@ -199,7 +216,7 @@ def test_changing_one_cnpj_check_digit_invalidates(seed, position, delta):
 
 @given(st.text())
 def test_is_valid_never_raises_on_any_text(text):
-    for module in (cpf, cnpj, cep, pis, placa, renavam, cnh):
+    for module in (cpf, cnpj, cep, pis, placa, renavam, cnh, certidao):
         assert module.is_valid(text) in (True, False)
 
 

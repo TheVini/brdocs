@@ -11,7 +11,7 @@ Ver docs/adr/0010-complexidade-big-o.md e docs/adr/0008-entrada-estrita.md.
 
 import pytest
 
-from brdocs import cep, cnh, cnpj, cpf, pis, placa, renavam
+from brdocs import cep, certidao, cnh, cnpj, cpf, pis, placa, renavam
 from brdocs._utils import MAX_INPUT_LENGTH
 
 # Documento -> nome da varredura linear que ele importa de ``_utils``.
@@ -23,6 +23,7 @@ SCANNERS = [
     (placa, "only_alnum"),
     (renavam, "only_digits"),
     (cnh, "only_digits"),
+    (certidao, "only_digits"),
 ]
 HUGE = "1" * (MAX_INPUT_LENGTH + 1)
 VERY_HUGE = "1" * 10_000_000
@@ -65,6 +66,23 @@ def test_generate_does_a_fixed_amount_of_work_per_attempt(doc):
     rng = Rigged(repeated + repeated + varied)
     number = doc.generate(rng=rng)  # type: ignore[arg-type]
     assert doc.is_valid(number)
+
+
+def test_certidao_generate_draws_each_field_once_without_retrying():
+    # Serventia, acervo, ano, tipo do livro, livro, folha e termo: 7 sorteios e
+    # nenhuma nova tentativa, porque toda base sorteada é válida.
+    class Counting:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def randint(self, a: int, _b: int) -> int:
+            self.calls += 1
+            return a
+
+    rng = Counting()
+    number = certidao.generate(rng=rng)  # type: ignore[arg-type]
+    assert rng.calls == 7
+    assert certidao.is_valid(number)
 
 
 @pytest.mark.parametrize("mercosul", [True, False])
