@@ -22,6 +22,8 @@ formato.
 
 - Site de documentação em <https://thevini.github.io/brdocs/>, com guia de
   uso, exemplos, o passo a passo de cada algoritmo e a referência da API.
+- Seção do guia sobre documentos que perderam o zero à esquerda (planilhas e
+  pandas leem a coluna como número): como evitar e como recuperar com `zfill`.
 
 ### Removido
 
