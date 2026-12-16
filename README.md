@@ -49,6 +49,7 @@ cep.format("01001000")  # '01001-000'
 | Certidão (matrícula de 32 dígitos) | ✅ | ✅ (`000000.00.00.0000.0.00000.000.0000000-00`) | ✅ | Vale para nascimento, casamento, óbito e as demais certidões. A estrutura é do Provimento CNJ 149/2023, Art. 473 (código do serviço 55 e tipo do livro de 1 a 7 são conferidos). O cálculo dos dígitos verificadores **não tem fonte oficial**: segue o `validate-docbr`, a única implementação que achei, e **não foi conferido** com uma segunda biblioteca nem com uma certidão real. |
 | Boleto de cobrança | ✅ | ✅ (linha digitável com máscara) | | Linha digitável (47 dígitos) e código de barras (44). Só confere tamanho e dígitos verificadores, não o valor, o vencimento nem se o boleto existe. A Febraban só publica o padrão para associados: as regras vêm da especificação da Caixa, que diz segui-lo. Arrecadação (contas de consumo, começa com 8) não é suportada. |
 | Chave Pix aleatória | ✅ (só formato) | ✅ (UUID com hífens, minúsculas) | ✅ | UUID do DICT (formato do Manual Operacional do DICT, RFC 4122). Aceita qualquer versão de UUID e qualquer caixa. Só esta chave: CPF e CNPJ têm módulo próprio, e telefone e e-mail não têm regra única. Não confirma se a chave existe. |
+| Nomes fictícios (`brdocs.nome`) | | | ✅ `full_name`, `first_name`, `last_name` | Não é documento: só gera nomes para dados de teste, com quantos nomes e sobrenomes quiser (`full_name(first_names=2, surnames=3)`). Sorteio entre os 200 nomes femininos, 200 masculinos e 200 sobrenomes mais comuns do Censo 2022 do IBGE. Acentos e partículas ("dos Santos") **foram postos de memória**. |
 | Inscrição estadual | ✅ | ✅ (máscara da UF) | ✅ | **SP, MG, RJ, PR e RS** por ora; a UF é obrigatória e só por nome (`is_valid(valor, uf="SP")`), e uma UF sem regra lança `ValueError`. Regras dos roteiros do Sintegra, com lacunas sinalizadas (RJ, MG e SP). Só inscrições numéricas (sem a de produtor rural de SP). |
 
 ## Como a API se comporta
@@ -103,6 +104,9 @@ pandas, PySpark, Great Expectations e Pydantic, e o antes e depois do CNPJ alfan
 - **Zero à esquerda**: um CPF, CNPJ ou CEP lido como número (planilha, pandas)
   perde o zero e é recusado de propósito. Leia a coluna como texto; o
   [guia](https://thevini.github.io/brdocs/guia/) mostra como recuperar com `zfill`.
+- **Nomes**: `brdocs.nome` só gera; não valida nomes. O sorteio é uniforme
+  (não segue a frequência real) e qualquer nome comum pode coincidir com o de
+  uma pessoa real. Use só em testes.
 - **`generate`** não é criptograficamente seguro (nem precisa ser) e pode,
   por acaso, gerar o número de uma pessoa ou empresa real. Use só em testes.
 
@@ -130,6 +134,7 @@ não o texto que o usuário digitou. Detalhes e como reportar uma falha em
 - [Especificação do código de barras de cobrança, Caixa (padrão Febraban)](https://tdn.totvs.com.br/download/attachments/271849056/EspecificacaoCodBarrasCobranca_11posicoes_NN.pdf)
 - [Manual Operacional do DICT, Banco Central (chave Pix aleatória)](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/versoes_futuras/X_ManualOperacionaldoDICT-versao8-5.pdf)
 - [Roteiros de crítica da inscrição estadual, Sintegra](http://www.sintegra.gov.br/)
+- [Nomes no Brasil, Censo Demográfico 2022, IBGE (nomes fictícios)](https://censo2022.ibge.gov.br/nomes/nota_tecnica/notatecnica.pdf)
 - [Resolução Contran nº 886/2021 (CNH), Art. 4º](https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao8862021F.pdf/@@display-file/file)
 
 ## Qualidade
