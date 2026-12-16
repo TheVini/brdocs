@@ -3,14 +3,16 @@
 Cada UF tem a sua regra de tamanho, máscara e dígito verificador (DV), então
 todas as funções recebem a UF no parâmetro obrigatório ``uf`` (só por nome). Por
 isso este módulo **não cumpre** o protocolo ``brdocs.types.Document`` (ADR
-0014). UFs suportadas: ``SUPPORTED_UFS`` (SP, MG, RJ, PR e RS por ora). Uma UF
-fora dela lança ``ValueError``. Só inscrições numéricas: a de produtor rural de
-SP (começa com ``P``) não é suportada.
+0014). UFs suportadas: ``SUPPORTED_UFS``. Uma UF fora dela lança
+``ValueError``. Só inscrições numéricas: a de produtor rural de SP (começa com
+``P``) não é suportada.
 
 Fonte de todas as regras: os "roteiros de crítica" das secretarias de fazenda,
 publicados pelo Sintegra em ``http://www.sintegra.gov.br/Cad_Estados/cad_UF.html``
-(SP, MG, RJ, PR e RS) e, para o PR, também em
-https://www.fazenda.pr.gov.br/Pagina/calculo-digito-verificador.
+(troque ``UF`` pela sigla), conferidos em 2026-12-16. Também: para o PR,
+https://www.fazenda.pr.gov.br/Pagina/calculo-digito-verificador, e para GO, o
+roteiro da Secretaria da Economia em
+https://goias.gov.br/economia/roteiro-de-critica-da-inscricao-estadual-de-goias/.
 
 Pontos sem fonte oficial completa (ver o ``README_DETAILED.md``):
 
@@ -21,7 +23,18 @@ Pontos sem fonte oficial completa (ver o ``README_DETAILED.md``):
   10; aqui o DV é 0, como nas outras implementações.
 * **SP:** o roteiro tem um erro de digitação no exemplo do 2º DV (118 em vez de
   125); vale o cálculo, que bate com o número do exemplo.
-* As máscaras são as dos exemplos do Sintegra (SP, MG, PR, RS).
+* **BA:** a página só diz o que fazer com resto 0 (e 1, no módulo 11) no 2º DV;
+  aqui o 1º DV segue a mesma regra, como nas outras implementações. Não há
+  exemplo de módulo 11 com 9 dígitos.
+* **GO:** o Sintegra aceita o prefixo 10, 11 ou de 20 a 29 e dá DV 0 para resto
+  1; o roteiro da própria secretaria aceita 10, 11 ou 15 e dá DV 1 para resto 1
+  entre 10103105 e 10119997, e aceita DV 0 ou 1 em 11094402. Aqui valem os dois
+  roteiros juntos: prefixos 10, 11, 15 e 20 a 29, com as exceções da secretaria.
+* **PE:** no formato antigo (CACEPE, 14 dígitos), o texto do Sintegra não diz o
+  que fazer quando 11 menos o resto passa de 9; aqui se subtrai 10, como no
+  programa de exemplo da mesma página.
+* As máscaras são as dos exemplos do Sintegra (SP, MG, PR, RS, BA, SC, GO, PE e
+  CE).
 
 Examples:
     >>> from brdocs import inscricao_estadual as ie
@@ -30,21 +43,39 @@ Examples:
     >>> ie.format("062307904 0081", uf="MG")
     '062.307.904/0081'
     >>> ie.SUPPORTED_UFS
-    ('MG', 'PR', 'RJ', 'RS', 'SP')
+    ('BA', 'CE', 'GO', 'MG', 'PE', 'PR', 'RJ', 'RS', 'SC', 'SP')
 """
 
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
 
 from ._utils import check_input, is_well_formed, only_digits
-from .exceptions import InvalidChecksum, InvalidLength
+from .exceptions import InvalidChecksum, InvalidFormat, InvalidLength
 
 __all__ = ["SUPPORTED_UFS", "format", "generate", "is_valid", "validate"]
 
-# Tamanho em dígitos de cada UF.
-_LENGTH = {"MG": 13, "PR": 10, "RJ": 8, "RS": 10, "SP": 12}
-SUPPORTED_UFS: tuple[str, ...] = tuple(sorted(_LENGTH))
+# Máscara de cada UF e tamanho: cada "0" é um dígito. Quando a UF aceita mais
+# de um tamanho, generate usa o primeiro da lista (o formato atual).
+_MASKS: dict[str, dict[int, str]] = {
+    "BA": {9: "0000000-00", 8: "000000-00"},
+    "CE": {9: "00000000-0"},
+    "GO": {9: "00.000.000-0"},
+    "MG": {13: "000.000.000/0000"},
+    "PE": {9: "0000000-00", 14: "00.0.000.0000000-0"},
+    "PR": {10: "000.00000-00"},
+    "RJ": {8: "00.000.00-0"},
+    "RS": {10: "000/0000000"},
+    "SC": {9: "000.000.000"},
+    "SP": {12: "000.000.000.000"},
+}
+SUPPORTED_UFS: tuple[str, ...] = tuple(sorted(_MASKS))
+
+# Prefixos exigidos (dois primeiros dígitos), quando o roteiro exige algum.
+_PREFIXES: dict[str, tuple[str, ...]] = {
+    "GO": ("10", "11", "15", *(str(n) for n in range(20, 30))),
+}
 
 _SP_FIRST = (1, 3, 4, 5, 6, 7, 8, 10)
 _SP_SECOND = (3, 2, 10, 9, 8, 7, 6, 5, 4, 3, 2)
@@ -52,15 +83,21 @@ _RJ = (2, 7, 6, 5, 4, 3, 2)
 _PR_FIRST = (3, 2, 7, 6, 5, 4, 3, 2)
 _PR_SECOND = (4, 3, 2, 7, 6, 5, 4, 3, 2)
 _RS = (2, 9, 8, 7, 6, 5, 4, 3, 2)
+_PE_OLD = (5, 4, 3, 2, 1, 9, 8, 7, 6, 5, 4, 3, 2)
 
 
 def _weighted(digits: str, weights: tuple[int, ...]) -> int:
     return sum(int(d) * w for d, w in zip(digits, weights, strict=True))
 
 
+def _down_to_two(size: int) -> tuple[int, ...]:
+    # Pesos decrescentes que terminam em 2: _down_to_two(3) == (4, 3, 2).
+    return tuple(range(size + 1, 1, -1))
+
+
 def _zero_if_small(total: int) -> str:
-    # Módulo 11 comum (RJ, PR e 2º DV de MG): resto 0 ou 1 dá DV 0; senão,
-    # 11 menos o resto.
+    # Módulo 11 comum (RJ, PR, 2º DV de MG, SC, GO, PE e CE): resto 0 ou 1 dá
+    # DV 0; senão, 11 menos o resto.
     rest = total % 11
     return "0" if rest <= 1 else str(11 - rest)
 
@@ -108,7 +145,65 @@ def _fill_rs(digits: str) -> str:
     return digits[:9] + str(0 if dv > 9 else dv)
 
 
-_FILL = {"MG": _fill_mg, "PR": _fill_pr, "RJ": _fill_rj, "RS": _fill_rs, "SP": _fill_sp}
+def _last_digit_mod11(digits: str) -> str:
+    # SC, CE e base de GO: os 8 primeiros dígitos pelos pesos 9 a 2, módulo 11
+    # comum, DV no 9º dígito.
+    return digits[:8] + _zero_if_small(_weighted(digits[:8], _down_to_two(8)))
+
+
+def _fill_ba(digits: str) -> str:
+    # Dois DVs no fim, mas o 2º é calculado antes, e o 1º usa o 2º. Com 8
+    # dígitos o módulo depende do 1º dígito; com 9, do 2º: 0 a 5 e 8 usam
+    # módulo 10, e 6, 7 e 9 usam módulo 11. DV = módulo menos o resto; resto 0
+    # (e 1, no módulo 11) dá DV 0.
+    base = digits[:-2]
+    modulus = 11 if int(digits[len(digits) - 8]) in (6, 7, 9) else 10
+
+    def check(total: int) -> str:
+        rest = total % modulus
+        small = rest == 0 or (modulus == 11 and rest == 1)
+        return "0" if small else str(modulus - rest)
+
+    second = check(_weighted(base, _down_to_two(len(base))))
+    first = check(_weighted(base + second, _down_to_two(len(base) + 1)))
+    return base + first + second
+
+
+def _fill_go(digits: str) -> str:
+    # Como SC, mas resto 1 dá DV 1 entre 10103105 e 10119997 (roteiro da
+    # secretaria; o Sintegra não traz a exceção).
+    base = digits[:8]
+    if _weighted(base, _down_to_two(8)) % 11 == 1 and 10103105 <= int(base) <= 10119997:
+        return base + "1"
+    return _last_digit_mod11(digits)
+
+
+def _fill_pe(digits: str) -> str:
+    if len(digits) == 9:
+        # e-Fisco: 7 dígitos e 2 DVs, pesos 8 a 2 e depois 9 a 2.
+        first = _zero_if_small(_weighted(digits[:7], _down_to_two(7)))
+        head = digits[:7] + first
+        return head + _zero_if_small(_weighted(head, _down_to_two(8)))
+    # CACEPE (antigo, 14 dígitos): 11 menos o resto; acima de 9, menos 10.
+    dv = 11 - _weighted(digits[:13], _PE_OLD) % 11
+    return digits[:13] + str(dv - 10 if dv > 9 else dv)
+
+
+_FILL: dict[str, Callable[[str], str]] = {
+    "BA": _fill_ba,
+    "CE": _last_digit_mod11,
+    "GO": _fill_go,
+    "MG": _fill_mg,
+    "PE": _fill_pe,
+    "PR": _fill_pr,
+    "RJ": _fill_rj,
+    "RS": _fill_rs,
+    "SC": _last_digit_mod11,
+    "SP": _fill_sp,
+}
+# Inscrições que o roteiro aceita fora da regra: em GO, 11094402 vale com DV 0
+# (o da regra) ou 1.
+_ALSO_VALID: dict[str, tuple[str, ...]] = {"GO": ("110944021",)}
 _NAME = "Inscrição estadual"
 
 
@@ -117,7 +212,7 @@ def _uf(uf: object) -> str:
     if not isinstance(uf, str):
         raise TypeError(f"uf deve ser informado como str, não {type(uf).__name__}")
     code = uf.strip().upper()
-    if code not in _LENGTH:
+    if code not in _MASKS:
         raise ValueError(
             f"UF sem regra suportada; as UFs suportadas são {', '.join(SUPPORTED_UFS)}."
         )
@@ -126,26 +221,28 @@ def _uf(uf: object) -> str:
 
 def _digits(value: str, code: str) -> str:
     digits = only_digits(check_input(value, _NAME))
-    if len(digits) != _LENGTH[code]:
+    if len(digits) not in _MASKS[code]:
+        sizes = " ou ".join(str(size) for size in sorted(_MASKS[code]))
         # A mensagem não repete o valor recebido (LGPD, ADR 0006).
         raise InvalidLength(
-            f"{_NAME} de {code} deve ter {_LENGTH[code]} dígitos, "
+            f"{_NAME} de {code} deve ter {sizes} dígitos, "
             f"mas a entrada tem {len(digits)}."
         )
     return digits
 
 
+def _has_prefix(digits: str, code: str) -> bool:
+    return digits.startswith(_PREFIXES.get(code, ("",)))
+
+
+def _checks(digits: str, code: str) -> bool:
+    return _FILL[code](digits) == digits or digits in _ALSO_VALID.get(code, ())
+
+
 def _mask(digits: str, code: str) -> str:
-    d = digits
-    if code == "SP":
-        return f"{d[:3]}.{d[3:6]}.{d[6:9]}.{d[9:]}"
-    if code == "MG":
-        return f"{d[:3]}.{d[3:6]}.{d[6:9]}/{d[9:]}"
-    if code == "RJ":
-        return f"{d[:2]}.{d[2:5]}.{d[5:7]}-{d[7]}"
-    if code == "PR":
-        return f"{d[:3]}.{d[3:8]}-{d[8:]}"
-    return f"{d[:3]}/{d[3:]}"  # RS
+    # Troca cada "0" da máscara pelo próximo dígito.
+    position = iter(digits)
+    return "".join(next(position) if c == "0" else c for c in _MASKS[code][len(digits)])
 
 
 def validate(value: str, *, uf: str) -> str:
@@ -157,8 +254,8 @@ def validate(value: str, *, uf: str) -> str:
 
     Args:
         value: Inscrição estadual, com ou sem pontuação.
-        uf: Sigla da UF (``"SP"``, ``"MG"``, ``"RJ"``, ``"PR"`` ou ``"RS"``),
-            em maiúsculas ou minúsculas.
+        uf: Sigla da UF (uma de ``SUPPORTED_UFS``), em maiúsculas ou
+            minúsculas.
 
     Returns:
         Os dígitos, sem pontuação.
@@ -166,15 +263,15 @@ def validate(value: str, *, uf: str) -> str:
     Raises:
         TypeError: Se ``value`` ou ``uf`` não for ``str``.
         ValueError: Se ``uf`` não estiver em ``SUPPORTED_UFS``.
-        InvalidFormat: Se ``value`` tiver caracteres não permitidos ou mais de
-            64 caracteres.
+        InvalidFormat: Se ``value`` tiver caracteres não permitidos, mais de
+            64 caracteres ou um prefixo que a UF não usa (GO).
         InvalidLength: Se não tiver o número de dígitos da UF.
         InvalidChecksum: Se os dígitos verificadores não conferirem.
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso, pelo mesmo motivo de
         :func:`is_valid`: o tamanho é limitado a ``MAX_INPUT_LENGTH`` (64)
-        antes de qualquer varredura e o cálculo percorre no máximo 13 dígitos.
+        antes de qualquer varredura e o cálculo percorre no máximo 14 dígitos.
 
     Examples:
         >>> validate("110.042.490.114", uf="SP")
@@ -186,7 +283,9 @@ def validate(value: str, *, uf: str) -> str:
     """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     code = _uf(uf)
     digits = _digits(value, code)
-    if _FILL[code](digits) != digits:
+    if not _has_prefix(digits, code):
+        raise InvalidFormat(f"{_NAME} de {code} com prefixo que a UF não usa.")
+    if not _checks(digits, code):
         raise InvalidChecksum(f"{_NAME} de {code} com dígito verificador incorreto.")
     return digits
 
@@ -202,12 +301,12 @@ def is_valid(value: object, *, uf: str) -> bool:
 
     Args:
         value: Inscrição estadual, por exemplo ``"110.042.490.114"``.
-        uf: Sigla da UF (``"SP"``, ``"MG"``, ``"RJ"``, ``"PR"`` ou ``"RS"``),
-            em maiúsculas ou minúsculas.
+        uf: Sigla da UF (uma de ``SUPPORTED_UFS``), em maiúsculas ou
+            minúsculas.
 
     Returns:
-        ``True`` se o número tem o tamanho da UF e os dígitos verificadores
-        conferem.
+        ``True`` se o número tem um tamanho aceito na UF, o prefixo exigido
+        (só GO exige) e os dígitos verificadores conferem.
 
     Raises:
         TypeError: Se ``uf`` não for ``str``.
@@ -216,7 +315,7 @@ def is_valid(value: object, *, uf: str) -> bool:
     Note:
         Complexidade: tempo e espaço O(1) no pior caso. O tamanho da entrada
         é limitado a ``MAX_INPUT_LENGTH`` (64) antes de qualquer processamento,
-        e o cálculo percorre no máximo 13 dígitos (quantidade fixa).
+        e o cálculo percorre no máximo 14 dígitos (quantidade fixa).
 
     Examples:
         >>> is_valid("110.042.490.114", uf="SP")
@@ -225,24 +324,31 @@ def is_valid(value: object, *, uf: str) -> bool:
         False
         >>> is_valid(None, uf="SP")
         False
-        >>> is_valid("1", uf="BA")
+        >>> is_valid("1", uf="XX")
         Traceback (most recent call last):
             ...
-        ValueError: UF sem regra suportada; as UFs suportadas são MG, PR, RJ, RS, SP.
-    """
+        ValueError: UF sem regra suportada; as UFs suportadas são BA, CE, GO, MG, PE, PR, RJ, RS, SC, SP.
+    """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     code = _uf(uf)
     if not isinstance(value, str) or not is_well_formed(value):
         return False
     digits = only_digits(value)
-    return len(digits) == _LENGTH[code] and _FILL[code](digits) == digits
+    return (
+        len(digits) in _MASKS[code]
+        and _has_prefix(digits, code)
+        and _checks(digits, code)
+    )
 
 
 def format(value: str, *, uf: str) -> str:  # noqa: A001 - nome escolhido para a API.
     """Formata a inscrição estadual com a máscara da UF.
 
     Máscaras: SP ``000.000.000.000``, MG ``000.000.000/0000``, RJ
-    ``00.000.00-0``, PR ``000.00000-00`` e RS ``000/0000000``. Só confere a
-    quantidade de dígitos; não confere os dígitos verificadores. Use
+    ``00.000.00-0``, PR ``000.00000-00``, RS ``000/0000000``, BA
+    ``0000000-00`` (ou ``000000-00``, com 8 dígitos), SC ``000.000.000``, GO
+    ``00.000.000-0``, PE ``0000000-00`` (ou ``00.0.000.0000000-0``, no formato
+    antigo de 14 dígitos) e CE ``00000000-0``. Só confere a quantidade de
+    dígitos; não confere o prefixo nem os dígitos verificadores. Use
     :func:`is_valid` antes se precisar dessa garantia.
 
     Args:
@@ -271,6 +377,8 @@ def format(value: str, *, uf: str) -> str:  # noqa: A001 - nome escolhido para a
         '110.042.490.114'
         >>> format("2243658792", uf="RS")
         '224/3658792'
+        >>> format("12345663", uf="BA")
+        '123456-63'
         >>> format("123", uf="SP")
         Traceback (most recent call last):
             ...
@@ -285,6 +393,8 @@ def generate(masked: bool = False, rng: random.Random | None = None, *, uf: str)
 
     O número é matematicamente válido, mas é aleatório: pode, por acaso,
     coincidir com o de um contribuinte real. Use só em testes e dados fictícios.
+    Na UF com mais de um tamanho, gera no formato atual: 9 dígitos na BA e o
+    e-Fisco de 9 dígitos em PE.
 
     Args:
         masked: Se ``True``, devolve com a máscara da UF.
@@ -301,8 +411,9 @@ def generate(masked: bool = False, rng: random.Random | None = None, *, uf: str)
         ValueError: Se ``uf`` não estiver em ``SUPPORTED_UFS``.
 
     Note:
-        Complexidade: tempo e espaço O(1), sem nova tentativa: até 13 sorteios
-        e o cálculo dos dígitos verificadores (quantidade fixa).
+        Complexidade: tempo e espaço O(1), sem nova tentativa: um sorteio de
+        prefixo (só GO), até 13 sorteios de dígito e o cálculo dos dígitos
+        verificadores (quantidade fixa).
 
     Examples:
         >>> import random
@@ -313,7 +424,9 @@ def generate(masked: bool = False, rng: random.Random | None = None, *, uf: str)
     """
     code = _uf(uf)
     source = rng or random
+    size = next(iter(_MASKS[code]))
+    prefix = source.choice(_PREFIXES[code]) if code in _PREFIXES else ""
     # Os dígitos nas posições dos DVs são sobrescritos por _fill.
-    raw = "".join(str(source.randint(0, 9)) for _ in range(_LENGTH[code]))
+    raw = prefix + "".join(str(source.randint(0, 9)) for _ in range(size - len(prefix)))
     number = _FILL[code](raw)
     return _mask(number, code) if masked else number

@@ -105,7 +105,7 @@ docstring (ver ADR 0010). Resumo, no pior caso, com n = tamanho da entrada:
 | `titulo_eleitor.generate` | O(1) | O(1) | 2 sorteios (sequencial de 1 a 99999999 e UF de 1 a 28), sem nova tentativa: toda base sorteada é válida. |
 | `certidao.generate` | O(1) | O(1) | 7 sorteios (serventia, acervo, ano, livro, livro, folha e termo), sem nova tentativa: toda base sorteada é válida. |
 | `pix_aleatoria.generate` | O(1) | O(1) | Um sorteio de 128 bits, sem nova tentativa: todo UUID é uma chave válida. |
-| `inscricao_estadual.generate` | O(1) | O(1) | Até 13 sorteios, sem nova tentativa: os dígitos verificadores são recalculados sobre qualquer base. |
+| `inscricao_estadual.generate` | O(1) | O(1) | Um sorteio de prefixo (só GO) e até 13 sorteios de dígito, sem nova tentativa: os dígitos verificadores são recalculados sobre qualquer base. |
 | `ddd.is_valid`, `ddd.validate`, `ddd.ufs` | O(1) | O(1) | Mesma recusa antecipada pelo tamanho; a busca num dicionário de 67 entradas é O(1). |
 | `_utils.only_digits`, `only_alnum` | O(n) | O(n) | Uma passagem da regex, sem retrocesso. Só são chamadas depois da checagem de tamanho, então n <= 64 na prática. |
 | `_deprecation.*` | O(1) por chamada | O(1) | Custo fixo de um `warnings.warn`; o repasse de argumentos é O(k), com k = número de argumentos nomeados. |
@@ -153,11 +153,13 @@ isso nenhum teste pode matá-los:
   `strict` no cálculo do DV (a base sempre tem os mesmos 10 dígitos dos
   pesos), e o padrão de `masked` em `generate` trocado (o RENAVAM não tem
   máscara, então `masked` não muda o resultado).
-- Em `inscricao_estadual`: `==` trocado por `>=` na checagem de tamanho de
-  `is_valid` (`_fill_*` devolve sempre o tamanho da UF, então um número mais
-  longo nunca é igual ao recalculado) e `zip(..., strict=True)` trocado por
+- Em `inscricao_estadual`: `zip(..., strict=True)` trocado por
   `strict=False` ou sem `strict` em `_weighted` (os pesos têm sempre o tamanho
-  da base).
+  da base); em `generate`, `size - len(prefix)` trocado por
+  `size + len(prefix)` (os `_fill_*` só leem as primeiras posições e devolvem
+  o tamanho da UF, então dígitos a mais são descartados); e, em `_fill_go`, o
+  limite `10119997` trocado por `10119998` (10119998 tem resto 3, então a
+  exceção do resto 1 nunca se aplica a ele).
 - Em `cnh`: `zip(..., strict=True)` trocado por `strict=False` ou sem `strict`
   (a base sempre tem os 9 dígitos dos pesos), e o padrão de `masked` em
   `generate` trocado (a CNH não tem máscara, então `masked` não muda nada).

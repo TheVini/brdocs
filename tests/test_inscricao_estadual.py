@@ -3,7 +3,8 @@
 O módulo não cumpre o protocolo ``Document``, então não entra nas listas
 genéricas de ``test_documents.py`` e companhia. Os números fixos são os
 exemplos dos roteiros de crítica do Sintegra (fictícios):
-http://www.sintegra.gov.br/Cad_Estados/cad_SP.html (e MG, RS), a página do PR em
+http://www.sintegra.gov.br/Cad_Estados/cad_SP.html (e MG, RS, BA, SC, GO, PE e
+CE), a página do PR em
 https://www.fazenda.pr.gov.br/Pagina/calculo-digito-verificador e, para o RJ, o
 exemplo do Buscador NCM (sem fonte oficial completa). O resto foi gerado pela
 biblioteca (random.Random(2026) e Random(1)).
@@ -27,13 +28,31 @@ EXAMPLES = {
     "RJ": ("99.999.99-3", "99999993"),
     "PR": ("123.45678-50", "1234567850"),
     "RS": ("224/3658792", "2243658792"),
+    "BA": ("1000003-06", "100000306"),
+    "SC": ("251.040.852", "251040852"),
+    "GO": ("10.987.654-7", "109876547"),
+    "PE": ("0321418-40", "032141840"),
+    "CE": ("06000001-5", "060000015"),
 }
+# Exemplos oficiais do outro tamanho aceito na UF (BA e PE).
+OTHER_SIZE_EXAMPLES = [
+    ("BA", "123456-63", "12345663"),  # módulo 10, 8 dígitos
+    ("BA", "612345-57", "61234557"),  # módulo 11, 8 dígitos
+    ("PE", "18.1.001.0000004-9", "18100100000049"),  # CACEPE, 14 dígitos
+]
+# Coincidência: o exemplo de PE (e-Fisco) também passa na regra de SC (e CE).
+COINCIDENCES = {("PE", "SC"), ("PE", "CE")}
+# UFs com a mesma regra de DV (GO só muda o prefixo e duas exceções): um exemplo
+# de uma pode valer na outra.
+SAME_RULE = {"SC", "CE", "GO"}
 UFS = list(EXAMPLES)
 NOT_STRINGS = [None, 110042490114, 1.5, b"110042490114", ["110.042.490.114"]]
 
 
 def test_supported_ufs():
-    assert ie.SUPPORTED_UFS == ("MG", "PR", "RJ", "RS", "SP")
+    assert ie.SUPPORTED_UFS == (
+        "BA", "CE", "GO", "MG", "PE", "PR", "RJ", "RS", "SC", "SP"
+    )  # fmt: skip
     assert sorted(EXAMPLES) == list(ie.SUPPORTED_UFS)
 
 
@@ -44,6 +63,14 @@ def test_official_examples_are_valid_and_formatted(uf):
     assert ie.is_valid(digits, uf=uf)
     assert ie.format(digits, uf=uf) == masked
     assert ie.format(masked, uf=uf) == masked
+    assert ie.validate(masked, uf=uf) == digits
+
+
+@pytest.mark.parametrize(("uf", "masked", "digits"), OTHER_SIZE_EXAMPLES)
+def test_official_examples_of_the_other_size(uf, masked, digits):
+    assert ie.is_valid(masked, uf=uf)
+    assert ie.is_valid(digits, uf=uf)
+    assert ie.format(digits, uf=uf) == masked
     assert ie.validate(masked, uf=uf) == digits
 
 
@@ -68,6 +95,9 @@ def test_wrong_check_digit_is_invalid(uf):
         ("SP", "110042491114"),  # 1º DV (9º dígito) errado
         ("MG", "0623079040091"),  # 1º DV errado
         ("PR", "1234567860"),  # 1º DV errado
+        ("BA", "100000316"),  # 1º DV errado
+        ("PE", "032141850"),  # 1º DV errado
+        ("BA", "12345673"),  # 1º DV errado, 8 dígitos
     ],
 )
 def test_first_check_digit_is_checked(uf, broken):
@@ -79,7 +109,8 @@ def test_other_uf_rules_do_not_validate_the_example(uf):
     # Os exemplos só valem na UF deles (pelo menos nestes casos).
     for other in UFS:
         digits = EXAMPLES[uf][1]
-        if other != uf and len(digits) == len(EXAMPLES[other][1]):
+        same_rule = {uf, other} <= SAME_RULE or (uf, other) in COINCIDENCES
+        if other != uf and not same_rule and len(digits) in ie._MASKS[other]:
             assert ie.is_valid(digits, uf=other) is False
 
 
@@ -95,16 +126,21 @@ def test_is_valid_never_raises_for_the_value(uf, value):
     assert ie.is_valid(value, uf=uf) is False
 
 
-@pytest.mark.parametrize("uf", ["BA", "", "SPP", "ZZ", "São Paulo"])
+@pytest.mark.parametrize("uf", ["XX", "", "SPP", "ZZ", "São Paulo"])
 def test_unsupported_uf_raises_even_in_is_valid(uf):
     with pytest.raises(ValueError, match="UF sem regra suportada"):
         ie.is_valid("110.042.490.114", uf=uf)
-    with pytest.raises(ValueError, match="MG, PR, RJ, RS, SP"):
+    with pytest.raises(ValueError, match="BA, CE, GO, MG, PE, PR, RJ, RS, SC, SP"):
         ie.format("110042490114", uf=uf)
     with pytest.raises(ValueError):
         ie.validate("110042490114", uf=uf)
     with pytest.raises(ValueError):
         ie.generate(uf=uf)
+
+
+def test_uf_type_error_names_the_type():
+    with pytest.raises(TypeError, match=r"não int$"):
+        ie.is_valid("110.042.490.114", uf=11)  # type: ignore[arg-type]
 
 
 @pytest.mark.parametrize("uf", [None, 11, b"SP", ["SP"]])
@@ -185,7 +221,7 @@ def test_remainder_zero_or_one_gives_zero(uf):
     # Resto 0 ou 1: DV 0 (roteiros do RJ e do PR). Os restos 0 e 1 são
     # forçados com bases que os produzem.
     fill = {"RJ": ie._fill_rj, "PR": ie._fill_pr}[uf]
-    size = ie._LENGTH[uf]
+    size = next(iter(ie._MASKS[uf]))
     seen = set()
     for n in range(1, 100_000):
         digits = f"{n:0{size}d}"
@@ -334,3 +370,242 @@ def test_rs_difference_nine_is_kept():
         f"{n:09d}" for n in range(10**5) if ie._weighted(f"{n:09d}", ie._RS) % 11 == 2
     )
     assert ie._fill_rs(base + "0")[9] == "9"
+
+
+# --- BA, SC, GO, PE e CE (roteiros do Sintegra; GO também da secretaria) ---
+
+
+def test_ba_worked_examples():
+    # 123456-63 (módulo 10): 2º DV soma 77, resto 7, 10 - 7 = 3; 1º DV soma
+    # 104 (com o 3), resto 4, 10 - 4 = 6.
+    assert ie._weighted("123456", ie._down_to_two(6)) == 77
+    assert ie._weighted("1234563", ie._down_to_two(7)) == 104
+    # 612345-57 (módulo 11): somas 92 (resto 4, DV 7) e 127 (resto 6, DV 5).
+    assert ie._weighted("612345", ie._down_to_two(6)) == 92
+    assert ie._weighted("6123457", ie._down_to_two(7)) == 127
+    # 1000003-06 (módulo 10, 9 dígitos): somas 14 (DV 6) e 30 (resto 0, DV 0).
+    assert ie._weighted("1000003", ie._down_to_two(7)) == 14
+    assert ie._weighted("10000036", ie._down_to_two(8)) == 30
+    assert ie._fill_ba("100000300") == "100000306"
+
+
+@pytest.mark.parametrize(
+    ("size", "position"),
+    [(8, 0), (9, 1)],  # 8 dígitos: o 1º decide o módulo; 9 dígitos: o 2º
+)
+@pytest.mark.parametrize("digit", "0123456789")
+def test_ba_digit_that_chooses_the_modulus(size, position, digit):
+    # Qualquer dígito na posição que escolhe o módulo gera números válidos.
+    rng = random.Random(int(digit))
+    for _ in range(50):
+        raw = "".join(str(rng.randint(0, 9)) for _ in range(size))
+        raw = raw[:position] + digit + raw[position + 1 :]
+        number = ie._fill_ba(raw)
+        assert ie.is_valid(number, uf="BA")
+        assert number[position] == digit
+
+
+def test_ba_remainder_rules():
+    # Módulo 10: resto 0 dá DV 0. Módulo 11: resto 0 ou 1 dá DV 0.
+    seen = set()
+    for n in range(10**6):
+        base = f"{n:07d}"
+        modulus = 10 if base[1] in "0123458" else 11
+        rest = ie._weighted(base, ie._down_to_two(7)) % modulus
+        if rest <= (1 if modulus == 11 else 0):
+            assert ie._fill_ba(base + "00")[8] == "0"
+            seen.add((modulus, rest))
+        if len(seen) == 3:
+            break
+    assert seen == {(10, 0), (11, 0), (11, 1)}
+
+
+def test_sc_worked_example():
+    # 25104085: soma 119, resto 9, 11 - 9 = 2.
+    assert ie._weighted("25104085", ie._down_to_two(8)) == 119
+    assert ie._last_digit_mod11("251040850") == "251040852"
+
+
+def test_ce_worked_example():
+    # 06000001: soma 50, resto 6, 11 - 6 = 5.
+    assert ie._weighted("06000001", ie._down_to_two(8)) == 50
+
+
+def test_go_worked_example():
+    # 10987654: soma 202, resto 4, 11 - 4 = 7.
+    assert ie._weighted("10987654", ie._down_to_two(8)) == 202
+
+
+@pytest.mark.parametrize("prefix", ["10", "11", "15", *map(str, range(20, 30))])
+def test_go_accepted_prefixes(prefix):
+    number = ie._fill_go(prefix + "1234560")
+    assert ie.is_valid(number, uf="GO")
+
+
+@pytest.mark.parametrize("prefix", ["00", "06", "12", "14", "16", "19", "30", "99"])
+def test_go_other_prefixes_are_rejected(prefix):
+    number = ie._fill_go(prefix + "1234560")
+    assert not ie.is_valid(number, uf="GO")
+    with pytest.raises(InvalidFormat, match="prefixo que a UF não usa"):
+        ie.validate(number, uf="GO")
+    assert ie.format(number, uf="GO")  # format não confere o prefixo
+
+
+def test_go_remainder_one_inside_the_range_gives_one():
+    # Roteiro da secretaria: resto 1 entre 10103105 e 10119997 dá DV 1; fora
+    # da faixa, DV 0.
+    inside = next(
+        str(n)
+        for n in range(10103105, 10119998)
+        if ie._weighted(str(n), ie._down_to_two(8)) % 11 == 1
+    )
+    outside = next(
+        str(n)
+        for n in range(10120000, 10200000)
+        if ie._weighted(str(n), ie._down_to_two(8)) % 11 == 1
+    )
+    assert ie.is_valid(inside + "1", uf="GO")
+    assert not ie.is_valid(inside + "0", uf="GO")
+    assert ie.is_valid(outside + "0", uf="GO")
+    assert not ie.is_valid(outside + "1", uf="GO")
+
+
+@pytest.mark.parametrize("base", ["10103105", "10119997"])
+def test_go_range_limits_are_inclusive(base):
+    rest = ie._weighted(base, ie._down_to_two(8)) % 11
+    expected = "1" if rest == 1 else ie._zero_if_small(rest)
+    assert ie._fill_go(base + "0") == base + expected
+
+
+def test_go_range_upper_limit_with_remainder_one():
+    # Força o limite: o último número da faixa com resto 1 dá DV 1, e o
+    # primeiro depois dela com resto 1 dá DV 0.
+    last = next(
+        n
+        for n in range(10119997, 10103104, -1)
+        if ie._weighted(str(n), ie._down_to_two(8)) % 11 == 1
+    )
+    assert ie._fill_go(f"{last}0")[8] == "1"
+    first = next(
+        n
+        for n in range(10103105, 10119998)
+        if ie._weighted(str(n), ie._down_to_two(8)) % 11 == 1
+    )
+    assert ie._fill_go(f"{first}0")[8] == "1"
+    before = next(
+        n
+        for n in range(10103104, 10000000, -1)
+        if ie._weighted(str(n), ie._down_to_two(8)) % 11 == 1
+    )
+    assert ie._fill_go(f"{before}0")[8] == "0"
+
+
+@pytest.mark.parametrize(("dv", "valid"), [("0", True), ("1", True), ("2", False)])
+def test_go_11094402_accepts_zero_or_one(dv, valid):
+    assert ie.is_valid("11094402" + dv, uf="GO") is valid
+
+
+def test_pe_worked_examples():
+    # e-Fisco 0321418-40: soma 73, resto 7, DV 4; soma 100, resto 1, DV 0.
+    assert ie._weighted("0321418", ie._down_to_two(7)) == 73
+    assert ie._weighted("03214184", ie._down_to_two(8)) == 100
+    # CACEPE 18.1.001.0000004-9: soma 57, resto 2, 11 - 2 = 9.
+    assert ie._weighted("1810010000004", ie._PE_OLD) == 57
+
+
+def test_pe_old_format_subtracts_ten_above_nine():
+    # 11 - resto: resto 0 dá 11 (DV 1) e resto 1 dá 10 (DV 0).
+    found = {}
+    for n in range(10**6):
+        base = f"{n:013d}"
+        rest = ie._weighted(base, ie._PE_OLD) % 11
+        if rest in (0, 1, 2) and rest not in found:
+            found[rest] = ie._fill_pe(base + "0")[13]
+        if len(found) == 3:
+            break
+    assert found == {0: "1", 1: "0", 2: "9"}
+
+
+@pytest.mark.parametrize(
+    ("uf", "message"),
+    [("BA", "deve ter 8 ou 9 dígitos"), ("PE", "deve ter 9 ou 14 dígitos")],
+)
+def test_two_sizes_in_the_length_message(uf, message):
+    with pytest.raises(InvalidLength, match=message):
+        ie.format("1234567890", uf=uf)
+
+
+@pytest.mark.parametrize(("uf", "size"), [("BA", 9), ("PE", 9)])
+def test_generate_uses_the_current_size(uf, size):
+    assert len(ie.generate(rng=random.Random(7), uf=uf)) == size
+
+
+@given(st.integers(0, 2**32))
+def test_go_generates_only_accepted_prefixes(seed):
+    number = ie.generate(rng=random.Random(seed), uf="GO")
+    assert number[:2] in ie._PREFIXES["GO"]
+
+
+def _ba_reference(base: str) -> str:
+    # Cálculo da BA escrito de outro jeito (laços explícitos), para conferir
+    # _fill_ba: base de 6 (IE de 8 dígitos) ou 7 dígitos (IE de 9).
+    chooser = base[0] if len(base) == 6 else base[1]
+    modulus = 10 if chooser in ("0", "1", "2", "3", "4", "5", "8") else 11
+
+    def dv(digits: str) -> int:
+        total = 0
+        weight = len(digits) + 1
+        for char in digits:
+            total += int(char) * weight
+            weight -= 1
+        rest = total % modulus
+        if rest == 0 or (modulus == 11 and rest == 1):
+            return 0
+        return modulus - rest
+
+    second = dv(base)
+    first = dv(base + str(second))
+    return f"{base}{first}{second}"
+
+
+@given(st.text(alphabet="0123456789", min_size=6, max_size=7))
+def test_ba_matches_an_independent_calculation(base):
+    number = _ba_reference(base)
+    assert ie._fill_ba(base + "00") == number
+    assert ie.is_valid(number, uf="BA")
+
+
+def test_remainder_two_gives_nine():
+    # Resto 2: 11 - 2 = 9 (só resto 0 ou 1 dá DV 0), em SC, CE e GO.
+    base = next(
+        f"{n:08d}"
+        for n in range(10**5)
+        if ie._weighted(f"{n:08d}", ie._down_to_two(8)) % 11 == 2
+    )
+    assert ie._last_digit_mod11(base + "0")[8] == "9"
+
+
+def test_generate_can_draw_zeros():
+    # Os dígitos sorteados vão de 0 a 9 (em PE, os 7 primeiros são sorteados).
+    drawn = {ie.generate(rng=random.Random(seed), uf="PE")[0] for seed in range(200)}
+    assert drawn == set("0123456789")
+
+
+def _mg_reference(base: str) -> str:
+    # Cálculo de MG escrito de outro jeito (algarismos dos produtos via str),
+    # para conferir _fill_mg: base de 11 dígitos (município, número e ordem).
+    spread = base[:3] + "0" + base[3:]
+    products = "".join(str(int(c) * (2 if i % 2 else 1)) for i, c in enumerate(spread))
+    total = sum(int(c) for c in products)
+    first = (10 - total % 10) % 10
+    head = base + str(first)
+    weights = [3, 2, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2]
+    rest = sum(int(c) * w for c, w in zip(head, weights, strict=True)) % 11
+    return head + str(0 if rest < 2 else 11 - rest)
+
+
+@given(st.text(alphabet="0123456789", min_size=11, max_size=11))
+def test_mg_matches_an_independent_calculation(base):
+    number = _mg_reference(base)
+    assert ie._fill_mg(base + "00") == number
+    assert ie.is_valid(number, uf="MG")
