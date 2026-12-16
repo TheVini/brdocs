@@ -26,6 +26,11 @@ def deprecated(*, since: str, removed_in: str, alternative: str) -> Callable[[F]
     Returns:
         Um decorador que emite ``DeprecationWarning`` a cada chamada.
 
+    Note:
+        Complexidade: aplicar o decorador é O(1). Cada chamada da função
+        decorada soma um custo fixo O(1) (um ``warnings.warn``) ao da própria
+        função.
+
     Examples:
         >>> import warnings
         >>> @deprecated(since="0.3.0", removed_in="1.0.0", alternative="novo()")
@@ -74,6 +79,11 @@ def renamed_parameter(
 
     Returns:
         Um decorador que traduz ``old`` para ``new``.
+
+    Note:
+        Complexidade: aplicar o decorador é O(1). Cada chamada soma O(1) de
+        custo fixo (buscas em dicionário), fora o repasse dos argumentos, que é
+        O(k) com k = número de argumentos nomeados.
 
     Examples:
         >>> import warnings

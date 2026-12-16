@@ -7,6 +7,7 @@
 - [ ] Testes cobrindo casos válidos e inválidos (`pytest` passa, cobertura mantida).
 - [ ] Docstring no estilo Google com exemplo rodável (`doctest`) em toda função pública nova.
 - [ ] Comentário citando a fonte oficial de qualquer regra nova.
+- [ ] Complexidade (Big O) de tempo e espaço documentada na docstring (`Note:`) de toda função nova ou alterada.
 - [ ] `ruff check .`, `ruff format --check .`, `mypy` e `pyright` sem erros.
 - [ ] Se mudou a lógica de um documento: `mutmut run` sem sobreviventes novos.
 - [ ] Se mudou a API pública: `tests/test_api.py`, `tests/typing/` e ADR, se for o caso.

@@ -81,6 +81,22 @@ pelo pyright e por `tests/test_api.py`. Ver [ADR 0003](adr/0003-modulo-por-docum
    são equivalentes).
 6. Atualize `README.md` e `CHANGELOG.md`.
 
+## Complexidade algorítmica (Big O)
+
+Cada função tem a análise de tempo e espaço na seção `Note:` da própria
+docstring (ver ADR 0010). Resumo, no pior caso, com n = tamanho da entrada:
+
+| Função | Tempo | Espaço | Por quê |
+|---|---|---|---|
+| `is_valid`, `format` (CPF, CNPJ, CEP) | O(1) | O(1) | `len` é O(1) e recusa entradas acima de 64 caracteres antes de varrê-las (ADR 0008); o cálculo do DV percorre uma quantidade fixa de caracteres. |
+| `cpf.generate`, `cnpj.generate` | O(1) esperado | O(1) | Cada tentativa tem custo fixo; só repete se a base tiver todos os caracteres iguais (10^-8 no CPF, 10^-11 no CNPJ numérico), então o esperado é cerca de 1 tentativa. Sem limite superior no pior caso. |
+| `_utils.only_digits`, `only_alnum` | O(n) | O(n) | Uma passagem da regex, sem retrocesso. Só são chamadas depois da checagem de tamanho, então n <= 64 na prática. |
+| `_deprecation.*` | O(1) por chamada | O(1) | Custo fixo de um `warnings.warn`; o repasse de argumentos é O(k), com k = número de argumentos nomeados. |
+
+Medição (Python 3.10): `cpf.is_valid` leva cerca de 0,24 µs com entradas de
+mil a dez milhões de caracteres, enquanto uma varredura linear (`only_digits`)
+leva 7 µs para mil e 7 ms para um milhão. A diferença é a recusa antecipada.
+
 ## Estratégia de testes
 
 | Camada | Onde | O que garante |
@@ -96,6 +112,7 @@ pelo pyright e por `tests/test_api.py`. Ver [ADR 0003](adr/0003-modulo-por-docum
 | Pacote (integração) | `tests/test_packaging.py` + job `package` | O wheel instalado num ambiente limpo traz `py.typed`, a versão certa e nenhuma dependência. |
 | Segurança | `tests/test_security.py` + job `security` | HTML, quebras de linha, bytes nulos e entradas gigantes são recusados; `pip-audit`, `zizmor` e regras S (bandit) do ruff. |
 | Mutação | `mutmut` (job semanal) | Os testes pegam erros de verdade, não só passam pelas linhas. |
+| Complexidade | `tests/test_complexity.py` | Entradas acima do limite são recusadas sem serem varridas (o custo não cresce com o tamanho da entrada). |
 | Desempenho | `benchmarks/` | Referência para comparar antes e depois de uma mudança. |
 
 ### Resultado dos testes de mutação (2026-12-15, após a revisão de segurança)

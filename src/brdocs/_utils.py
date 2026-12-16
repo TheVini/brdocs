@@ -32,6 +32,12 @@ def only_digits(value: str) -> str:
     Returns:
         Somente os dígitos, na ordem original.
 
+    Note:
+        Complexidade: tempo e espaço O(n), com n = ``len(value)``: uma passagem
+        da expressão regular (sem retrocesso) e a string nova. Os chamadores só
+        a usam depois da checagem de tamanho, então n <= 64 e o custo real é
+        O(1).
+
     Examples:
         >>> only_digits(" 123.456-78 ")
         '12345678'
@@ -47,6 +53,12 @@ def only_alnum(value: str) -> str:
 
     Returns:
         Somente letras (em maiúsculas) e dígitos, na ordem original.
+
+    Note:
+        Complexidade: tempo e espaço O(n), com n = ``len(value)``: uma passagem
+        da expressão regular (sem retrocesso), mais ``upper()``, que também é
+        linear. Os chamadores só a usam depois da checagem de tamanho, então
+        n <= 64 e o custo real é O(1).
 
     Examples:
         >>> only_alnum("12.abc.345/01de-35")
@@ -66,6 +78,12 @@ def is_well_formed(value: str, *, letters: bool = False) -> bool:
         ``True`` se ``value`` tem no máximo ``MAX_INPUT_LENGTH`` caracteres e
         só contém dígitos (e letras, se ``letters``), espaços, ``.``, ``-`` e
         ``/``.
+
+    Note:
+        Complexidade: tempo e espaço O(1) no pior caso. ``len`` é O(1) e recusa
+        entradas acima de ``MAX_INPUT_LENGTH`` sem olhar os caracteres; só então
+        a expressão regular (uma classe de caracteres simples, sem retrocesso)
+        percorre no máximo 64 caracteres.
 
     Examples:
         >>> is_well_formed("158.813.998-03")
@@ -95,6 +113,10 @@ def check_input(value: object, name: str, *, letters: bool = False) -> str:
     Raises:
         TypeError: Se ``value`` não for ``str``.
         ValueError: Se for longo demais ou tiver caracteres não permitidos.
+
+    Note:
+        Complexidade: tempo e espaço O(1) no pior caso, pelo mesmo motivo de
+        ``is_well_formed``: o tamanho é checado antes de qualquer varredura.
 
     Examples:
         >>> check_input("158.813.998-03", "CPF")
@@ -131,6 +153,9 @@ def ensure_str(value: object, name: str) -> str:
 
     Raises:
         TypeError: Se ``value`` não for ``str``.
+
+    Note:
+        Complexidade: tempo e espaço O(1) (uma checagem de tipo).
 
     Examples:
         >>> ensure_str("123", "CPF")

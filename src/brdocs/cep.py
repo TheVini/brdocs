@@ -36,6 +36,10 @@ def is_valid(value: object) -> bool:
     Returns:
         ``True`` se a entrada tem 8 dígitos e não é ``00000-000``.
 
+    Note:
+        Complexidade: tempo e espaço O(1) no pior caso. O tamanho da entrada
+        é limitado a ``MAX_INPUT_LENGTH`` (64) antes de qualquer processamento.
+
     Examples:
         >>> is_valid("01001-000")
         True
@@ -65,6 +69,10 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         ValueError: Se a entrada não tiver exatamente 8 dígitos, tiver
             caracteres além de dígitos, espaços, ``.``, ``-`` e ``/``, ou
             mais de 64 caracteres.
+
+    Note:
+        Complexidade: tempo e espaço O(1) no pior caso. O tamanho da entrada
+        é limitado a ``MAX_INPUT_LENGTH`` (64) antes de qualquer processamento.
 
     Examples:
         >>> format("01001000")
