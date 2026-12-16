@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import re
 
+from .exceptions import InvalidFormat, InvalidLength
+
 # Usamos classes explícitas [0-9] e [A-Za-z] em vez de \d e \w porque, em
 # Python, \d também casa dígitos Unicode de outros alfabetos (ex.: "٣").
 # Documentos brasileiros só usam dígitos e letras ASCII.
@@ -112,7 +114,8 @@ def check_input(value: object, name: str, *, letters: bool = False) -> str:
 
     Raises:
         TypeError: Se ``value`` não for ``str``.
-        ValueError: Se for longo demais ou tiver caracteres não permitidos.
+        InvalidLength: Se for longo demais (é um ``ValueError``).
+        InvalidFormat: Se tiver caracteres não permitidos (é um ``ValueError``).
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso, pelo mesmo motivo de
@@ -124,17 +127,17 @@ def check_input(value: object, name: str, *, letters: bool = False) -> str:
         >>> check_input("CPF: 158.813.998-03", "CPF")
         Traceback (most recent call last):
             ...
-        ValueError: CPF contém caracteres não permitidos; use só dígitos, espaços, '.', '-' e '/'.
+        brdocs.exceptions.InvalidFormat: CPF contém caracteres não permitidos; use só dígitos, espaços, '.', '-' e '/'.
     """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     text = ensure_str(value, name)
     if len(text) > MAX_INPUT_LENGTH:
-        raise ValueError(
+        raise InvalidLength(
             f"{name} longo demais: a entrada pode ter no máximo "
             f"{MAX_INPUT_LENGTH} caracteres."
         )
     if not is_well_formed(text, letters=letters):
         allowed = "letras, dígitos" if letters else "dígitos"
-        raise ValueError(
+        raise InvalidFormat(
             f"{name} contém caracteres não permitidos; use só {allowed}, "
             "espaços, '.', '-' e '/'."
         )

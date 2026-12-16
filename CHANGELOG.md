@@ -22,6 +22,16 @@ formato.
 
 - Site de documentação em <https://thevini.github.io/brdocs/>, com guia de
   uso, exemplos, o passo a passo de cada algoritmo e a referência da API.
+- `cpf.validate`, `cnpj.validate` e `cep.validate`: devolvem o número sem
+  máscara ou lançam `InvalidLength`, `InvalidFormat` ou `InvalidChecksum`
+  (novo módulo `brdocs.exceptions`, todas subclasses de `ValueError`), para
+  mostrar o motivo da invalidez. As mensagens nunca repetem o valor recebido.
+
+### Alterado
+
+- `format` (e a checagem de entrada) agora lança `InvalidLength` ou
+  `InvalidFormat`, subclasses de `ValueError`. Quem captura `ValueError`
+  continua funcionando e as mensagens são as mesmas.
 
 ### Removido
 
