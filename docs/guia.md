@@ -169,6 +169,28 @@ placa.generate(masked=True, mercosul=False)  # ex.: 'DKQ-8139'
     com o de uma pessoa ou empresa real. O gerador não é criptograficamente
     seguro (e não precisa ser).
 
+### Nomes fictícios
+
+Para montar uma pessoa de teste completa, `brdocs.nome` sorteia nomes entre os
+mais comuns do Censo 2022 do IBGE. Escolha quantos nomes e sobrenomes quiser
+(de 1 a 200 cada), o sexo e se quer partículas como "dos Santos":
+
+```python
+import random
+
+from brdocs import cpf, nome
+
+rng = random.Random(2026)
+pessoa = {
+    "nome": nome.full_name(first_names=2, surnames=3, sex="F", rng=rng),
+    "cpf": cpf.generate(masked=True, rng=rng),
+}
+nome.last_name(particles=False)  # ex.: 'Santos'
+```
+
+Nome não é documento: o módulo não valida nem formata nomes. A fonte e o que
+foi escrito de memória estão em [Nomes fictícios](algoritmos/nome.md).
+
 ## Converter placas: `to_mercosul` e `to_old`
 
 Na troca da placa antiga pela Mercosul, o 5º caractere passa de número para
