@@ -27,6 +27,10 @@ cnpj.is_valid("88.447.294/0557-13")  # True, numérico
 cep.is_valid("01001-000")  # True (só o formato)
 ```
 
+Se algum sistema seu ainda guarda o CNPJ como número, use
+`cnpj.is_valid(valor, alphanumeric=False)` para recusar os CNPJs com letras
+até concluir a migração.
+
 ### Entrada estrita
 
 A entrada pode ter só dígitos (e letras, no CNPJ), espaços, `.`, `-` e `/`,
@@ -53,19 +57,56 @@ cnpj.format("12abc34501de35")  # '12.ABC.345/01DE-35'
 cep.format("01001000")  # '01001-000'
 ```
 
+!!! warning "CNPJ com letra nos dígitos verificadores"
+    Os 2 últimos caracteres do CNPJ são sempre números. Se vierem letras,
+    `cnpj.format` emite `DeprecationWarning` (desde a 0.3.0) e passará a
+    lançar `ValueError` na 0.4.0. Valide com `cnpj.is_valid` antes de formatar.
+
 Erros de uso lançam exceções com mensagens claras, que nunca repetem o valor
 recebido (para não vazar dados pessoais em logs):
 
 | Situação | Exceção | Mensagem |
 |---|---|---|
-| Tamanho errado | `ValueError` | `CPF deve ter 11 dígitos, mas a entrada tem 3.` |
-| Caractere não permitido | `ValueError` | `CPF contém caracteres não permitidos; ...` |
-| Mais de 64 caracteres | `ValueError` | `CPF longo demais: ...` |
+| Tamanho errado | `InvalidLength` (um `ValueError`) | `CPF deve ter 11 dígitos, mas a entrada tem 3.` |
+| Caractere não permitido | `InvalidFormat` (um `ValueError`) | `CPF contém caracteres não permitidos; ...` |
+| Mais de 64 caracteres | `InvalidLength` (um `ValueError`) | `CPF longo demais: ...` |
 | Não é `str` | `TypeError` | `CPF deve ser informado como str, não int` |
 
 !!! note
     O texto exato das mensagens pode mudar entre versões. No seu código,
     trate o **tipo** da exceção, não a mensagem.
+
+## Saber o motivo: `validate`
+
+`is_valid` só diz sim ou não. Para mostrar uma mensagem melhor num formulário,
+use `validate`: ele devolve o número sem máscara, pronto para guardar, ou lança
+uma exceção que explica o problema.
+
+```python
+from brdocs import cpf
+from brdocs.exceptions import InvalidChecksum, InvalidFormat, InvalidLength
+
+try:
+    guardar = cpf.validate("158.813.998-04")
+except InvalidLength:
+    mensagem = "Faltam ou sobram dígitos."
+except InvalidChecksum:
+    mensagem = "Algum dígito está errado."
+except InvalidFormat:
+    mensagem = "Use só números, pontos e traço."
+```
+
+| Exceção | Quando |
+|---|---|
+| `InvalidLength` | Quantidade de dígitos errada, ou mais de 64 caracteres. |
+| `InvalidFormat` | Caractere não permitido, dígitos todos iguais, `00000-000` ou letra nos dígitos verificadores do CNPJ. |
+| `InvalidChecksum` | O formato está certo, mas os dígitos verificadores não conferem. |
+
+Todas herdam de `brdocs.exceptions.ValidationError`, que é um `ValueError`:
+`except ValueError` continua pegando todas. Como em `format`, o valor recebido
+nunca aparece na mensagem, e uma entrada que não seja `str` lança `TypeError`.
+`validate` e `is_valid` sempre concordam: `validate` lança se e somente se
+`is_valid` devolve `False`.
 
 ## Gerar dados de teste: `generate`
 

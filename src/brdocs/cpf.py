@@ -22,8 +22,9 @@ from __future__ import annotations
 import random
 
 from ._utils import check_input, is_well_formed, only_digits
+from .exceptions import InvalidChecksum, InvalidFormat, InvalidLength
 
-__all__ = ["format", "generate", "is_valid"]
+__all__ = ["format", "generate", "is_valid", "validate"]
 
 _LENGTH = 11
 
@@ -37,6 +38,63 @@ def _check_digit(digits: str) -> str:
     total = sum(int(d) * w for d, w in zip(digits, weights, strict=True))
     rest = (total * 10) % 11
     return str(0 if rest == 10 else rest)
+
+
+def _digits(value: str) -> str:
+    # Parte comum de format e validate: confere tipo, tamanho e caracteres
+    # (ADR 0008) e a quantidade de dígitos.
+    digits = only_digits(check_input(value, "CPF"))
+    if len(digits) != _LENGTH:
+        # A mensagem não repete o valor recebido para não vazar dados
+        # pessoais em logs (LGPD).
+        raise InvalidLength(
+            f"CPF deve ter {_LENGTH} dígitos, mas a entrada tem {len(digits)}."
+        )
+    return digits
+
+
+def validate(value: str) -> str:
+    """Confere o CPF e diz o motivo se for inválido.
+
+    Faz as mesmas checagens de :func:`is_valid`, mas em vez de ``False``
+    lança uma exceção que explica o problema, útil para mostrar uma mensagem
+    melhor ao usuário. As mensagens nunca repetem o valor recebido.
+
+    Args:
+        value: CPF com ou sem máscara.
+
+    Returns:
+        Os 11 dígitos do CPF, sem máscara (a forma que se guarda no banco).
+
+    Raises:
+        TypeError: Se ``value`` não for ``str``.
+        InvalidFormat: Se tiver caracteres não permitidos, mais de 64
+            caracteres ou todos os dígitos iguais.
+        InvalidLength: Se não tiver exatamente 11 dígitos.
+        InvalidChecksum: Se os dígitos verificadores não conferirem.
+
+    Note:
+        Complexidade: tempo e espaço O(1) no pior caso, pelo mesmo motivo de
+        :func:`is_valid`: o tamanho é limitado a ``MAX_INPUT_LENGTH`` (64)
+        antes de qualquer varredura e o cálculo dos dígitos percorre uma
+        quantidade fixa de caracteres.
+
+    Examples:
+        >>> validate("158.813.998-03")
+        '15881399803'
+        >>> validate("158.813.998-04")
+        Traceback (most recent call last):
+            ...
+        brdocs.exceptions.InvalidChecksum: CPF com dígito verificador incorreto.
+    """
+    digits = _digits(value)
+    if digits == digits[0] * _LENGTH:
+        raise InvalidFormat("CPF inválido: todos os dígitos são iguais.")
+    first = _check_digit(digits[:9])
+    second = _check_digit(digits[:9] + first)
+    if digits[9:] != first + second:
+        raise InvalidChecksum("CPF com dígito verificador incorreto.")
+    return digits
 
 
 def is_valid(value: object) -> bool:
@@ -101,7 +159,9 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         TypeError: Se ``value`` não for ``str``.
         ValueError: Se a entrada não tiver exatamente 11 dígitos, tiver
             caracteres além de dígitos, espaços, ``.``, ``-`` e ``/``, ou
-            mais de 64 caracteres.
+            mais de 64 caracteres. Na prática é uma subclasse
+            (:class:`~brdocs.exceptions.InvalidLength` ou
+            :class:`~brdocs.exceptions.InvalidFormat`).
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso. O tamanho da entrada
@@ -115,15 +175,9 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         >>> format("123")
         Traceback (most recent call last):
             ...
-        ValueError: CPF deve ter 11 dígitos, mas a entrada tem 3.
+        brdocs.exceptions.InvalidLength: CPF deve ter 11 dígitos, mas a entrada tem 3.
     """
-    digits = only_digits(check_input(value, "CPF"))
-    if len(digits) != _LENGTH:
-        # A mensagem não repete o valor recebido para não vazar dados
-        # pessoais em logs (LGPD).
-        raise ValueError(
-            f"CPF deve ter {_LENGTH} dígitos, mas a entrada tem {len(digits)}."
-        )
+    digits = _digits(value)
     return f"{digits[:3]}.{digits[3:6]}.{digits[6:9]}-{digits[9:]}"
 
 

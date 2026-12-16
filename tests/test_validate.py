@@ -1,0 +1,187 @@
+"""Testes de ``validate`` e das exceções que explicam a invalidez (ADR 0012)."""
+
+import random
+
+import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
+
+import brdocs
+from brdocs import cep, cnpj, cpf
+from brdocs._utils import MAX_INPUT_LENGTH
+from brdocs.exceptions import (
+    InvalidChecksum,
+    InvalidFormat,
+    InvalidLength,
+    ValidationError,
+)
+
+# Números gerados pela própria biblioteca (nada de dados reais, LGPD).
+CPF = cpf.generate(rng=random.Random(2026))
+CNPJ = cnpj.generate(alphanumeric=True, rng=random.Random(7))
+CEP = "01001000"
+DOCS = {cpf: CPF, cnpj: CNPJ, cep: CEP}
+ids = [m.__name__ for m in DOCS]
+
+
+def with_wrong_check_digit(number: str) -> str:
+    """Troca o último dígito por outro, o que sempre quebra o DV."""
+    return number[:-1] + str((int(number[-1]) + 1) % 10)
+
+
+def test_hierarchy():
+    for error in (InvalidFormat, InvalidLength, InvalidChecksum):
+        assert issubclass(error, ValidationError)
+    # Quem já usa `except ValueError` continua pegando tudo.
+    assert issubclass(ValidationError, ValueError)
+
+
+@pytest.mark.parametrize("doc", DOCS, ids=ids)
+def test_returns_compact_form(doc):
+    number = DOCS[doc]
+    assert doc.validate(number) == number
+    assert doc.validate(doc.format(number)) == number
+
+
+def test_cnpj_returns_uppercase():
+    assert cnpj.validate("12.abc.345/01de-35") == "12ABC34501DE35"
+
+
+def test_cep_has_no_checksum_but_rejects_zeros():
+    with pytest.raises(InvalidFormat, match="faixa de CEP"):
+        cep.validate("00000-000")
+
+
+@pytest.mark.parametrize("doc", DOCS, ids=ids)
+@pytest.mark.parametrize("value", ["", "1", "123"])
+def test_wrong_length(doc, value):
+    with pytest.raises(InvalidLength, match="mas a entrada tem"):
+        doc.validate(value)
+
+
+@pytest.mark.parametrize("doc", [cpf, cnpj], ids=["cpf", "cnpj"])
+def test_wrong_check_digit(doc):
+    with pytest.raises(InvalidChecksum, match="dígito verificador incorreto"):
+        doc.validate(with_wrong_check_digit(DOCS[doc]))
+
+
+@pytest.mark.parametrize(
+    ("doc", "value", "message"),
+    [
+        (cpf, "11111111111", "todos os dígitos são iguais"),
+        (cpf, "00000000000", "todos os dígitos são iguais"),
+        (cnpj, "00000000000000", "todos os caracteres são iguais"),
+        (cnpj, "GMX1TF3A7NUFA1", "devem ser números"),
+        (cnpj, "gmx1tf3a7nuf1a", "devem ser números"),
+    ],
+)
+def test_invalid_format(doc, value, message):
+    with pytest.raises(InvalidFormat, match=message):
+        doc.validate(value)
+
+
+@pytest.mark.parametrize("doc", DOCS, ids=ids)
+@pytest.mark.parametrize("template", ["<b>{}</b>", "CPF: {}", "{}\n", "{}\x00", "{}٣"])
+def test_unexpected_characters(doc, template):
+    with pytest.raises(InvalidFormat, match="caracteres não permitidos"):
+        doc.validate(template.format(DOCS[doc]))
+
+
+@pytest.mark.parametrize("doc", DOCS, ids=ids)
+def test_too_long_is_a_length_error(doc):
+    with pytest.raises(InvalidLength, match="longo demais"):
+        doc.validate("1" * (MAX_INPUT_LENGTH + 1))
+
+
+@pytest.mark.parametrize("doc", DOCS, ids=ids)
+@pytest.mark.parametrize("value", [None, 0, b"", [], object()])
+def test_type_error(doc, value):
+    with pytest.raises(TypeError, match=r"deve ser informado como str, não"):
+        doc.validate(value)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("doc", DOCS, ids=ids)
+def test_format_errors_are_specific_but_still_value_errors(doc):
+    with pytest.raises(InvalidLength):
+        doc.format("1")
+    with pytest.raises(InvalidFormat):
+        doc.format("<b>1</b>")
+    with pytest.raises(ValueError):
+        doc.format("1")
+
+
+# Valores inválidos de cada documento; nenhum deles aparece nas mensagens fixas.
+BAD_VALUES = {
+    cpf: ["<b>SEGREDO</b>", "7" * 11, "5" * 65, with_wrong_check_digit(CPF)],
+    cnpj: [
+        "<b>SEGREDO</b>",
+        "7" * 14,
+        "5" * 65,
+        "GMX1TF3A7NUFA1",
+        with_wrong_check_digit(CNPJ),
+    ],
+    cep: ["<b>SEGREDO</b>", "5" * 65, "123456789", "0" * 8],
+}
+
+
+@pytest.mark.parametrize("doc", DOCS, ids=ids)
+def test_messages_never_repeat_the_value(doc):
+    for value in BAD_VALUES[doc]:
+        with pytest.raises(ValidationError) as caught:
+            doc.validate(value)
+        message = str(caught.value)
+        assert value not in message
+        assert value.strip("<b>/") not in message
+
+
+# Alfabeto pequeno e cheio de armadilhas: dígitos, letras, máscara, Unicode.
+TRICKY = "0123456789aAbBzZ .-/\t\u00a0\n<>٣²"
+
+
+@pytest.mark.parametrize("doc", DOCS, ids=ids)
+@settings(max_examples=300)
+@given(st.text(alphabet=TRICKY, max_size=70))
+def test_validate_agrees_with_is_valid_on_noise(doc, value):
+    try:
+        doc.validate(value)
+    except ValidationError:
+        assert not doc.is_valid(value)
+    else:
+        assert doc.is_valid(value)
+
+
+@pytest.mark.parametrize("doc", DOCS, ids=ids)
+@settings(max_examples=300)
+@given(st.integers(0, 2**32), st.integers(0, 13), st.sampled_from("0159AZ"))
+def test_validate_agrees_with_is_valid_near_valid_numbers(doc, seed, pos, char):
+    # Números válidos com um caractere trocado: o caso que mais interessa.
+    rng = random.Random(seed)
+    number = (
+        cnpj.generate(alphanumeric=True, rng=rng)
+        if doc is cnpj
+        else cpf.generate(rng=rng)
+        if doc is cpf
+        else "".join(rng.choice("0123456789") for _ in range(8))
+    )
+    pos %= len(number)
+    mutated = number[:pos] + char + number[pos + 1 :]
+    try:
+        doc.validate(mutated)
+    except ValidationError:
+        assert not doc.is_valid(mutated)
+    else:
+        assert doc.is_valid(mutated)
+
+
+@pytest.mark.parametrize("doc", DOCS, ids=ids)
+@given(st.integers(0, 2**32))
+def test_generated_numbers_validate(doc, seed):
+    rng = random.Random(seed)
+    if doc is cep:
+        return  # CEP não tem gerador
+    number = cnpj.generate(True, rng=rng) if doc is cnpj else cpf.generate(rng=rng)
+    assert doc.validate(number) == number
+
+
+def test_exceptions_module_is_exported():
+    assert brdocs.exceptions.ValidationError is ValidationError

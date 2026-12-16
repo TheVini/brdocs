@@ -23,10 +23,12 @@ Examples:
 from __future__ import annotations
 
 import random
+import warnings
 
 from ._utils import check_input, is_well_formed, only_alnum
+from .exceptions import InvalidChecksum, InvalidFormat, InvalidLength
 
-__all__ = ["format", "generate", "is_valid"]
+__all__ = ["format", "generate", "is_valid", "validate"]
 
 _LENGTH = 14
 _BASE_LENGTH = 12
@@ -53,7 +55,69 @@ def _check_digit(chars: str, weights: tuple[int, ...]) -> str:
     return str(0 if rest < 2 else 11 - rest)
 
 
-def is_valid(value: object) -> bool:
+def _compact(value: str) -> str:
+    # Parte comum de format e validate: confere tipo, tamanho e caracteres
+    # (ADR 0008) e a quantidade de caracteres. Devolve em maiúsculas.
+    c = only_alnum(check_input(value, "CNPJ", letters=True))
+    if len(c) != _LENGTH:
+        raise InvalidLength(
+            f"CNPJ deve ter {_LENGTH} caracteres, mas a entrada tem {len(c)}."
+        )
+    return c
+
+
+def validate(value: str) -> str:
+    """Confere o CNPJ, numérico ou alfanumérico, e diz o motivo se for inválido.
+
+    Faz as mesmas checagens de :func:`is_valid`, mas em vez de ``False``
+    lança uma exceção que explica o problema, útil para mostrar uma mensagem
+    melhor ao usuário. As mensagens nunca repetem o valor recebido.
+
+    Args:
+        value: CNPJ com ou sem máscara, com letras maiúsculas ou minúsculas.
+
+    Returns:
+        Os 14 caracteres do CNPJ, sem máscara e em maiúsculas (a forma que se
+        guarda no banco).
+
+    Raises:
+        TypeError: Se ``value`` não for ``str``.
+        InvalidFormat: Se tiver caracteres não permitidos, mais de 64
+            caracteres, letras nos 2 dígitos verificadores ou todos os
+            caracteres iguais.
+        InvalidLength: Se não tiver exatamente 14 letras ou dígitos.
+        InvalidChecksum: Se os dígitos verificadores não conferirem.
+
+    Note:
+        Complexidade: tempo e espaço O(1) no pior caso, pelo mesmo motivo de
+        :func:`is_valid`: o tamanho é limitado a ``MAX_INPUT_LENGTH`` (64)
+        antes de qualquer varredura e o cálculo dos dígitos percorre uma
+        quantidade fixa de caracteres.
+
+    Examples:
+        >>> validate("12.abc.345/01de-35")
+        '12ABC34501DE35'
+        >>> validate("12.ABC.345/01DE-36")
+        Traceback (most recent call last):
+            ...
+        brdocs.exceptions.InvalidChecksum: CNPJ com dígito verificador incorreto.
+    """
+    chars = _compact(value)
+    if not chars[_BASE_LENGTH:].isdigit():
+        raise InvalidFormat(
+            "CNPJ inválido: os 2 últimos caracteres (dígitos verificadores) "
+            "devem ser números."
+        )
+    if chars == chars[0] * _LENGTH:
+        raise InvalidFormat("CNPJ inválido: todos os caracteres são iguais.")
+    first = _check_digit(chars[:_BASE_LENGTH], _FIRST_WEIGHTS)
+    second = _check_digit(chars[:_BASE_LENGTH] + first, _SECOND_WEIGHTS)
+    if chars[_BASE_LENGTH:] != first + second:
+        raise InvalidChecksum("CNPJ com dígito verificador incorreto.")
+    return chars
+
+
+def is_valid(value: object, *, alphanumeric: bool = True) -> bool:
     """Diz se o CNPJ, numérico ou alfanumérico, é válido.
 
     Aceita o número com ou sem máscara, com espaços e com letras minúsculas.
@@ -64,6 +128,10 @@ def is_valid(value: object) -> bool:
     Args:
         value: CNPJ, por exemplo ``"12.ABC.345/01DE-35"`` ou
             ``"88447294055713"``.
+        alphanumeric: Se ``False``, recusa CNPJs com letras e aceita só o
+            formato numérico. Útil enquanto algum sistema seu ainda guarda o
+            CNPJ como número (colunas inteiras, máscaras só de dígitos). O
+            padrão ``True`` aceita os dois formatos, como sempre.
 
     Returns:
         ``True`` se o CNPJ tem 14 caracteres, os 2 últimos são dígitos e os
@@ -86,8 +154,14 @@ def is_valid(value: object) -> bool:
         False
         >>> is_valid(88447294055713)  # int, não str
         False
+        >>> is_valid("12.ABC.345/01DE-35", alphanumeric=False)  # tem letras
+        False
+        >>> is_valid("88.447.294/0557-13", alphanumeric=False)
+        True
     """
-    if not isinstance(value, str) or not is_well_formed(value, letters=True):
+    # Com alphanumeric=False a checagem de entrada nem aceita letras, então um
+    # CNPJ com letra é recusado antes de qualquer cálculo (mesmo custo O(1)).
+    if not isinstance(value, str) or not is_well_formed(value, letters=alphanumeric):
         return False
     chars = only_alnum(value)
     if len(chars) != _LENGTH or not chars[_BASE_LENGTH:].isdigit():
@@ -108,6 +182,11 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
     confere os dígitos verificadores. Use :func:`is_valid` antes se precisar
     dessa garantia.
 
+    Descontinuado desde a 0.3.0: se os 2 últimos caracteres (os dígitos
+    verificadores) não forem números, a função emite ``DeprecationWarning``,
+    porque o resultado nunca pode ser um CNPJ. A partir da 0.4.0 ela lançará
+    ``ValueError`` nesse caso.
+
     Args:
         value: CNPJ numérico ou alfanumérico, com ou sem máscara.
 
@@ -118,7 +197,9 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         TypeError: Se ``value`` não for ``str``.
         ValueError: Se a entrada não tiver exatamente 14 letras ou dígitos,
             tiver outros caracteres além de espaços, ``.``, ``-`` e ``/``, ou
-            mais de 64 caracteres.
+            mais de 64 caracteres. Na prática é uma subclasse
+            (:class:`~brdocs.exceptions.InvalidLength` ou
+            :class:`~brdocs.exceptions.InvalidFormat`).
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso. O tamanho da entrada
@@ -132,12 +213,20 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         >>> format("123")
         Traceback (most recent call last):
             ...
-        ValueError: CNPJ deve ter 14 caracteres, mas a entrada tem 3.
-    """
-    c = only_alnum(check_input(value, "CNPJ", letters=True))
-    if len(c) != _LENGTH:
-        raise ValueError(
-            f"CNPJ deve ter {_LENGTH} caracteres, mas a entrada tem {len(c)}."
+        brdocs.exceptions.InvalidLength: CNPJ deve ter 14 caracteres, mas a entrada tem 3.
+    """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
+    c = _compact(value)
+    # Receita e Serpro: os 2 dígitos verificadores são sempre numéricos. Com
+    # letra neles, o texto formatado pareceria um CNPJ, mas nunca é um.
+    # Descontinuação antes de lançar erro, como manda o VERSIONAMENTO.md.
+    # Inspirado no validate-docbr #37/#69 (máscara que devolve lixo).
+    if not c[_BASE_LENGTH:].isdigit():
+        warnings.warn(
+            "format() com letras nos 2 últimos caracteres (dígitos "
+            "verificadores) está descontinuado desde a 0.3.0 e passará a "
+            "lançar ValueError na 0.4.0. Use is_valid() antes de formatar.",
+            DeprecationWarning,
+            stacklevel=2,
         )
     return f"{c[:2]}.{c[2:5]}.{c[5:8]}/{c[8:12]}-{c[12:]}"
 
