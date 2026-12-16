@@ -22,6 +22,10 @@ formato.
 
 - Site de documentação em <https://thevini.github.io/brdocs/>, com guia de
   uso, exemplos, o passo a passo de cada algoritmo e a referência da API.
+- `cnpj.is_valid(valor, *, alphanumeric=True)`: com `alphanumeric=False`,
+  recusa CNPJs com letras. Serve para sistemas que ainda guardam o CNPJ como
+  número durante a migração para o formato alfanumérico. O padrão aceita os
+  dois formatos, como antes.
 - `cpf.validate`, `cnpj.validate` e `cep.validate`: devolvem o número sem
   máscara ou lançam `InvalidLength`, `InvalidFormat` ou `InvalidChecksum`
   (novo módulo `brdocs.exceptions`, todas subclasses de `ValueError`), para

@@ -37,7 +37,7 @@ cep.format("01001000")  # '01001-000'
 |---|:-:|:-:|:-:|---|
 | CPF | ✅ | ✅ | ✅ | Rejeita sequências repetidas (`111.111.111-11`). |
 | CNPJ numérico | ✅ | ✅ | ✅ | |
-| CNPJ alfanumérico | ✅ | ✅ | ✅ `alphanumeric=True` | Regra da IN RFB 2.229/2024. |
+| CNPJ alfanumérico | ✅ | ✅ | ✅ `alphanumeric=True` | Regra da IN RFB 2.229/2024. `is_valid(x, alphanumeric=False)` recusa letras (sistemas ainda numéricos). |
 | CEP | ✅ (só formato) | ✅ | | Não confirma se o CEP existe. |
 
 ## Como a API se comporta

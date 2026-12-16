@@ -23,6 +23,7 @@ masked: str = cnpj.format("12abc34501de35")
 compact: str = cpf.validate("158.813.998-03")
 error_type: type[ValueError] = ValidationError
 checksum_type: type[ValidationError] = InvalidChecksum
+only_numeric: bool = cnpj.is_valid("88.447.294/0557-13", alphanumeric=False)
 generated: str = cnpj.generate(alphanumeric=True, masked=True, rng=random.Random(1))
 
 # Usos errados que o type checker precisa rejeitar.
