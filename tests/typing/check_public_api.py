@@ -20,6 +20,7 @@ from brdocs import (
     cpf,
     ddi,
     inscricao_estadual,
+    nome,
     pis,
     pix_aleatoria,
     placa,
@@ -71,6 +72,9 @@ ie_masked: str = inscricao_estadual.format("110042490114", uf="SP")
 ie_ufs: tuple[str, ...] = inscricao_estadual.SUPPORTED_UFS
 ddi_ok: bool = ddi.is_valid("55")
 ddi_countries: tuple[str, ...] = ddi.countries("1")
+person: str = nome.full_name(first_names=2, surnames=3, sex="F", rng=random.Random(1))
+given: str = nome.first_name(sex="M")
+family: str = nome.last_name(particles=False)
 
 # Usos errados que o type checker precisa rejeitar.
 not_a_str: int = cpf.format("15881399803")  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
@@ -82,3 +86,16 @@ def ie_needs_a_uf() -> bool:
 
 
 cep_cannot_generate: GeneratableDocument = cep  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
+
+
+def name_sex_is_checked() -> str:
+    # Nunca chamada: o sexo só aceita "F", "M" ou None.
+    return nome.first_name(sex="X")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
+
+
+def name_params_are_keyword_only() -> str:
+    # Nunca chamada: os parâmetros de nome são só por nome (ADR 0018).
+    return nome.full_name(2)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue, reportUnknownVariableType]
+
+
+name_is_not_a_document: Document = nome  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
