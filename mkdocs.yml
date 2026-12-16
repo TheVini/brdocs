@@ -50,6 +50,7 @@ nav:
       - Placa: algoritmos/placa.md
       - RENAVAM: algoritmos/renavam.md
       - CNH: algoritmos/cnh.md
+      - Título de eleitor: algoritmos/titulo_eleitor.md
   - Referência da API: referencia.md
   - Projeto:
       - Versionamento: projeto/versionamento.md

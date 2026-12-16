@@ -4,7 +4,7 @@ Todo documento é um módulo com a mesma API: `is_valid`, `format` e, quando
 faz sentido, `generate`.
 
 ```python
-from brdocs import cep, cnh, cnpj, cpf, pis, placa, renavam
+from brdocs import cep, cnh, cnpj, cpf, pis, placa, renavam, titulo_eleitor
 ```
 
 ## Validar: `is_valid`
@@ -35,6 +35,8 @@ renavam.is_valid("52601815907")  # True
 renavam.is_valid("609142720".zfill(11))  # True: código antigo, de 9 dígitos
 
 cnh.is_valid("158 813 998 30")  # True (número de registro da CNH)
+
+titulo_eleitor.is_valid("6908 4709 2828")  # True (título de eleitor)
 ```
 
 Se algum sistema seu ainda guarda o CNPJ como número, use
