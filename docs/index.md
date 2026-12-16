@@ -39,6 +39,12 @@ cep.format("01001000")  # '01001-000'
 | Chave Pix aleatória | ✅ (só formato) | ✅ | ✅ | UUID do DICT, formato do Banco Central (ver [como funciona](algoritmos/pix_aleatoria.md)). Só esta chave: as outras têm módulo próprio ou não têm regra única. |
 | Inscrição estadual (SP, MG, RJ, PR, RS) | ✅ | ✅ | ✅ | A UF é obrigatória (`uf="SP"`); as outras UFs entram aos poucos. Regras do Sintegra, com lacunas sinalizadas (ver [como funciona](algoritmos/inscricao_estadual.md)). |
 
+## Dados de referência
+
+- **Meses:** `meses.name("March")` dá `'março'`, `meses.abbreviation(9, lang="en")`
+  dá `'Sep'`. Aceita número, nome ou abreviação em português ou inglês (ver o
+  [guia](guia.md#meses-portugues-e-ingles)).
+
 ## Por que usar
 
 - **Zero dependências:** instalar o `brdocs` não traz nenhum outro pacote.

@@ -19,6 +19,7 @@ from brdocs import (
     cns,
     cpf,
     inscricao_estadual,
+    meses,
     pis,
     pix_aleatoria,
     placa,
@@ -68,6 +69,12 @@ old_plate: str = placa.generate(mercosul=False)
 ie_ok: bool = inscricao_estadual.is_valid("110.042.490.114", uf="SP")
 ie_masked: str = inscricao_estadual.format("110042490114", uf="SP")
 ie_ufs: tuple[str, ...] = inscricao_estadual.SUPPORTED_UFS
+month_pt: str = meses.name("March")
+month_en: str = meses.name(3, lang="en")
+month_abbr: str = meses.abbreviation("set", lang="en", abnt=True)
+month_number: int = meses.number("dez.")
+month_ok: bool = meses.is_valid("fev")
+month_lang: meses.Language = "pt"
 
 # Usos errados que o type checker precisa rejeitar.
 not_a_str: int = cpf.format("15881399803")  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
@@ -79,3 +86,8 @@ def ie_needs_a_uf() -> bool:
 
 
 cep_cannot_generate: GeneratableDocument = cep  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
+
+
+def month_language_is_checked() -> str:
+    # Nunca chamada: só o type checker olha. Só "pt" e "en" valem.
+    return meses.name(1, lang="es")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]

@@ -233,6 +233,47 @@ cnpj.is_valid(str(2931375858480).zfill(14))  # True: '02931375858480'
     número errado em um válido por coincidência. Prefira corrigir a leitura
     dos dados a consertar depois.
 
+## Meses: português e inglês {#meses-portugues-e-ingles}
+
+O módulo `meses` traduz o nome do mês entre português e inglês e dá a
+abreviação. Aceita o número, o nome ou a abreviação, nos dois idiomas, sem
+diferenciar maiúsculas e com ou sem acento.
+
+```python
+from brdocs import meses
+
+meses.name("March")  # 'março'
+meses.name("marco", lang="en")  # 'March'
+meses.abbreviation("setembro")  # 'set'
+meses.abbreviation(9, lang="en")  # 'Sep'
+meses.abbreviation(
+    "maio", abnt=True
+)  # 'maio' (ABNT NBR 6023: jan., fev., ..., maio, ...)
+meses.number("Dec.")  # 12
+meses.is_valid("fevereiro de 2026")  # False
+```
+
+| Nº | Português | Inglês | Abrev. pt | Abrev. en | ABNT pt | ABNT en |
+|--:|---|---|---|---|---|---|
+| 1 | janeiro | January | jan | Jan | jan. | Jan. |
+| 2 | fevereiro | February | fev | Feb | fev. | Feb. |
+| 3 | março | March | mar | Mar | mar. | Mar. |
+| 4 | abril | April | abr | Apr | abr. | Apr. |
+| 5 | maio | May | mai | May | maio | May |
+| 6 | junho | June | jun | Jun | jun. | June |
+| 7 | julho | July | jul | Jul | jul. | July |
+| 8 | agosto | August | ago | Aug | ago. | Aug. |
+| 9 | setembro | September | set | Sep | set. | Sept. |
+| 10 | outubro | October | out | Oct | out. | Oct. |
+| 11 | novembro | November | nov | Nov | nov. | Nov. |
+| 12 | dezembro | December | dez | Dec | dez. | Dec. |
+
+As abreviações de três letras seguem o uso comum (o `%b` do `strftime`); as
+da ABNT vêm do Anexo A da NBR 6023:2025, que é paga: o português foi
+conferido numa cópia publicada por uma universidade, mas parte do inglês
+(`Jan.`, `May`, `June`, `July`, `Oct.`, `Dec.`) foi escrita **de memória**. Um mês não reconhecido lança
+`ValueError` (na prática `InvalidFormat`), sem repetir o valor na mensagem.
+
 ## Limitações
 
 - **CEP:** só o formato. Saber se o CEP existe exige consultar os Correios ou
