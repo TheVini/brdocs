@@ -179,6 +179,24 @@ class TestCNPJ:
         with pytest.raises(TypeError, match=r"^CNPJ deve ser .* str, não NoneType$"):
             cnpj.format(None)  # type: ignore[arg-type]
 
+    @pytest.mark.parametrize(
+        "value", ["GMX1TF3A7NUFA1", "gmx1tf3a7nuf1a", "12ABC34501DEAB"]
+    )
+    def test_format_letters_in_check_digits_is_deprecated(self, value):
+        # Valor sem sentido, só para o formato; os DV não podem ter letra.
+        with pytest.warns(DeprecationWarning, match="0.4.0") as caught:
+            result = cnpj.format(value)
+        v = value.upper()
+        assert result == f"{v[:2]}.{v[2:5]}.{v[5:8]}/{v[8:12]}-{v[12:]}"
+        # O aviso aponta para quem chamou (este arquivo), não para a biblioteca.
+        assert caught[0].filename == __file__
+        # A mensagem não repete o valor recebido (LGPD, ADR 0006).
+        assert value not in str(caught[0].message)
+
+    def test_format_numeric_check_digits_does_not_warn(self):
+        # O pytest roda com filterwarnings=error: qualquer aviso falharia aqui.
+        assert cnpj.format("GMX1TF3A7NUF19") == "GM.X1T.F3A/7NUF-19"
+
     def test_generate_is_reproducible(self):
         value = cnpj.generate(masked=True, rng=random.Random(7))
         assert value == "52.601.815/9083-69"

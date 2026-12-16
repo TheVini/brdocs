@@ -57,6 +57,11 @@ cnpj.format("12abc34501de35")  # '12.ABC.345/01DE-35'
 cep.format("01001000")  # '01001-000'
 ```
 
+!!! warning "CNPJ com letra nos dígitos verificadores"
+    Os 2 últimos caracteres do CNPJ são sempre números. Se vierem letras,
+    `cnpj.format` emite `DeprecationWarning` (desde a 0.3.0) e passará a
+    lançar `ValueError` na 0.4.0. Valide com `cnpj.is_valid` antes de formatar.
+
 Erros de uso lançam exceções com mensagens claras, que nunca repetem o valor
 recebido (para não vazar dados pessoais em logs):
 
