@@ -94,6 +94,12 @@ todo sobrevivente que não esteja na lista de equivalentes em
   com semente (QUEBRA). Acentos e partículas foram escritos de memória.
 - Todo documento segue o contrato `brdocs.types.Document` (e
   `GeneratableDocument` se gerar). Documento novo entra em `tests/test_api.py`.
+- Inscrição estadual (ADR 0014 e 0015): UF nova entra em `_MASKS` e `_FILL`
+  de `inscricao_estadual.py` (e em `_PREFIXES`, se o roteiro exigir prefixo),
+  com o exemplo do roteiro do Sintegra em `tests/test_inscricao_estadual.py`,
+  uma conferência em números gerados contra outra biblioteca (das conhecidas,
+  só o `erpbrasil.base` valida IE) e as lacunas da fonte na docstring do
+  módulo, em `docs/algoritmos/inscricao_estadual.md` e no CHANGELOG.
 - Toda mudança vem com testes pytest para casos válidos e inválidos. Use
   `hypothesis` para propriedades (ex.: "todo número gerado é válido").
   Regra oficial nova ganha vetor em `tests/test_official_vectors.py` com o link.

@@ -99,6 +99,15 @@ formato.
   múltipla de 10 (aqui, dígito 0). Só inscrições numéricas: a de produtor
   rural de SP não é suportada. Este é o único módulo que não cumpre o
   protocolo `Document` (ver o ADR 0014).
+- Inscrição estadual de **BA, SC, GO, PE e CE** em `brdocs.inscricao_estadual`.
+  A BA aceita 8 ou 9 dígitos, e PE aceita o e-Fisco (9 dígitos) e o formato
+  antigo CACEPE (14); `generate` gera no formato atual (9 dígitos nas duas). Em
+  GO, `is_valid` também confere o prefixo, e `validate` lança `InvalidFormat`
+  quando ele não é aceito. Lacunas das fontes: na BA o roteiro só diz o que
+  fazer com resto 0 (ou 1) no 2º dígito (aqui o 1º segue a mesma regra); em GO
+  o Sintegra e o roteiro da secretaria divergem nos prefixos e na exceção do
+  resto 1, e aqui valem os dois juntos (ADR 0015); no CACEPE de PE, a regra de
+  subtrair 10 quando o dígito passa de 9 vem do programa de exemplo do Sintegra.
 - Módulo `brdocs.nome` para nomes fictícios em dados de teste:
   `first_name(sex=None)`, `last_name(particles=True)` e
   `full_name(first_names=1, surnames=2, sex=None, particles=True)`, todos só
