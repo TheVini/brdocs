@@ -125,7 +125,19 @@ def test_is_valid_refuses_the_rest(value):
     assert uf.is_valid(value) is False
 
 
-@given(st.from_type(object))
+# Sem st.from_type(object): ele sorteia fusos horários, que exigem o pacote
+# tzdata no Windows, e objetos como os.environ, que poluem o log do CI.
+@given(
+    st.one_of(
+        st.none(),
+        st.booleans(),
+        st.integers(),
+        st.floats(),
+        st.binary(max_size=8),
+        st.text(max_size=80),
+        st.lists(st.text(max_size=4), max_size=3),
+    )
+)
 def test_is_valid_never_raises(value):
     assert isinstance(uf.is_valid(value), bool)
 
