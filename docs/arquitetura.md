@@ -104,6 +104,7 @@ leva 7 µs para mil e 7 ms para um milhão. A diferença é a recusa antecipada.
 | Unitários (exemplos) | `tests/test_documents.py` | Casos válidos, inválidos e de borda. |
 | Vetores oficiais | `tests/test_official_vectors.py` | O cálculo bate, passo a passo, com o exemplo da Receita e do Serpro. |
 | Propriedades | `tests/test_properties.py` | Invariantes para milhares de entradas (hypothesis). |
+| Site | `tests/test_docs.py` + workflow `docs.yml` | Todo exemplo e todo documento aparecem no site; o build estrito falha com link quebrado (ADR 0011). |
 | Changelog | `tests/test_changelog.py` | Formato do CHANGELOG, ordem das versões e seção para a versão atual. |
 | Contrato e API | `tests/test_api.py` | Todo documento cumpre o protocolo; a API pública não muda por acidente. |
 | Documentação | doctests em `src/` | Os exemplos das docstrings funcionam. |

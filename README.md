@@ -9,10 +9,13 @@
 ![Tipado](https://img.shields.io/badge/tipos-mypy%20strict-blue)
 ![Cobertura](https://img.shields.io/badge/cobertura-100%25-brightgreen)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green)](LICENSE)
+[![Documentação](https://img.shields.io/badge/docs-thevini.github.io%2Fbrdocs-blue)](https://thevini.github.io/brdocs/)
 
 Valide, formate e gere documentos brasileiros: **CPF**, **CNPJ** (inclusive o
 novo formato **alfanumérico**, que a Receita emite desde julho de 2026) e
 **CEP**. Sem dependências, tipada e testada.
+
+📖 **Documentação completa:** <https://thevini.github.io/brdocs/>
 
 ```bash
 pip install brdocs  # em breve no PyPI

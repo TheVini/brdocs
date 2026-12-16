@@ -31,6 +31,7 @@ dependencies = []
 
 [project.urls]
 Homepage = "https://github.com/TheVini/brdocs"
+Documentation = "https://thevini.github.io/brdocs/"
 Issues = "https://github.com/TheVini/brdocs/issues"
 Changelog = "https://github.com/TheVini/brdocs/blob/main/CHANGELOG.md"
 
@@ -46,6 +47,11 @@ dev = [
 ]
 # Ferramentas mais pesadas, usadas em jobs separados do CI.
 bench = ["pytest-benchmark>=4"]
+# Site de documentação (ADR 0011). O Zensical exige Python 3.11+.
+docs = [
+    "zensical>=0.1.6; python_version >= '3.11'",
+    "mkdocstrings-python>=2.0; python_version >= '3.11'",
+]
 mutation = ["mutmut>=3"]
 
 [tool.hatch.version]
@@ -106,6 +112,11 @@ pytest_add_cli_args_test_selection = ["tests/"]
 [tool.ruff]
 line-length = 88
 target-version = "py310"
+
+[tool.ruff.format]
+# Os blocos dessa página só incluem os scripts de examples/ (--8<--), que já
+# são formatados na origem; formatá-los quebraria a inclusão.
+exclude = ["docs/exemplos.md"]
 
 [tool.ruff.lint]
 select = [

@@ -31,7 +31,7 @@ seguros. Isso é intencional: eles servem só para dados de teste.
 
 ## Medidas de segurança da biblioteca
 
-- **Entrada estrita** ([ADR 0008](docs/adr/0008-entrada-estrita.md)): só
+- **Entrada estrita** ([ADR 0008](https://github.com/TheVini/brdocs/blob/main/docs/adr/0008-entrada-estrita.md)): só
   dígitos (e letras, no CNPJ), espaços, `.`, `-` e `/`, com no máximo 64
   caracteres. `"<b>158.813.998-03</b>"` ou `"158.813.998-03\n"` são
   inválidos, e uma entrada gigante é recusada antes de ser processada.

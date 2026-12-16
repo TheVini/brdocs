@@ -13,3 +13,5 @@ htmlcov/
 .venv/
 README_DETAILED.md
 .benchmarks/
+# Site gerado pelo Zensical (zensical build)
+site/

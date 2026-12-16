@@ -4,7 +4,7 @@ Cada arquivo registra **uma** decisão: o contexto, o que foi decidido e as
 consequências. ADRs não são apagados; se uma decisão mudar, crie um novo ADR
 que "substitui" o anterior e marque o antigo como substituído.
 
-Modelo: copie [`0000-modelo.md`](0000-modelo.md).
+Modelo: copie [`0000-modelo.md`](https://github.com/TheVini/brdocs/blob/main/docs/adr/0000-modelo.md).
 
 | Nº | Decisão | Status |
 |---|---|---|
@@ -18,3 +18,4 @@ Modelo: copie [`0000-modelo.md`](0000-modelo.md).
 | [0008](0008-entrada-estrita.md) | Entrada estrita: só caracteres de máscara e no máximo 64 | Aceito |
 | [0009](0009-python-minimo-3-10.md) | Python mínimo 3.10 | Aceito |
 | [0010](0010-complexidade-big-o.md) | Documentar a complexidade (Big O) de todo código | Aceito |
+| [0011](0011-site-de-documentacao.md) | Site de documentação com Zensical no GitHub Pages | Aceito |

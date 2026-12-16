@@ -113,6 +113,13 @@ todo sobrevivente que não esteja na lista de equivalentes em
 ## Documentação a cada mudança
 
 - `README.md`: o que muda para quem usa. Nunca instruções para IAs.
+- Site (`docs/` + `mkdocs.yml`, ADR 0011): mudou o uso, atualize
+  `docs/guia.md`; algoritmo novo ganha página em `docs/algoritmos/` e entra no
+  `nav`; documento novo entra em `docs/referencia.md`; exemplo novo entra em
+  `docs/exemplos.md` (o teste `tests/test_docs.py` cobra). Confira com
+  `pip install -e ".[docs]" && zensical build --strict`. Nos arquivos da raiz
+  incluídos no site (CHANGELOG, VERSIONAMENTO, CONTRIBUTING, SECURITY), links
+  internos usam URL absoluta do GitHub.
 - `CHANGELOG.md`: entrada na seção "Não lançado", só com o que afeta quem
   usa, nas seções Adicionado, Alterado, Descontinuado, Removido, Corrigido,
   Segurança (nessa ordem). Mudança incompatível começa com **QUEBRA:** e diz
