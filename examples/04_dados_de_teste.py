@@ -7,11 +7,18 @@ foram emitidos para ninguém: use só em testes (LGPD).
 
 import random
 
-from brdocs import cnpj, cpf
+from brdocs import cnpj, cpf, nome
 
 rng = random.Random(42)
 
-clientes = [{"id": i, "cpf": cpf.generate(masked=True, rng=rng)} for i in range(3)]
+clientes = [
+    {
+        "id": i,
+        "nome": nome.full_name(surnames=2, rng=rng),
+        "cpf": cpf.generate(masked=True, rng=rng),
+    }
+    for i in range(3)
+]
 empresas = [
     {"id": i, "cnpj": cnpj.generate(alphanumeric=True, masked=True, rng=rng)}
     for i in range(3)
