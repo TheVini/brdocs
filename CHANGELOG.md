@@ -6,7 +6,7 @@ refatorações sem efeito visível) não entram.
 
 O formato segue o [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/)
 e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/),
-conforme a [política de versionamento](VERSIONAMENTO.md).
+conforme a [política de versionamento](https://github.com/TheVini/brdocs/blob/main/VERSIONAMENTO.md).
 
 Cada versão usa só estas seções, nesta ordem: **Adicionado**, **Alterado**,
 **Descontinuado**, **Removido**, **Corrigido** e **Segurança**. Toda entrada
@@ -17,6 +17,11 @@ formato.
 > Nenhuma versão foi publicada no PyPI ainda.
 
 ## [Não lançado]
+
+### Adicionado
+
+- Site de documentação em <https://thevini.github.io/brdocs/>, com guia de
+  uso, exemplos, o passo a passo de cada algoritmo e a referência da API.
 
 ### Removido
 

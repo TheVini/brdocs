@@ -1,0 +1,85 @@
+# Site de documentação do brdocs, gerado pelo Zensical (ADR 0011).
+# Build local: pip install -e ".[docs]" && zensical serve
+site_name: brdocs
+site_description: >-
+  Validação, formatação e geração de documentos brasileiros (CPF, CNPJ
+  alfanumérico, CEP) em Python, sem dependências.
+site_url: https://thevini.github.io/brdocs/
+repo_url: https://github.com/TheVini/brdocs
+repo_name: TheVini/brdocs
+edit_uri: edit/main/docs/
+copyright: Licença MIT
+
+theme:
+  name: material
+  language: pt-BR
+  features:
+    - content.code.copy
+    - navigation.sections
+    - navigation.top
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: green
+      toggle:
+        icon: material/weather-night
+        name: Modo escuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: green
+      toggle:
+        icon: material/weather-sunny
+        name: Modo claro
+
+# O modelo de ADR tem links de exemplo (NNNN) e a política antiga só
+# aponta para o VERSIONAMENTO.md: nenhum dos dois é página do site.
+exclude_docs: |
+  adr/0000-modelo.md
+  politica-de-api.md
+
+nav:
+  - Início: index.md
+  - Guia de uso: guia.md
+  - Exemplos: exemplos.md
+  - Como funciona:
+      - CPF: algoritmos/cpf.md
+      - CNPJ alfanumérico: algoritmos/cnpj.md
+      - CEP: algoritmos/cep.md
+  - Referência da API: referencia.md
+  - Projeto:
+      - Versionamento: projeto/versionamento.md
+      - Changelog: projeto/changelog.md
+      - Segurança: projeto/seguranca.md
+      - Como contribuir: projeto/contribuindo.md
+      - Arquitetura: arquitetura.md
+      - Decisões (ADRs): adr/README.md
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: google
+            show_source: true
+            show_root_heading: true
+            show_signature_annotations: true
+            separate_signature: true
+            members_order: source
+            filters: ["!^_"]
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.details
+  - pymdownx.snippets:
+      # Inclui arquivos da raiz (CHANGELOG, exemplos) sem duplicá-los.
+      base_path: ["."]
+      check_paths: true

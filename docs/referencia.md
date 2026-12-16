@@ -1,0 +1,12 @@
+# Referência da API
+
+Gerada automaticamente das docstrings do código. Só o que aparece aqui é API
+pública (ver a [política de versionamento](projeto/versionamento.md)).
+
+::: brdocs.cpf
+
+::: brdocs.cnpj
+
+::: brdocs.cep
+
+::: brdocs.types

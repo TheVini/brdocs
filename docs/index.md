@@ -1,0 +1,46 @@
+# brdocs
+
+Valide, formate e gere documentos brasileiros em Python: **CPF**, **CNPJ**
+(inclusive o novo formato **alfanumérico**, que a Receita Federal emite desde
+julho de 2026) e **CEP**. Sem dependências, tipada e testada.
+
+```bash
+pip install brdocs
+```
+
+```python
+from brdocs import cep, cnpj, cpf
+
+cpf.is_valid("158.813.998-03")  # True
+cpf.format("15881399803")  # '158.813.998-03'
+cnpj.is_valid("12.ABC.345/01DE-35")  # True (alfanumérico, exemplo oficial)
+cnpj.generate(alphanumeric=True)  # CNPJ fictício para testes
+cep.format("01001000")  # '01001-000'
+```
+
+## O que é suportado
+
+| Documento | `is_valid` | `format` | `generate` | Observação |
+|---|:-:|:-:|:-:|---|
+| CPF | ✅ | ✅ | ✅ | Rejeita sequências repetidas (`111.111.111-11`). |
+| CNPJ numérico | ✅ | ✅ | ✅ | |
+| CNPJ alfanumérico | ✅ | ✅ | ✅ `alphanumeric=True` | Regra da IN RFB 2.229/2024. |
+| CEP | ✅ (só formato) | ✅ | | Não confirma se o CEP existe. |
+
+## Por que usar
+
+- **Zero dependências:** instalar o `brdocs` não traz nenhum outro pacote.
+- **CNPJ alfanumérico** pelo algoritmo oficial da Receita, conferido passo a
+  passo contra o exemplo publicado. [Veja como funciona](algoritmos/cnpj.md).
+- **Tipada** (`mypy --strict` e `pyright` strict) e com 100% de cobertura de
+  testes, testes de propriedade e de mutação.
+- **Segura por padrão:** recusa HTML, quebras de linha e entradas gigantes, e
+  as mensagens de erro nunca repetem o número recebido (LGPD).
+- **Estável:** nada muda sem aviso prévio. Veja a
+  [política de versionamento](projeto/versionamento.md).
+
+## Próximos passos
+
+- [Guia de uso](guia.md): o comportamento de cada função, com exemplos.
+- [Exemplos](exemplos.md): formulários, planilhas, pandas, Pydantic e mais.
+- [Referência da API](referencia.md): gerada das docstrings do código.

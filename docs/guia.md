@@ -1,0 +1,114 @@
+# Guia de uso
+
+Todo documento é um módulo com a mesma API: `is_valid`, `format` e, quando
+faz sentido, `generate`.
+
+```python
+from brdocs import cep, cnpj, cpf
+```
+
+## Validar: `is_valid`
+
+Retorna `True` ou `False` e **nunca lança exceção**, nem para `None` ou
+números. Por isso serve direto em filtros e validadores.
+
+```python
+cpf.is_valid("158.813.998-03")  # True
+cpf.is_valid("15881399803")  # True, sem máscara
+cpf.is_valid(" 158 813 998 03 ")  # True, com espaços
+cpf.is_valid("158.813.998-04")  # False, dígito verificador errado
+cpf.is_valid("111.111.111-11")  # False, sequência repetida
+cpf.is_valid(None)  # False
+
+cnpj.is_valid("12.ABC.345/01DE-35")  # True, alfanumérico
+cnpj.is_valid("12abc34501de35")  # True, minúsculas são aceitas
+cnpj.is_valid("88.447.294/0557-13")  # True, numérico
+
+cep.is_valid("01001-000")  # True (só o formato)
+```
+
+### Entrada estrita
+
+A entrada pode ter só dígitos (e letras, no CNPJ), espaços, `.`, `-` e `/`,
+com no máximo 64 caracteres. Qualquer outra coisa torna a entrada inválida:
+
+```python
+cpf.is_valid("CPF: 158.813.998-03")  # False, tem um rótulo
+cpf.is_valid("<b>158.813.998-03</b>")  # False, tem HTML
+cpf.is_valid("158.813.998-03\n")  # False, tem quebra de linha
+```
+
+!!! tip "Guarde o resultado de `format`"
+    Depois de validar, guarde `cpf.format(valor)`, e não o texto que o
+    usuário digitou. Assim o banco de dados só tem números no formato padrão.
+
+## Formatar: `format`
+
+Devolve a máscara padrão. Só confere o tamanho; valide antes com `is_valid` se
+precisar garantir que o número é válido.
+
+```python
+cpf.format("15881399803")  # '158.813.998-03'
+cnpj.format("12abc34501de35")  # '12.ABC.345/01DE-35'
+cep.format("01001000")  # '01001-000'
+```
+
+Erros de uso lançam exceções com mensagens claras, que nunca repetem o valor
+recebido (para não vazar dados pessoais em logs):
+
+| Situação | Exceção | Mensagem |
+|---|---|---|
+| Tamanho errado | `ValueError` | `CPF deve ter 11 dígitos, mas a entrada tem 3.` |
+| Caractere não permitido | `ValueError` | `CPF contém caracteres não permitidos; ...` |
+| Mais de 64 caracteres | `ValueError` | `CPF longo demais: ...` |
+| Não é `str` | `TypeError` | `CPF deve ser informado como str, não int` |
+
+!!! note
+    O texto exato das mensagens pode mudar entre versões. No seu código,
+    trate o **tipo** da exceção, não a mensagem.
+
+## Gerar dados de teste: `generate`
+
+Cria números válidos para testes automatizados e dados fictícios.
+
+```python
+import random
+
+cpf.generate()  # ex.: '15881399803' (muda a cada chamada)
+cpf.generate(masked=True)  # ex.: '698.797.309-17'
+cnpj.generate(alphanumeric=True, masked=True)  # ex.: 'X6.RU9.UE7/TUYG-08'
+
+# Com semente, o resultado é sempre o mesmo: bom para testes.
+cpf.generate(rng=random.Random(2026))  # '15881399803'
+```
+
+!!! warning "Só para testes"
+    Os números são matematicamente válidos, mas aleatórios: podem coincidir
+    com o de uma pessoa ou empresa real. O gerador não é criptograficamente
+    seguro (e não precisa ser).
+
+## Código genérico e tipado
+
+Todo documento cumpre o contrato `brdocs.types.Document` (e
+`GeneratableDocument`, se gerar números), então dá para escrever funções que
+aceitam qualquer documento, com checagem de tipos:
+
+```python
+from brdocs.types import Document
+
+
+def normalizar(doc: Document, valor: str) -> str | None:
+    return doc.format(valor) if doc.is_valid(valor) else None
+
+
+normalizar(cpf, "15881399803")  # '158.813.998-03'
+normalizar(cnpj, "123")  # None
+```
+
+## Limitações
+
+- **CEP:** só o formato. Saber se o CEP existe exige consultar os Correios ou
+  uma API, o que está fora do escopo da biblioteca.
+- **CPF:** o próprio algoritmo do dígito verificador não detecta todo erro de
+  digitação. Raramente, um dígito trocado gera outro CPF válido
+  ([detalhes](algoritmos/cpf.md#limitacao)).

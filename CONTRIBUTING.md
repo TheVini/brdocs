@@ -2,11 +2,11 @@
 
 Obrigado pelo interesse! Contribuições de todos os níveis são bem-vindas,
 inclusive melhorias na documentação. Ao participar, você concorda com o
-[Código de Conduta](CODE_OF_CONDUCT.md).
+[Código de Conduta](https://github.com/TheVini/brdocs/blob/main/CODE_OF_CONDUCT.md).
 
-Antes de uma mudança grande, leia [`docs/arquitetura.md`](docs/arquitetura.md)
-(objetivos e **não-objetivos**), a [política de versionamento](VERSIONAMENTO.md) e
-as [decisões registradas](docs/adr/). Na dúvida, abra uma issue primeiro.
+Antes de uma mudança grande, leia [`docs/arquitetura.md`](https://github.com/TheVini/brdocs/blob/main/docs/arquitetura.md)
+(objetivos e **não-objetivos**), a [política de versionamento](https://github.com/TheVini/brdocs/blob/main/VERSIONAMENTO.md) e
+as [decisões registradas](https://github.com/TheVini/brdocs/tree/main/docs/adr). Na dúvida, abra uma issue primeiro.
 
 ## Preparar o ambiente
 
@@ -24,6 +24,14 @@ pytest                 # testes, doctests e examples/, com cobertura
 ruff check .           # lint
 ruff format .          # formatação
 mypy && pyright        # tipos (modo strict), inclusive tests/typing/
+```
+
+Se mexeu na documentação, gere o site e confira no navegador
+(<http://localhost:8000>):
+
+```bash
+pip install -e ".[docs]"   # Python 3.11+
+zensical serve
 ```
 
 Se mexeu na lógica de um documento, rode também os testes de mutação, que
@@ -57,7 +65,7 @@ Benchmarks (opcional): `pip install -e ".[bench]"` e `pytest benchmarks --no-cov
 6. **Nunca use dados reais.** Gere números com `cpf.generate()` e
    `cnpj.generate()`.
 7. **Nunca quebre o código de quem já usa a biblioteca.** Siga o
-   [`VERSIONAMENTO.md`](VERSIONAMENTO.md): parâmetros novos são opcionais e só
+   [`VERSIONAMENTO.md`](https://github.com/TheVini/brdocs/blob/main/VERSIONAMENTO.md): parâmetros novos são opcionais e só
    por nome; renomear ou remover passa antes por `DeprecationWarning`
    (`@deprecated` e `@renamed_parameter` em `brdocs._deprecation`).
 8. Registre a mudança em `CHANGELOG.md`, na seção "Não lançado", na
