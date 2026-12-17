@@ -34,6 +34,7 @@ if TYPE_CHECKING:
         cpf,
         ddd,
         ddi,
+        dias_uteis,
         exceptions,
         feriados,
         inscricao_estadual,
@@ -60,6 +61,7 @@ __all__ = [
     "cpf",
     "ddd",
     "ddi",
+    "dias_uteis",
     "exceptions",
     "feriados",
     "inscricao_estadual",
@@ -87,7 +89,7 @@ def __getattr__(name: str) -> object:
 
     Note:
         Tempo e espaço O(1) por chamada, além do custo único de importar o
-        submódulo; o conjunto de nomes é fixo (22 módulos). Depois da primeira
+        submódulo; o conjunto de nomes é fixo (23 módulos). Depois da primeira
         vez o módulo vira atributo do pacote e esta função não roda mais.
 
     Examples:
@@ -104,6 +106,6 @@ def __dir__() -> list[str]:
     """Lista os submódulos mesmo antes de serem importados.
 
     Note:
-        Tempo O(k log k) e espaço O(k), com k = 22 nomes fixos.
+        Tempo O(k log k) e espaço O(k), com k = 23 nomes fixos.
     """
     return sorted({*globals(), *_SUBMODULES})

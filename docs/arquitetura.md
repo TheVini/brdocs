@@ -66,6 +66,7 @@ src/brdocs/
 ├── pix_aleatoria.py
 ├── inscricao_estadual.py
 ├── telefone.py      # telefone brasileiro (aceita ( ) e + na entrada, ADR 0022)
+├── dias_uteis.py    # dias úteis a partir dos feriados (ADR 0023)
 ├── ddi.py           # tabela de consulta (DDI -> países), não documento
 ├── ddd.py           # tabela de consulta (DDD -> UFs), não documento
 ├── meses.py        # dado de referência, não documento (ADR 0017)
@@ -127,6 +128,9 @@ docstring (ver ADR 0010). Resumo, no pior caso, com n = tamanho da entrada:
 | `meses.number`, `name`, `abbreviation`, `is_valid` | O(1) | O(1) | O tamanho é checado (≤ 64) antes de copiar a entrada; a busca é num dicionário fixo de cerca de 70 chaves. |
 | `uf.get`, `uf.is_valid`, `uf.neighbors` | O(1) | O(1) | Entrada acima de 64 caracteres é recusada por `len`; a normalização percorre no máximo 64 caracteres e a busca é num dicionário de tamanho fixo. |
 | `feriados.holidays`, `is_holiday`, `easter` | O(1) | O(1) | No máximo 10 feriados por ano, e a Páscoa são cerca de 20 operações inteiras, sem laço. |
+| `dias_uteis.is_business_day`, `next_business_day` | O(1) | O(1) | Uma consulta a `feriados.is_holiday` (O(1)); o próximo dia útil passa por, no máximo, uns dez dias seguidos. |
+| `dias_uteis.add_business_days` | O(n) | O(1) | n = `abs(days)`, limitado a 10.000 (cerca de 40 anos, 50 ms): o laço anda um dia corrido por vez, e cada dia custa O(1). |
+| `dias_uteis.count_business_days` | O(y) | O(1) | y = anos do intervalo (no máximo 7.997): semanas inteiras por aritmética, e uma chamada a `feriados.holidays` por ano. |
 | `_utils.only_digits`, `only_alnum` | O(n) | O(n) | Uma passagem da regex, sem retrocesso. Só são chamadas depois da checagem de tamanho, então n <= 64 na prática. |
 | `_deprecation.*` | O(1) por chamada | O(1) | Custo fixo de um `warnings.warn`; o repasse de argumentos é O(k), com k = número de argumentos nomeados. |
 

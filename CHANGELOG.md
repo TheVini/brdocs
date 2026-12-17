@@ -20,6 +20,13 @@ formato.
 
 ### Adicionado
 
+- Módulo `brdocs.dias_uteis`: `is_business_day`, `next_business_day`,
+  `add_business_days` (anda de -10.000 a 10.000 dias úteis) e
+  `count_business_days` (de `start` incluído a `end` excluído), com `uf=` só
+  por nome para somar os feriados estaduais (as UFs de
+  `feriados.SUPPORTED_UFS`). Dia útil é de segunda a sexta fora dos feriados
+  de `brdocs.feriados`; Carnaval e Corpus Christi não entram (ADR 0023).
+  Anos de 2003 a 9999.
 - Módulo `brdocs.telefone`: `is_valid`, `validate`, `format`, `to_e164` e
   `generate` para telefone brasileiro (celular de 9 dígitos começando em 9 e
   fixo de 8 começando de 2 a 5, com DDD de `brdocs.ddd`; `+55` opcional).

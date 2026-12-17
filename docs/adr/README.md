@@ -28,3 +28,4 @@ Modelo: copie [`0000-modelo.md`](https://github.com/TheVini/brdocs/blob/main/doc
 | [0020](0020-feriados-por-regra.md) | Feriados nacionais calculados por regra, de 2003 a 9999 | Aceito |
 | [0021](0021-importacao-preguicosa.md) | Importação preguiçosa dos módulos no `__init__` | Aceito |
 | [0022](0022-telefone.md) | Telefone brasileiro: validar, formatar e gerar, com entrada própria | Aceito |
+| [0023](0023-dias-uteis.md) | Dias úteis em módulo próprio, só com feriados legais | Aceito |

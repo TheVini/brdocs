@@ -21,6 +21,7 @@ from brdocs import (
     cpf,
     ddd,
     ddi,
+    dias_uteis,
     feriados,
     inscricao_estadual,
     meses,
@@ -101,6 +102,10 @@ national: list[feriados.Holiday] = feriados.holidays(2026)
 first_day: date = national[0].date
 is_day_off: bool = feriados.is_holiday(date(2026, 12, 25))
 easter_sunday: date = feriados.easter(2026)
+is_working_day: bool = dias_uteis.is_business_day(date(2026, 4, 3), uf="SP")
+next_working_day: date = dias_uteis.next_business_day(date(2026, 4, 2))
+moved_day: date = dias_uteis.add_business_days(date(2026, 4, 2), -3)
+working_days: int = dias_uteis.count_business_days(date(2026, 4, 1), date(2026, 5, 1))
 state_day_off: bool = feriados.is_holiday(date(2026, 7, 9), uf="SP")
 holiday_ufs: tuple[str, ...] = feriados.SUPPORTED_UFS
 

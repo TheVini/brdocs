@@ -39,6 +39,8 @@ pública (ver a [política de versionamento](projeto/versionamento.md)).
 ::: brdocs.uf
 ::: brdocs.feriados
 
+::: brdocs.dias_uteis
+
 ::: brdocs.types
 
 ::: brdocs.exceptions
