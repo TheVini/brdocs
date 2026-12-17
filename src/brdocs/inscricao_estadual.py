@@ -40,8 +40,17 @@ Pontos sem fonte oficial completa (ver o ``README_DETAILED.md``):
 * **MT:** o roteiro escreve 10 dígitos e o DV (``0013000001-9``), com zeros à
   esquerda; aqui só valem os 11 dígitos (inscrições antigas mais curtas
   precisam ser completadas com zeros antes).
-* As máscaras são as dos exemplos do Sintegra (SP, MG, PR, RS, BA, SC, GO, PE,
-  CE, PA, ES, MT e AM).
+* **DF:** a página do Sintegra só tem imagens que não consegui ler. Os pesos
+  (``4 3 2 9 8 7 6 5 4 3 2`` e ``5 4 3 2 9 8 7 6 5 4 3 2``), a regra do resto e
+  a máscara ``00.000000.000-00`` vêm do Buscador NCM, que diz citar o roteiro
+  (como no RJ). Nenhum prefixo é conferido.
+* **MS:** o roteiro não traz exemplo nem máscara; a máscara ``00.000.000-0`` é
+  a de outras bibliotecas.
+* **PB:** a página do Sintegra traz o mesmo exemplo do CE (``06000001-5``).
+* **RN:** aceita 9 ou 10 dígitos; ``generate`` gera com 10, o formato que o
+  roteiro chama de ampliado.
+* As máscaras dos outros são as dos exemplos do Sintegra; AL, MA e PI não têm
+  pontuação no exemplo, então ``format`` devolve os dígitos juntos.
 
 Examples:
     >>> from brdocs import inscricao_estadual as ie
@@ -66,18 +75,24 @@ __all__ = ["SUPPORTED_UFS", "format", "generate", "is_valid", "validate"]
 # Máscara de cada UF e tamanho: cada "0" é um dígito. Quando a UF aceita mais
 # de um tamanho, generate usa o primeiro da lista (o formato atual).
 _MASKS: dict[str, dict[int, str]] = {
+    "AL": {9: "000000000"},
     "AM": {9: "00.000.000-0"},
     "BA": {9: "0000000-00", 8: "000000-00"},
     "CE": {9: "00000000-0"},
+    "DF": {13: "00.000000.000-00"},
     "ES": {9: "00000000-0"},
     "GO": {9: "00.000.000-0"},
     "MA": {9: "000000000"},
     "MG": {13: "000.000.000/0000"},
+    "MS": {9: "00.000.000-0"},
     "MT": {11: "0000000000-0"},
     "PA": {9: "00000000-0"},
+    "PB": {9: "00000000-0"},
     "PE": {9: "0000000-00", 14: "00.0.000.0000000-0"},
+    "PI": {9: "000000000"},
     "PR": {10: "000.00000-00"},
     "RJ": {8: "00.000.00-0"},
+    "RN": {10: "00.0.000.000-0", 9: "00.000.000-0"},
     "RS": {10: "000/0000000"},
     "SC": {9: "000.000.000"},
     "SP": {12: "000.000.000.000"},
@@ -85,10 +100,15 @@ _MASKS: dict[str, dict[int, str]] = {
 SUPPORTED_UFS: tuple[str, ...] = tuple(sorted(_MASKS))
 
 # Prefixos exigidos (dois primeiros dígitos), quando o roteiro exige algum.
+# Em AL o 3º dígito também é conferido (tipo de empresa: 0 normal, 3 produtor
+# rural, 5 substituta, 7 microempresa ambulante e 8 microempresa).
 _PREFIXES: dict[str, tuple[str, ...]] = {
+    "AL": ("240", "243", "245", "247", "248"),
     "GO": ("10", "11", "15", *(str(n) for n in range(20, 30))),
     "MA": ("12",),
+    "MS": ("28", "50"),
     "PA": ("15", "75", "76", "77", "78", "79"),
+    "RN": ("20",),
 }
 
 _SP_FIRST = (1, 3, 4, 5, 6, 7, 8, 10)
@@ -99,6 +119,8 @@ _PR_SECOND = (4, 3, 2, 7, 6, 5, 4, 3, 2)
 _RS = (2, 9, 8, 7, 6, 5, 4, 3, 2)
 _PE_OLD = (5, 4, 3, 2, 1, 9, 8, 7, 6, 5, 4, 3, 2)
 _MT = (3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
+_DF_FIRST = (4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
+_DF_SECOND = (5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
 
 
 def _weighted(digits: str, weights: tuple[int, ...]) -> int:
@@ -161,10 +183,10 @@ def _fill_rs(digits: str) -> str:
 
 
 def _last_digit_mod11(digits: str) -> str:
-    # SC, CE, ES, AM, PA, MA e base de GO: os 8 primeiros dígitos pelos pesos 9
-    # a 2, módulo 11 comum, DV no 9º dígito. No AM o roteiro diz "soma menor
-    # que 11: DV = 11 - soma", que dá o mesmo, salvo a base toda zero (DV 11,
-    # que não é dígito; aqui 0).
+    # SC, CE, ES, AM, PA, MA, MS, PB, PI e base de GO: os 8 primeiros dígitos
+    # pelos pesos 9 a 2, módulo 11 comum, DV no 9º dígito. No AM o roteiro diz
+    # "soma menor que 11: DV = 11 - soma", que dá o mesmo, salvo a base toda
+    # zero (DV 11, que não é dígito; aqui 0).
     return digits[:8] + _zero_if_small(_weighted(digits[:8], _down_to_two(8)))
 
 
@@ -211,19 +233,40 @@ def _fill_mt(digits: str) -> str:
     return digits[:10] + _zero_if_small(_weighted(digits[:10], _MT))
 
 
+def _fill_times_ten(digits: str) -> str:
+    # AL e RN: a soma (pesos decrescentes até 2) vezes 10, módulo 11; o resto é
+    # o DV, e resto 10 dá DV 0. No RN, 9 ou 10 dígitos.
+    base = digits[:-1]
+    rest = _weighted(base, _down_to_two(len(base))) * 10 % 11
+    return base + str(rest % 10)
+
+
+def _fill_df(digits: str) -> str:
+    # Pesos e máscara do Buscador NCM (o roteiro do Sintegra é só imagem).
+    first = _zero_if_small(_weighted(digits[:11], _DF_FIRST))
+    head = digits[:11] + first
+    return head + _zero_if_small(_weighted(head, _DF_SECOND))
+
+
 _FILL: dict[str, Callable[[str], str]] = {
+    "AL": _fill_times_ten,
     "AM": _last_digit_mod11,
     "BA": _fill_ba,
     "CE": _last_digit_mod11,
+    "DF": _fill_df,
     "ES": _last_digit_mod11,
     "GO": _fill_go,
     "MA": _last_digit_mod11,
     "MG": _fill_mg,
+    "MS": _last_digit_mod11,
     "MT": _fill_mt,
     "PA": _last_digit_mod11,
+    "PB": _last_digit_mod11,
     "PE": _fill_pe,
+    "PI": _last_digit_mod11,
     "PR": _fill_pr,
     "RJ": _fill_rj,
+    "RN": _fill_times_ten,
     "RS": _fill_rs,
     "SC": _last_digit_mod11,
     "SP": _fill_sp,
@@ -291,7 +334,8 @@ def validate(value: str, *, uf: str) -> str:
         TypeError: Se ``value`` ou ``uf`` não for ``str``.
         ValueError: Se ``uf`` não estiver em ``SUPPORTED_UFS``.
         InvalidFormat: Se ``value`` tiver caracteres não permitidos, mais de
-            64 caracteres ou um prefixo que a UF não usa (GO, PA e MA).
+            64 caracteres ou um prefixo que a UF não usa (AL, GO, MA, MS, PA e
+            RN).
         InvalidLength: Se não tiver o número de dígitos da UF.
         InvalidChecksum: Se os dígitos verificadores não conferirem.
 
@@ -333,7 +377,7 @@ def is_valid(value: object, *, uf: str) -> bool:
 
     Returns:
         ``True`` se o número tem um tamanho aceito na UF, o prefixo exigido
-        (GO, PA e MA exigem) e os dígitos verificadores conferem.
+        (AL, GO, MA, MS, PA e RN exigem) e os dígitos verificadores conferem.
 
     Raises:
         TypeError: Se ``uf`` não for ``str``.
@@ -354,7 +398,7 @@ def is_valid(value: object, *, uf: str) -> bool:
         >>> is_valid("1", uf="XX")
         Traceback (most recent call last):
             ...
-        ValueError: UF sem regra suportada; as UFs suportadas são AM, BA, CE, ES, GO, MA, MG, MT, PA, PE, PR, RJ, RS, SC, SP.
+        ValueError: UF sem regra suportada; as UFs suportadas são AL, AM, BA, CE, DF, ES, GO, MA, MG, MS, MT, PA, PB, PE, PI, PR, RJ, RN, RS, SC, SP.
     """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     code = _uf(uf)
     if not isinstance(value, str) or not is_well_formed(value):
@@ -374,8 +418,10 @@ def format(value: str, *, uf: str) -> str:  # noqa: A001 - nome escolhido para a
     ``00.000.00-0``, PR ``000.00000-00``, RS ``000/0000000``, BA
     ``0000000-00`` (ou ``000000-00``, com 8 dígitos), SC ``000.000.000``, GO
     ``00.000.000-0``, PE ``0000000-00`` (ou ``00.0.000.0000000-0``, no formato
-    antigo de 14 dígitos), CE, PA e ES ``00000000-0``, AM ``00.000.000-0``, MT
-    ``0000000000-0`` e MA sem pontuação (``000000000``). Só confere a quantidade de
+    antigo de 14 dígitos), CE, PA, ES e PB ``00000000-0``, AM e MS
+    ``00.000.000-0``, MT ``0000000000-0``, DF ``00.000000.000-00``, RN
+    ``00.0.000.000-0`` (ou ``00.000.000-0``, com 9 dígitos) e AL, MA e PI sem
+    pontuação (``000000000``). Só confere a quantidade de
     dígitos; não confere o prefixo nem os dígitos verificadores. Use
     :func:`is_valid` antes se precisar dessa garantia.
 
@@ -421,8 +467,8 @@ def generate(masked: bool = False, rng: random.Random | None = None, *, uf: str)
 
     O número é matematicamente válido, mas é aleatório: pode, por acaso,
     coincidir com o de um contribuinte real. Use só em testes e dados fictícios.
-    Na UF com mais de um tamanho, gera no formato atual: 9 dígitos na BA e o
-    e-Fisco de 9 dígitos em PE.
+    Na UF com mais de um tamanho, gera no formato atual: 9 dígitos na BA, o
+    e-Fisco de 9 dígitos em PE e 10 dígitos no RN.
 
     Args:
         masked: Se ``True``, devolve com a máscara da UF.
@@ -440,8 +486,8 @@ def generate(masked: bool = False, rng: random.Random | None = None, *, uf: str)
 
     Note:
         Complexidade: tempo e espaço O(1), sem nova tentativa: um sorteio de
-        prefixo (GO, PA e MA), até 13 sorteios de dígito e o cálculo dos dígitos
-        verificadores (quantidade fixa).
+        prefixo (AL, GO, MA, MS, PA e RN), até 13 sorteios de dígito e o
+        cálculo dos dígitos verificadores (quantidade fixa).
 
     Examples:
         >>> import random

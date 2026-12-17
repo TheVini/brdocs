@@ -38,6 +38,17 @@ formato.
   `is_valid` diz se o valor é um mês. Todas aceitam número, nome ou
   abreviação, em português ou inglês, sem diferenciar maiúsculas e com ou sem
   acento. Mês não reconhecido lança `InvalidFormat` (um `ValueError`).
+
+- Módulo `brdocs.feriados` com os feriados nacionais de qualquer ano de 2003
+  a 9999, calculados por regra (sem tabela): `holidays(ano)` devolve a lista
+  de `Holiday(date, name)` em ordem, `is_holiday(dia)` diz se o dia é
+  feriado e `easter(ano)` dá o domingo de Páscoa. Fontes: Lei 662/1949
+  (redação da Lei 10.607/2002), Lei 6.802/1980, Lei 9.093/1995 (Sexta-feira
+  da Paixão) e Lei 14.759/2023 (20 de novembro, desde 2024); nomes da
+  Portaria MGI 11.460/2025. Anos futuros assumem a lei de hoje: se ela mudar,
+  uma versão minor muda a resposta. Pontos facultativos (Carnaval, Corpus
+  Christi) e feriados municipais não entram; anos fora do intervalo lançam
+  `ValueError`.
 - Site de documentação em <https://thevini.github.io/brdocs/>, com guia de
   uso, exemplos, o passo a passo de cada algoritmo e a referência da API.
 - `cnpj.is_valid(valor, *, alphanumeric=True)`: com `alphanumeric=False`,
@@ -131,6 +142,13 @@ formato.
   11 dígitos (complete com zeros à esquerda as inscrições antigas mais curtas),
   e o `format` do MA devolve os dígitos sem pontuação, como no exemplo do
   roteiro. Lacunas das fontes: o roteiro do AM não traz exemplo.
+- Inscrição estadual de **MS, DF, PB, RN, AL e PI** em
+  `brdocs.inscricao_estadual`. O RN aceita 9 ou 10 dígitos (`generate` gera
+  com 10). MS (28 ou 50), RN (20) e AL (24 e o tipo de empresa no 3º dígito: 0,
+  3, 5, 7 ou 8) conferem o prefixo. AL e PI formatam sem pontuação, como nos
+  exemplos dos roteiros. Lacunas das fontes: o roteiro do DF no Sintegra é só
+  imagem, então os pesos e a máscara vêm de um site independente (Buscador
+  NCM), como no RJ; o do MS não traz exemplo nem máscara.
 - Módulo `brdocs.nome` para nomes fictícios em dados de teste:
   `first_name(sex=None)`, `last_name(particles=True)` e
   `full_name(first_names=1, surnames=2, sex=None, particles=True)`, todos só

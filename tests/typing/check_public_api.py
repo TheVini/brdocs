@@ -9,6 +9,7 @@ erro sumir, o mypy acusa "unused type: ignore" (warn_unused_ignores).
 from __future__ import annotations
 
 import random
+from datetime import date
 
 from brdocs import (
     boleto,
@@ -20,6 +21,7 @@ from brdocs import (
     cpf,
     ddd,
     ddi,
+    feriados,
     inscricao_estadual,
     meses,
     nome,
@@ -92,6 +94,10 @@ state_name: str = state.name
 borders: tuple[str, ...] = uf.neighbors("DF")
 abbreviations: tuple[str, ...] = uf.ABBREVIATIONS
 is_abbreviation: bool = uf.is_valid("SP")
+national: list[feriados.Holiday] = feriados.holidays(2026)
+first_day: date = national[0].date
+is_day_off: bool = feriados.is_holiday(date(2026, 12, 25))
+easter_sunday: date = feriados.easter(2026)
 
 # Usos errados que o type checker precisa rejeitar.
 not_a_str: int = cpf.format("15881399803")  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
@@ -103,6 +109,13 @@ def ie_needs_a_uf() -> bool:
 
 
 uf_not_a_document: Document = uf  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
+
+
+def year_must_be_int() -> list[feriados.Holiday]:
+    # Nunca chamada: só o type checker olha. O ano é int, não str.
+    return feriados.holidays("2026")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
+
+
 cep_cannot_generate: GeneratableDocument = cep  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
 
 

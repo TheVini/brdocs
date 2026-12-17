@@ -14,7 +14,7 @@
 Valide, formate e gere documentos brasileiros: **CPF**, **CNPJ** (inclusive o
 novo formato **alfanumérico**, que a Receita emite desde julho de 2026),
 **CEP**, **PIS/PASEP/NIS/NIT**, **placa de veículo** (antiga e Mercosul),
-**RENAVAM**, **CNH**, **CNS**, **título de eleitor**, **certidão** (matrícula de 32 dígitos), **boleto** (linha digitável), **chave Pix aleatória** e **inscrição estadual** (algumas UFs). Traz também a tabela das **UFs** (sigla, nome, código do IBGE, região e UFs vizinhas). Sem dependências, tipada e testada.
+**RENAVAM**, **CNH**, **CNS**, **título de eleitor**, **certidão** (matrícula de 32 dígitos), **boleto** (linha digitável), **chave Pix aleatória** e **inscrição estadual** (algumas UFs). Traz também a tabela das **UFs** (sigla, nome, código do IBGE, região e UFs vizinhas). Também calcula os **feriados nacionais** de 2003 a 9999. Sem dependências, tipada e testada.
 
 📖 **Documentação completa:** <https://thevini.github.io/brdocs/>
 
@@ -50,7 +50,7 @@ cep.format("01001000")  # '01001-000'
 | Boleto de cobrança | ✅ | ✅ (linha digitável com máscara) | | Linha digitável (47 dígitos) e código de barras (44). Só confere tamanho e dígitos verificadores, não o valor, o vencimento nem se o boleto existe. A Febraban só publica o padrão para associados: as regras vêm da especificação da Caixa, que diz segui-lo. Arrecadação (contas de consumo, começa com 8) não é suportada. |
 | Chave Pix aleatória | ✅ (só formato) | ✅ (UUID com hífens, minúsculas) | ✅ | UUID do DICT (formato do Manual Operacional do DICT, RFC 4122). Aceita qualquer versão de UUID e qualquer caixa. Só esta chave: CPF e CNPJ têm módulo próprio, e telefone e e-mail não têm regra única. Não confirma se a chave existe. |
 | Nomes fictícios (`brdocs.nome`) | | | ✅ `full_name`, `first_name`, `last_name` | Não é documento: só gera nomes para dados de teste, com quantos nomes e sobrenomes quiser (`full_name(first_names=2, surnames=3)`). Sorteio entre os 200 nomes femininos, 200 masculinos e 200 sobrenomes mais comuns do Censo 2022 do IBGE. Acentos e partículas ("dos Santos") **foram postos de memória**. |
-| Inscrição estadual | ✅ | ✅ (máscara da UF) | ✅ | **SP, MG, RJ, PR, RS, BA, SC, GO, PE, CE, PA, MA, AM, ES e MT** por ora; a UF é obrigatória e só por nome (`is_valid(valor, uf="SP")`), e uma UF sem regra lança `ValueError`. BA aceita 8 ou 9 dígitos e PE, o e-Fisco (9) e o antigo CACEPE (14). Regras dos roteiros do Sintegra (e, em GO, da secretaria), com lacunas sinalizadas (RJ, MG, SP, BA, GO, PE, AM, MA e MT). Só inscrições numéricas (sem a de produtor rural de SP). |
+| Inscrição estadual | ✅ | ✅ (máscara da UF) | ✅ | **21 UFs** (todas menos SE, RO, TO, AC, AP e RR) por ora; a UF é obrigatória e só por nome (`is_valid(valor, uf="SP")`), e uma UF sem regra lança `ValueError`. BA aceita 8 ou 9 dígitos, RN 9 ou 10, e PE o e-Fisco (9) e o antigo CACEPE (14). Regras dos roteiros do Sintegra (e, em GO, da secretaria), com lacunas sinalizadas (RJ e DF sem roteiro oficial legível; MG, SP, BA, GO, PE, AM, MA, MT, MS, PB e RN com lacunas). Só inscrições numéricas (sem a de produtor rural de SP). |
 
 ## UFs (dado de referência)
 
@@ -149,6 +149,26 @@ conferido numa cópia publicada por uma universidade, mas parte do inglês
 (`Jan.`, `May`, `June`, `July`, `Oct.`, `Dec.`) foi escrita **de memória**. Um mês não reconhecido lança
 `ValueError` (na prática `InvalidFormat`), sem repetir o valor na mensagem.
 
+### Feriados nacionais
+
+`brdocs.feriados` não é documento: calcula por regra (a lei e a Páscoa) os
+feriados nacionais de qualquer ano de **2003 a 9999**, sem tabela e sem rede.
+
+```python
+from datetime import date
+
+from brdocs import feriados
+
+feriados.is_holiday(date(2026, 4, 3))  # True (Paixão de Cristo)
+feriados.holidays(2026)  # 10 feriados, cada um Holiday(date, name)
+feriados.easter(2026)  # datetime.date(2026, 4, 5)
+```
+
+**Anos futuros assumem a lei de hoje**: se uma lei criar ou mudar um feriado,
+uma versão nova muda a resposta (como o 20 de novembro, nacional desde 2024).
+Carnaval e Corpus Christi são ponto facultativo, não feriado federal, e não
+entram. Feriados estaduais virão em breve; municipais ficam de fora.
+
 ## Como a API se comporta
 
 - **`is_valid(value)`** retorna `True` ou `False` e **nunca lança exceção**,
@@ -204,6 +224,8 @@ pandas, PySpark, Great Expectations e Pydantic, e o antes e depois do CNPJ alfan
 - **Nomes**: `brdocs.nome` só gera; não valida nomes. O sorteio é uniforme
   (não segue a frequência real) e qualquer nome comum pode coincidir com o de
   uma pessoa real. Use só em testes.
+- **Feriados**: só os nacionais, de 2003 a 9999. Anos futuros seguem a lei
+  vigente quando a versão saiu.
 - **`generate`** não é criptograficamente seguro (nem precisa ser) e pode,
   por acaso, gerar o número de uma pessoa ou empresa real. Use só em testes.
 
@@ -233,6 +255,7 @@ não o texto que o usuário digitou. Detalhes e como reportar uma falha em
 - [API de localidades do IBGE (UFs)](https://servicodados.ibge.gov.br/api/v1/localidades/estados) e [malha territorial do IBGE (vizinhos)](https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR?intrarregiao=UF&formato=application/json&qualidade=maxima)
 - [Roteiros de crítica da inscrição estadual, Sintegra](http://www.sintegra.gov.br/)
 - [Nomes no Brasil, Censo Demográfico 2022, IBGE (nomes fictícios)](https://censo2022.ibge.gov.br/nomes/nota_tecnica/notatecnica.pdf)
+- [Lei nº 662/1949](https://www.planalto.gov.br/ccivil_03/leis/l0662.htm) (redação da [Lei nº 10.607/2002](https://www.planalto.gov.br/ccivil_03/leis/2002/l10607.htm)), [Lei nº 6.802/1980](https://www.planalto.gov.br/ccivil_03/leis/l6802.htm), [Lei nº 9.093/1995](https://www.planalto.gov.br/ccivil_03/leis/l9093.htm) e [Lei nº 14.759/2023](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14759.htm) (feriados nacionais)
 - [Resolução Contran nº 886/2021 (CNH), Art. 4º](https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao8862021F.pdf/@@display-file/file)
 
 ## Qualidade
