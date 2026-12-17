@@ -38,12 +38,19 @@ MOVED_2020 = {
     "SP": (date(2020, 7, 9), date(2020, 5, 25)),
 }
 
+# A holidays põe o 5 de agosto da PB em todos os anos; a Lei 10.601/2015 só
+# vale a partir de 2016.
+STATE_SINCE = {"PB": 2016}
+STATE_DAY = {"PB": (8, 5)}
+
 
 @pytest.mark.parametrize("uf", feriados.SUPPORTED_UFS)
 def test_states_match_holidays_library(uf):
     for year in range(FIRST_YEAR, 2101):
         ours = {h.date for h in holidays(year, uf=uf)}
         theirs = set(reference.Brazil(years=year, subdiv=uf, categories=("public",)))
+        if year < STATE_SINCE.get(uf, FIRST_YEAR):
+            theirs = {d for d in theirs if (d.month, d.day) != STATE_DAY[uf]}
         if year == 2020 and uf in MOVED_2020:
             usual, moved = MOVED_2020[uf]
             theirs = (theirs - {usual}) | {moved}

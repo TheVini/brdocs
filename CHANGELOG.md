@@ -20,6 +20,8 @@ formato.
 
 ### Adicionado
 
+- `feriados`: `uf="PA"` (15 de agosto, Lei estadual 37/1947) e `uf="PB"`
+  (5 de agosto, Lei estadual 10.601/2015, desde 2016).
 - Módulo `brdocs.ddi`: `countries("55")` diz a que países e territórios
   pertence um código de país (tupla, porque o `+1`, o `+7` e outros são
   compartilhados), e `is_valid` e `validate` conferem se é um dos 206 códigos

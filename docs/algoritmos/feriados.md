@@ -57,7 +57,7 @@ que lista os feriados nacionais de 2026. Os nomes são os da Portaria.
 Com `uf="SP"`, `holidays` e `is_holiday` somam os feriados da UF aos
 nacionais. A [Lei 9.093/1995](https://www.planalto.gov.br/ccivil_03/leis/l9093.htm),
 art. 1º, II, diz que o feriado civil estadual é "a data magna do Estado
-fixada em lei estadual". UFs suportadas por ora: **BA, MG, RS e SP**
+fixada em lei estadual". UFs suportadas por ora: **BA, MG, PA, PB, RS e SP**
 (`feriados.SUPPORTED_UFS`); as outras entram aos poucos. Uma UF sem regra
 lança `ValueError`, como na inscrição estadual, para não devolver só os
 nacionais em silêncio.
@@ -72,6 +72,8 @@ feriados.holidays(2026, uf="PE")  # ValueError: UF ainda sem regra
 |---|---|---|---|
 | BA | 2/7 | Independência da Bahia | Constituição da Bahia, art. 6º, § 3º |
 | MG | 21/4 | Data Magna de Minas Gerais | Constituição de Minas Gerais, art. 256 ([Emenda 22/1997](https://www.almg.gov.br/legislacao-mineira/texto/EMC/22/1997/)) |
+| PA | 15/8 | Adesão do Grão-Pará à Independência do Brasil | [Lei estadual 37/1947](https://bancodeleis.alepa.pa.gov.br/arquivos/lei37_1947_31943.pdf), art. 1º; ainda listado no Decreto 4.464/2025 |
+| PB | 5/8 | Data Magna da Paraíba | Lei estadual 10.601/2015 (Diário Oficial de 17/12/2015), art. 1º; vale desde **2016** |
 | RS | 20/9 | Revolução Farroupilha | Constituição do Rio Grande do Sul, art. 6º, parágrafo único (Emenda 11/1995) |
 | SP | 9/7 | Revolução Constitucionalista de 1932 | [Lei estadual 9.497/1997](https://www.al.sp.gov.br/repositorio/legislacao/lei/1997/compilacao-lei-9497-05.03.1997.html) |
 
@@ -85,8 +87,8 @@ feriados.holidays(2026, uf="PE")  # ValueError: UF ainda sem regra
 Em Minas Gerais a data magna cai no mesmo dia de Tiradentes: a lista traz os
 dois nomes no 21 de abril. O 16 de julho (Dia do Estado de Minas Gerais) é
 comemorativo, não feriado. O São João, na Bahia, é feriado municipal, não
-estadual. Os testes conferem as quatro UFs com a biblioteca `holidays` de
-2003 a 2100, que só difere nas mudanças de 2020.
+estadual. Os testes conferem as UFs com a biblioteca `holidays` de 2003 a 2100, que
+só difere nas mudanças de 2020 e no 5 de agosto da Paraíba antes de 2016.
 
 ## O que fica de fora
 
