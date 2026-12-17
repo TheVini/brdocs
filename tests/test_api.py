@@ -20,8 +20,10 @@ from brdocs import (
     cnpj,
     cns,
     cpf,
+    ddd,
     ddi,
     inscricao_estadual,
+    meses,
     nome,
     pis,
     pix_aleatoria,
@@ -71,9 +73,11 @@ PUBLIC_API = {
         "cnpj",
         "cns",
         "cpf",
+        "ddd",
         "ddi",
         "exceptions",
         "inscricao_estadual",
+        "meses",
         "nome",
         "pis",
         "pix_aleatoria",
@@ -105,6 +109,9 @@ PUBLIC_API = {
     inscricao_estadual: ["SUPPORTED_UFS", "format", "generate", "is_valid", "validate"],
     # Tabela de consulta, não documento: sem format nem protocolo (ADR 0017).
     ddi: ["countries", "is_valid", "validate"],
+    ddd: ["is_valid", "ufs", "validate"],
+    # Dado de referência, não documento: não cumpre Document (ADR 0017).
+    meses: ["Language", "abbreviation", "is_valid", "name", "number"],
     # Nome não é documento: só gera, fora do protocolo Document (ADR 0018).
     nome: ["first_name", "full_name", "last_name"],
     brdocs.types: ["Document", "GeneratableDocument"],
