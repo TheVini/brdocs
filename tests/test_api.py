@@ -30,6 +30,7 @@ from brdocs import (
     pix_aleatoria,
     placa,
     renavam,
+    telefone,
     titulo_eleitor,
     uf,
 )
@@ -49,6 +50,7 @@ DOCUMENTS = [
     titulo_eleitor,
     certidao,
     boleto,
+    telefone,
     pix_aleatoria,
 ]
 GENERATABLE = [
@@ -61,6 +63,7 @@ GENERATABLE = [
     cns,
     titulo_eleitor,
     certidao,
+    telefone,
     pix_aleatoria,
 ]
 
@@ -85,6 +88,7 @@ PUBLIC_API = {
         "pix_aleatoria",
         "placa",
         "renavam",
+        "telefone",
         "titulo_eleitor",
         "types",
         "uf",
@@ -104,6 +108,8 @@ PUBLIC_API = {
     cnh: ["format", "generate", "is_valid", "validate"],
     cns: ["format", "generate", "is_valid", "validate"],
     titulo_eleitor: ["format", "generate", "is_valid", "validate"],
+    # Telefone aceita "(", ")" e "+" na entrada, só nele (ADR 0022).
+    telefone: ["format", "generate", "is_valid", "to_e164", "validate"],
     certidao: ["format", "generate", "is_valid", "validate"],
     boleto: ["format", "is_valid", "validate"],
     pix_aleatoria: ["format", "generate", "is_valid", "validate"],

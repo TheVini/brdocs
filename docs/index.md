@@ -3,7 +3,7 @@
 Valide, formate e gere documentos brasileiros em Python: **CPF**, **CNPJ**
 (inclusive o novo formato **alfanumérico**, que a Receita Federal emite desde
 julho de 2026), **CEP**, **PIS/PASEP/NIS/NIT**, **placa de veículo** (antiga e
-Mercosul), **RENAVAM**, **CNH**, **CNS**, **título de eleitor**, **certidão** (matrícula), **boleto** (linha digitável), **chave Pix aleatória** e **inscrição estadual** (algumas UFs). Sem dependências,
+Mercosul), **RENAVAM**, **CNH**, **CNS**, **título de eleitor**, **certidão** (matrícula), **boleto** (linha digitável), **chave Pix aleatória** **inscrição estadual** (algumas UFs) e **telefone**. Sem dependências,
 tipada e testada.
 
 ```bash
