@@ -43,6 +43,7 @@ topo deste documento.
   `pybrdocs.inscricao_estadual`), dos módulos `pybrdocs.nome`, `pybrdocs.uf` e `pybrdocs.feriados` (nomes
   fictícios e dados de referência), de `pybrdocs.exceptions`
   e `pybrdocs.types`. O teste `tests/test_api.py` trava essa lista.
+- A linha de comando `pybrdocs` (comandos, opções e códigos de saída; ADR 0025). O texto do motivo de invalidez na saída não é API.
 - Os nomes, a ordem e os valores padrão dos parâmetros dessas funções.
 - Os tipos de retorno e as exceções documentadas (`ValueError`, `TypeError`).
 - O comportamento documentado nas docstrings:

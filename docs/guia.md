@@ -210,6 +210,43 @@ nome.last_name(particles=False)  # ex.: 'Santos'
 Nome não é documento: o módulo não valida nem formata nomes. A fonte e o que
 foi escrito de memória estão em [Nomes fictícios](algoritmos/nome.md).
 
+## Linha de comando
+
+O pacote instala o comando `pybrdocs` (e também funciona com
+`python -m pybrdocs`), com a forma `pybrdocs <documento> <comando> [valores]`:
+
+```bash
+pybrdocs cpf validar 158.813.998-03     # válido (saída 0)
+pybrdocs cpf validar 123                # inválido: CPF deve ter 11 dígitos... (saída 1)
+pybrdocs cnpj formatar 12abc34501de35   # 12.ABC.345/01DE-35
+pybrdocs cpf gerar -n 3 --mascara --semente 7
+cat cpfs.txt | pybrdocs cpf validar -q  # sem valores, lê uma linha por valor
+```
+
+Comandos: `validar`, `formatar` e `gerar` (`--mascara`, `--semente`, `-n`,
+`--alfanumerico` no CNPJ). Códigos de saída: **0** tudo certo, **1** algum valor
+inválido, **2** uso incorreto. A saída nunca repete o valor recebido (LGPD).
+Documentos: os mesmos que têm `is_valid` e `format`, menos a inscrição estadual.
+Veja `pybrdocs --help` e o [ADR 0025](https://github.com/TheVini/pybrdocs/blob/main/docs/adr/0025-linha-de-comando.md).
+
+### Command line (English)
+
+The package installs a `pybrdocs` command (also `python -m pybrdocs`):
+`pybrdocs <document> <command> [values]`. The command names are in
+Portuguese, like the rest of the library: `validar` (validate), `formatar`
+(format) and `gerar` (generate).
+
+```bash
+pybrdocs cpf validar 158.813.998-03     # prints "válido" (valid), exit 0
+pybrdocs cnpj formatar 12abc34501de35   # 12.ABC.345/01DE-35
+pybrdocs cpf gerar -n 3 --mascara --semente 7   # 3 masked, reproducible CPFs
+cat cpfs.txt | pybrdocs cpf validar -q  # no values: reads one per stdin line
+```
+
+Exit codes: **0** all good, **1** some value invalid, **2** incorrect usage.
+The output never echoes the input value (privacy). The `--help` text is in
+Portuguese.
+
 ## Converter placas: `to_mercosul` e `to_old`
 
 Na troca da placa antiga pela Mercosul, o 5º caractere passa de número para

@@ -29,6 +29,9 @@ classifiers = [
 ]
 dependencies = []
 
+[project.scripts]
+pybrdocs = "pybrdocs._cli:main"
+
 [project.urls]
 Homepage = "https://github.com/TheVini/pybrdocs"
 Documentation = "https://thevini.github.io/pybrdocs/"
