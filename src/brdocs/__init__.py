@@ -43,6 +43,7 @@ if TYPE_CHECKING:
         pix_aleatoria,
         placa,
         renavam,
+        telefone,
         titulo_eleitor,
         types,
         uf,
@@ -68,6 +69,7 @@ __all__ = [
     "pix_aleatoria",
     "placa",
     "renavam",
+    "telefone",
     "titulo_eleitor",
     "types",
     "uf",
@@ -85,7 +87,7 @@ def __getattr__(name: str) -> object:
 
     Note:
         Tempo e espaço O(1) por chamada, além do custo único de importar o
-        submódulo; o conjunto de nomes é fixo (21 módulos). Depois da primeira
+        submódulo; o conjunto de nomes é fixo (22 módulos). Depois da primeira
         vez o módulo vira atributo do pacote e esta função não roda mais.
 
     Examples:
@@ -102,6 +104,6 @@ def __dir__() -> list[str]:
     """Lista os submódulos mesmo antes de serem importados.
 
     Note:
-        Tempo O(k log k) e espaço O(k), com k = 21 nomes fixos.
+        Tempo O(k log k) e espaço O(k), com k = 22 nomes fixos.
     """
     return sorted({*globals(), *_SUBMODULES})

@@ -49,7 +49,7 @@ O que o projeto **não** fará, para que o escopo não cresça sem controle:
 
 ```
 src/brdocs/
-├── __init__.py      # API pública (módulos importados sob demanda, ADR 0021): os módulos cpf, cnpj, cep, pis, placa, renavam, cnh, cns, titulo_eleitor, certidao, boleto, pix_aleatoria, inscricao_estadual, meses, uf, types
+├── __init__.py      # API pública (módulos importados sob demanda, ADR 0021): os módulos cpf, cnpj, cep, pis, placa, renavam, cnh, cns, titulo_eleitor, certidao, boleto, pix_aleatoria, inscricao_estadual, telefone, meses, uf, types
 ├── types.py         # contrato (Protocol) que todo documento cumpre
 ├── cpf.py           # um módulo por documento
 ├── cnpj.py
@@ -65,6 +65,7 @@ src/brdocs/
 ├── boleto.py
 ├── pix_aleatoria.py
 ├── inscricao_estadual.py
+├── telefone.py      # telefone brasileiro (aceita ( ) e + na entrada, ADR 0022)
 ├── ddi.py           # tabela de consulta (DDI -> países), não documento
 ├── ddd.py           # tabela de consulta (DDD -> UFs), não documento
 ├── meses.py        # dado de referência, não documento (ADR 0017)
@@ -111,13 +112,14 @@ docstring (ver ADR 0010). Resumo, no pior caso, com n = tamanho da entrada:
 
 | Função | Tempo | Espaço | Por quê |
 |---|---|---|---|
-| `is_valid`, `format`, `validate` (CPF, CNPJ, CEP, PIS, placa, RENAVAM, CNH, CNS, título de eleitor, certidão, boleto, chave Pix aleatória, inscrição estadual) e `placa.to_mercosul`, `placa.to_old` | O(1) | O(1) | `len` é O(1) e recusa entradas acima de 64 caracteres antes de varrê-las (ADR 0008); o cálculo do DV percorre uma quantidade fixa de caracteres. |
+| `is_valid`, `format`, `validate` (CPF, CNPJ, CEP, PIS, placa, RENAVAM, CNH, CNS, título de eleitor, certidão, boleto, chave Pix aleatória, inscrição estadual, telefone) e `placa.to_mercosul`, `telefone.to_e164`, `placa.to_old` | O(1) | O(1) | `len` é O(1) e recusa entradas acima de 64 caracteres antes de varrê-las (ADR 0008); o cálculo do DV percorre uma quantidade fixa de caracteres. |
 | `cpf.generate`, `cnpj.generate`, `pis.generate`, `renavam.generate`, `cnh.generate`, `cns.generate` | O(1) esperado | O(1) | Cada tentativa tem custo fixo; só repete se a base tiver todos os caracteres iguais (10^-8 no CPF e na CNH, 10^-9 no PIS e no RENAVAM, 10^-11 no CNPJ numérico; no CNS provisório, 1/11 por tentativa), então o esperado é cerca de 1 tentativa. Sem limite superior no pior caso. |
 | `placa.generate` | O(1) | O(1) | 7 sorteios, sem nova tentativa: toda combinação sorteada já é uma placa válida. |
 | `titulo_eleitor.generate` | O(1) | O(1) | 2 sorteios (sequencial de 1 a 99999999 e UF de 1 a 28), sem nova tentativa: toda base sorteada é válida. |
 | `certidao.generate` | O(1) | O(1) | 7 sorteios (serventia, acervo, ano, livro, livro, folha e termo), sem nova tentativa: toda base sorteada é válida. |
 | `pix_aleatoria.generate` | O(1) | O(1) | Um sorteio de 128 bits, sem nova tentativa: todo UUID é uma chave válida. |
 | `inscricao_estadual.generate` | O(1) | O(1) | Um sorteio de prefixo (nas UFs que exigem) e até 14 sorteios de dígito, sem nova tentativa: os dígitos verificadores são recalculados sobre qualquer base. |
+| `telefone.generate` | O(1) | O(1) | Um sorteio de DDD, mais 8 ou 9 de dígito, sem nova tentativa: toda combinação sorteada é válida. |
 | `ddi.is_valid`, `ddi.validate`, `ddi.countries` | O(1) | O(1) | Mesma recusa antecipada pelo tamanho; a busca num dicionário de 206 entradas é O(1). |
 | `ddd.is_valid`, `ddd.validate`, `ddd.ufs` | O(1) | O(1) | Mesma recusa antecipada pelo tamanho; a busca num dicionário de 67 entradas é O(1). |
 | `nome.first_name`, `nome.last_name` | O(1) | O(1) | Um ou dois sorteios em listas de tamanho fixo (200). |

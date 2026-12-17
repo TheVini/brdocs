@@ -23,6 +23,7 @@ from brdocs import (
     pix_aleatoria,
     placa,
     renavam,
+    telefone,
     titulo_eleitor,
 )
 from brdocs._utils import MAX_INPUT_LENGTH
@@ -41,6 +42,7 @@ SCANNERS = [
     (certidao, "only_digits"),
     (boleto, "only_digits"),
     (pix_aleatoria, "only_alnum"),
+    (telefone, "only_digits"),
 ]
 HUGE = "1" * (MAX_INPUT_LENGTH + 1)
 VERY_HUGE = "1" * 10_000_000

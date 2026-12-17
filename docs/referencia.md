@@ -28,6 +28,8 @@ pública (ver a [política de versionamento](projeto/versionamento.md)).
 
 ::: brdocs.inscricao_estadual
 
+::: brdocs.telefone
+
 ::: brdocs.ddi
 ::: brdocs.ddd
 ::: brdocs.meses

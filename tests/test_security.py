@@ -22,6 +22,7 @@ from brdocs import (
     pix_aleatoria,
     placa,
     renavam,
+    telefone,
     titulo_eleitor,
 )
 from brdocs._utils import MAX_INPUT_LENGTH
@@ -38,6 +39,7 @@ VALID = {
     titulo_eleitor: "1598 8001 1171",  # gerado com random.Random(2026)
     certidao: "12490641552026584829880172196025",  # Random(2026)
     boleto: "10499.00127 00200.001287 70000.000128 1 10990000016000",  # Caixa
+    telefone: "(32) 95881-3998",  # gerado com random.Random(2026)
     pix_aleatoria: "f38b2ffc-80a4-4f5a-91c9-bc701e7ea419",  # Random(2026)
 }
 DOCS = list(VALID)
@@ -127,6 +129,8 @@ def test_error_messages_never_echo_input(doc):
 @given(st.text(min_size=1), st.sampled_from(DOCS))
 def test_any_disallowed_character_makes_input_invalid(text, doc):
     allowed = set("0123456789 .-/\t\u00a0")
+    if doc is telefone:
+        allowed |= set("()+")  # só o telefone aceita estes (ADR 0022)
     if doc in (cnpj, placa, pix_aleatoria):
         allowed |= set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz")
     if set(text) - allowed:
@@ -196,6 +200,11 @@ def test_format_accepts_input_at_exact_length_limit(doc):
             titulo_eleitor,
             "Título de eleitor contém caracteres não permitidos; "
             "use só dígitos, espaços, '.', '-' e '/'.",
+        ),
+        (
+            telefone,
+            "Telefone contém caracteres não permitidos; "
+            "use só dígitos, espaços, '.', '-', '/', '(', ')' e '+'.",
         ),
         (
             pix_aleatoria,

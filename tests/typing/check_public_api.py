@@ -29,6 +29,7 @@ from brdocs import (
     pix_aleatoria,
     placa,
     renavam,
+    telefone,
     titulo_eleitor,
     uf,
 )
@@ -48,6 +49,7 @@ documents: list[Document] = [
     titulo_eleitor,
     certidao,
     boleto,
+    telefone,
     pix_aleatoria,
 ]
 generators: list[GeneratableDocument] = [
@@ -60,6 +62,7 @@ generators: list[GeneratableDocument] = [
     cns,
     titulo_eleitor,
     certidao,
+    telefone,
     pix_aleatoria,
 ]
 
