@@ -19,6 +19,8 @@ formato.
 
 ## [Não lançado]
 
+## [0.5.0] - 2026-12-17
+
 ### Adicionado
 
 - `feriados`: `uf="GO"` (26 de julho e 28 de outubro, art. 269, II, da Lei
@@ -380,7 +382,8 @@ formato.
 <!--
 Links de comparação: ative quando o repositório estiver no GitHub,
 trocando <usuario> pelo seu usuário.
-[Não lançado]: https://github.com/TheVini/pybrdocs/compare/v0.4.0...HEAD
+[Não lançado]: https://github.com/TheVini/pybrdocs/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/TheVini/pybrdocs/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/TheVini/pybrdocs/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/TheVini/pybrdocs/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/TheVini/pybrdocs/compare/v0.1.0...v0.2.0
