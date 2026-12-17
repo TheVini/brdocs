@@ -28,7 +28,7 @@ Enquanto a versão for `0.x`, a API ainda está se estabilizando. Nessa fase:
   depois de pelo menos **uma** versão minor com `DeprecationWarning`;
 - a exceção são correções de **segurança**, que podem mudar comportamento
   imediatamente, sempre marcadas com **QUEBRA:** no CHANGELOG;
-- **recomendação:** fixe a minor: `brdocs>=0.3,<0.4`.
+- **recomendação:** fixe a minor: `pybrdocs>=0.3,<0.4`.
 
 A versão `1.0.0` sai quando a API de CPF, CNPJ e CEP passar por duas minors
 seguidas sem nenhuma mudança incompatível. A partir dela vale a promessa do
@@ -57,7 +57,7 @@ Exceção, nos feriados (`brdocs.feriados`): a lista de um ano segue a lei. Se
 uma lei criar, mudar ou extinguir um feriado (nacional ou estadual), a versão seguinte muda a
 resposta para os anos afetados como versão **minor**, com entrada em
 "Alterado" no CHANGELOG citando a lei. É o dado que muda, não a API
-([ADR 0020](https://github.com/TheVini/brdocs/blob/main/docs/adr/0020-feriados-por-regra.md)).
+([ADR 0020](https://github.com/TheVini/pybrdocs/blob/main/docs/adr/0020-feriados-por-regra.md)).
 
 ### O que **não** é API pública (pode mudar a qualquer momento)
 
@@ -140,7 +140,7 @@ remoção é a que foi anunciada em `removed_in`, nunca antes.
 - Um `DeprecationWarning` em tempo de execução, apontando para a linha do
   **seu** código que precisa mudar, dizendo desde quando, até quando e o que
   usar no lugar.
-- A seção **Descontinuado** do [CHANGELOG](https://github.com/TheVini/brdocs/blob/main/CHANGELOG.md).
+- A seção **Descontinuado** do [CHANGELOG](https://github.com/TheVini/pybrdocs/blob/main/CHANGELOG.md).
 - A docstring da função, com a mesma informação.
 
 O Python esconde `DeprecationWarning` fora do `__main__`. Para vê-los:
@@ -174,7 +174,7 @@ recebendo correções de **segurança** por seis meses.
 
 ## 7. Como atualizar com segurança (para quem usa)
 
-1. Fixe o intervalo compatível: `brdocs>=1.2,<2` (ou `>=0.3,<0.4` na fase `0.x`).
+1. Fixe o intervalo compatível: `pybrdocs>=1.2,<2` (ou `>=0.3,<0.4` na fase `0.x`).
 2. Leia as seções **Alterado**, **Descontinuado** e **Removido** do CHANGELOG.
 3. Rode seus testes com avisos visíveis (seção 4) e resolva os
    `DeprecationWarning` antes da próxima major.

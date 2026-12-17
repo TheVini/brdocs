@@ -6,7 +6,7 @@ refatorações sem efeito visível) não entram.
 
 O formato segue o [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/)
 e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/),
-conforme a [política de versionamento](https://github.com/TheVini/brdocs/blob/main/VERSIONAMENTO.md).
+conforme a [política de versionamento](https://github.com/TheVini/pybrdocs/blob/main/VERSIONAMENTO.md).
 
 Cada versão usa só estas seções, nesta ordem: **Adicionado**, **Alterado**,
 **Descontinuado**, **Removido**, **Corrigido** e **Segurança**. Toda entrada
@@ -101,7 +101,7 @@ formato.
   abril), RS (20 de setembro) e SP (9 de julho), com as antecipações de 2020
   na BA e em SP. `feriados.SUPPORTED_UFS` lista as UFs; outra UF lança
   `ValueError`. Sem `uf`, nada muda.
-- Site de documentação em <https://thevini.github.io/brdocs/>, com guia de
+- Site de documentação em <https://thevini.github.io/pybrdocs/>, com guia de
   uso, exemplos, o passo a passo de cada algoritmo e a referência da API.
 - `cnpj.is_valid(valor, *, alphanumeric=True)`: com `alphanumeric=False`,
   recusa CNPJs com letras. Serve para sistemas que ainda guardam o CNPJ como
@@ -227,6 +227,11 @@ formato.
 
 ### Alterado
 
+- O nome de instalação no PyPI é `pybrdocs` (`pip install pybrdocs`), porque o
+  PyPI recusou `brdocs` por ser parecido com o projeto `br-docs`. O `import`
+  continua `brdocs`. O repositório e o site também passaram a se chamar
+  `pybrdocs`. Como nenhuma versão foi publicada antes, ninguém precisa
+  migrar.
 - `import brdocs` não carrega mais todos os módulos: cada um é importado no
   primeiro uso (`brdocs.cpf`, `from brdocs import cpf`), o que poupa tempo e
   memória de quem usa poucos documentos. O uso não muda (ADR 0021).
@@ -307,8 +312,8 @@ formato.
 <!--
 Links de comparação: ative quando o repositório estiver no GitHub,
 trocando <usuario> pelo seu usuário.
-[Não lançado]: https://github.com/TheVini/brdocs/compare/v0.3.0...HEAD
-[0.3.0]: https://github.com/TheVini/brdocs/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/<usuario>/brdocs/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/<usuario>/brdocs/releases/tag/v0.1.0
+[Não lançado]: https://github.com/TheVini/pybrdocs/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/TheVini/pybrdocs/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/TheVini/pybrdocs/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/TheVini/pybrdocs/releases/tag/v0.1.0
 -->

@@ -4,9 +4,9 @@ site_name: brdocs
 site_description: >-
   Validação, formatação e geração de documentos brasileiros (CPF, CNPJ
   alfanumérico, CEP) em Python, sem dependências.
-site_url: https://thevini.github.io/brdocs/
-repo_url: https://github.com/TheVini/brdocs
-repo_name: TheVini/brdocs
+site_url: https://thevini.github.io/pybrdocs/
+repo_url: https://github.com/TheVini/pybrdocs
+repo_name: TheVini/pybrdocs
 edit_uri: edit/main/docs/
 copyright: Licença MIT
 

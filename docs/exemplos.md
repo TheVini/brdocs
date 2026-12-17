@@ -1,7 +1,7 @@
 # Exemplos
 
 Scripts curtos e executáveis, na pasta
-[`examples/`](https://github.com/TheVini/brdocs/tree/main/examples) do
+[`examples/`](https://github.com/TheVini/pybrdocs/tree/main/examples) do
 repositório. O CI roda todos eles, então nunca ficam desatualizados. Todos os
 números são fictícios, gerados pela própria biblioteca, exceto
 `12.ABC.345/01DE-35`, o exemplo oficial da Receita Federal.

@@ -4,7 +4,7 @@ Cada arquivo registra **uma** decisão: o contexto, o que foi decidido e as
 consequências. ADRs não são apagados; se uma decisão mudar, crie um novo ADR
 que "substitui" o anterior e marque o antigo como substituído.
 
-Modelo: copie [`0000-modelo.md`](https://github.com/TheVini/brdocs/blob/main/docs/adr/0000-modelo.md).
+Modelo: copie [`0000-modelo.md`](https://github.com/TheVini/pybrdocs/blob/main/docs/adr/0000-modelo.md).
 
 | Nº | Decisão | Status |
 |---|---|---|
