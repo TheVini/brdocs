@@ -16,29 +16,37 @@ Examples:
     True
 """
 
-from . import (
-    boleto,
-    cep,
-    certidao,
-    cnh,
-    cnpj,
-    cns,
-    cpf,
-    ddd,
-    ddi,
-    exceptions,
-    feriados,
-    inscricao_estadual,
-    meses,
-    nome,
-    pis,
-    pix_aleatoria,
-    placa,
-    renavam,
-    titulo_eleitor,
-    types,
-    uf,
-)
+from __future__ import annotations
+
+import importlib
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    # Só para mypy, pyright e editores enxergarem os módulos; em tempo de
+    # execução eles são importados sob demanda por ``__getattr__`` (ADR 0021).
+    from . import (
+        boleto,
+        cep,
+        certidao,
+        cnh,
+        cnpj,
+        cns,
+        cpf,
+        ddd,
+        ddi,
+        exceptions,
+        feriados,
+        inscricao_estadual,
+        meses,
+        nome,
+        pis,
+        pix_aleatoria,
+        placa,
+        renavam,
+        titulo_eleitor,
+        types,
+        uf,
+    )
 
 __all__ = [
     "__version__",
@@ -65,3 +73,35 @@ __all__ = [
     "uf",
 ]
 __version__ = "0.2.0"
+
+_SUBMODULES = frozenset(__all__) - {"__version__"}
+
+
+def __getattr__(name: str) -> object:
+    """Importa o submódulo na primeira vez que ``brdocs.<nome>`` é usado (ADR 0021).
+
+    Assim ``import brdocs`` não carrega as tabelas de dados de quem só valida
+    um CPF. ``from brdocs import cpf`` e ``import brdocs.cpf`` seguem iguais.
+
+    Note:
+        Tempo e espaço O(1) por chamada, além do custo único de importar o
+        submódulo; o conjunto de nomes é fixo (21 módulos). Depois da primeira
+        vez o módulo vira atributo do pacote e esta função não roda mais.
+
+    Examples:
+        >>> import brdocs
+        >>> brdocs.cpf.is_valid("158.813.998-03")
+        True
+    """
+    if name in _SUBMODULES:
+        return importlib.import_module(f".{name}", __name__)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__() -> list[str]:
+    """Lista os submódulos mesmo antes de serem importados.
+
+    Note:
+        Tempo O(k log k) e espaço O(k), com k = 21 nomes fixos.
+    """
+    return sorted({*globals(), *_SUBMODULES})

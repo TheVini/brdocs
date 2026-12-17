@@ -182,6 +182,9 @@ formato.
 
 ### Alterado
 
+- `import brdocs` não carrega mais todos os módulos: cada um é importado no
+  primeiro uso (`brdocs.cpf`, `from brdocs import cpf`), o que poupa tempo e
+  memória de quem usa poucos documentos. O uso não muda (ADR 0021).
 - `format` (e a checagem de entrada) agora lança `InvalidLength` ou
   `InvalidFormat`, subclasses de `ValueError`. Quem captura `ValueError`
   continua funcionando e as mensagens são as mesmas.
