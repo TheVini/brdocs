@@ -76,8 +76,10 @@ formato.
 - Módulo `brdocs.ddd`: `ufs("61")` diz em que UFs um DDD é usado (tupla,
   porque o 61 cobre o DF e o entorno goiano), e `is_valid` e `validate`
   conferem se o código está entre os 67 do plano da Anatel. Não lista os
-  municípios. A tabela foi escrita de memória e conferida com uma lista não
-  oficial; só o 61 foi conferido em documento da Anatel.
+  municípios. A tabela foi escrita de memória e conferida, município por
+  município, com o Plano Geral de Códigos Nacionais da Resolução Anatel
+  749/2022 (veja "Corrigido"); mudanças posteriores a 2022 não foram
+  conferidas.
 - Módulo `brdocs.meses`, primeiro dado de referência (não é documento):
   `name` traduz o nome do mês entre português e inglês, `abbreviation` dá a
   abreviação de três letras (`jan`, `Sep`) ou a da ABNT NBR 6023 com
