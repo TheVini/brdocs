@@ -194,3 +194,29 @@ def test_module_does_not_change_feriados():
         "is_business_day",
         "next_business_day",
     ]
+
+
+# Mutação: o uf do next_business_day tem que chegar ao add_business_days e as
+# mensagens de erro precisam dizer o que está errado.
+def test_next_business_day_passes_uf_on():
+    # 9/7/2026 (quinta) é feriado só em SP.
+    assert next_business_day(date(2026, 7, 8)) == date(2026, 7, 9)
+    assert next_business_day(date(2026, 7, 8), uf="SP") == date(2026, 7, 10)
+
+
+def test_error_messages_say_what_is_wrong():
+    with pytest.raises(TypeError) as info:
+        is_business_day("2026-04-02")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
+    assert str(info.value) == "O dia deve ser datetime.date ou datetime.datetime."
+    with pytest.raises(TypeError) as info:
+        add_business_days(date(2026, 4, 2), 1.5)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
+    assert str(info.value) == "days deve ser int."
+    with pytest.raises(ValueError) as info2:
+        count_business_days(date(2026, 4, 2), date(2026, 4, 1))
+    assert str(info2.value) == "end não pode ser antes de start."
+
+
+def test_overflow_message():
+    with pytest.raises(ValueError) as info:
+        add_business_days(date(9999, 12, 30), 5)
+    assert str(info.value) == "O resultado sai do intervalo de datas suportado."

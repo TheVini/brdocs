@@ -211,3 +211,81 @@ def test_valid_implies_validate_and_format_work(text):
     else:
         with pytest.raises(ValueError):
             telefone.validate(text)
+
+
+# Mensagens de erro (mutação: ninguém conferia o texto, só o tipo). Compara a
+# mensagem inteira, porque um trecho também casaria com texto acrescentado.
+_PLUS = "Telefone com '+' em posição inválida: ele vem no início."
+_PARENS = "Telefone com parênteses inválidos: use um par no DDD."
+_LENGTH = (
+    "Telefone deve ter 10 ou 11 dígitos com DDD (sem o +55), mas a entrada tem {}."
+)
+
+
+@pytest.mark.parametrize(
+    ("value", "error", "message"),
+    [
+        (
+            "1" * 65,
+            InvalidLength,
+            "Telefone longo demais: a entrada pode ter no máximo 64 caracteres.",
+        ),
+        (
+            "11 99999-9999 x",
+            InvalidFormat,
+            "Telefone contém caracteres não permitidos; use só dígitos, "
+            "espaços, '.', '-', '/', '(', ')' e '+'.",
+        ),
+        ("11 +99999-9999", InvalidFormat, _PLUS),
+        ("++55 11 99999-9999", InvalidFormat, _PLUS),
+        ("(11 99999-9999", InvalidFormat, _PARENS),
+        ("((11)) 99999-9999", InvalidFormat, _PARENS),
+        (")11( 99999-9999", InvalidFormat, _PARENS),
+        ("(1) 199999-9999", InvalidFormat, _PARENS),
+        (
+            "+44 20 7946 0958",
+            InvalidFormat,
+            "Só há suporte a telefones do Brasil (+55).",
+        ),
+        ("1199999", InvalidLength, _LENGTH.format(7)),
+        ("20 99999-9999", InvalidFormat, "Telefone com DDD que não é usado no Brasil."),
+        (
+            "11 89999-9999",
+            InvalidFormat,
+            "Celular com 9 dígitos deve começar com 9.",
+        ),
+        (
+            "11 6333-4444",
+            InvalidFormat,
+            "Número de 8 dígitos deve ser de telefone fixo (começar com 2 a 5).",
+        ),
+    ],
+)
+def test_error_messages_say_what_is_wrong(value, error, message):
+    with pytest.raises(error) as info:
+        telefone.validate(value)
+    assert str(info.value) == message
+
+
+def test_non_string_message_names_the_document():
+    with pytest.raises(TypeError) as info:
+        telefone.format(11)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
+    assert str(info.value) == "Telefone deve ser informado como str, não int"
+
+
+class _LowestRng(random.Random):
+    # Sorteio sempre no menor valor, para provar que o 0 pode sair em
+    # qualquer posição do número (só o primeiro dígito tem regra).
+    def randint(self, a: int, b: int) -> int:
+        return a
+
+
+@pytest.mark.parametrize("mobile", [True, False])
+def test_generate_can_draw_zeros_after_the_first_digit(mobile):
+    number = telefone.generate(rng=_LowestRng(), mobile=mobile)
+    assert telefone.is_valid(number)
+    assert number.endswith("0000000")
+
+
+def test_generate_is_mobile_by_default():
+    assert len(telefone.validate(telefone.generate(rng=random.Random(1)))) == 11

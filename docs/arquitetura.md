@@ -157,6 +157,27 @@ leva 7 µs para mil e 7 ms para um milhão. A diferença é a recusa antecipada.
 | Complexidade | `tests/test_complexity.py` | Entradas acima do limite são recusadas sem serem varridas (o custo não cresce com o tamanho da entrada). |
 | Desempenho | `benchmarks/` | Referência para comparar antes e depois; o workflow semanal compara com a execução anterior e falha se algum caso ficar 2x mais lento. |
 
+### Testes de mutação: telefone, dias úteis e feriados (2026-12-17)
+
+Primeira rodada em `telefone`, `dias_uteis` e `feriados`: 59 sobreviventes,
+quase todos em mensagens de erro (os testes só conferiam o tipo da exceção), mais
+o `uf` repassado por `next_business_day` e o sorteio de zeros em
+`telefone.generate`. Os testes novos comparam a mensagem inteira e matam todos
+esses. Sobraram 5 sobreviventes **equivalentes**:
+
+- `feriados.easter`: `+ 15` trocado por `- 15` (30 é múltiplo do módulo 30) e
+  `(b + 8) // 25` trocado por `(b + 9) // 25` (conferido: nenhum ano de 2003 a
+  9999 muda de resultado).
+- `telefone._national_parts`: `find` trocado por `rfind` ao achar `(` ou `)`
+  (nesse ponto há no máximo um de cada, então a posição é a mesma).
+- `dias_uteis.add_business_days`: `days > 0` trocado por `days >= 0` (com
+  `days == 0` o laço não roda e o passo não é usado).
+
+Para rodar aqui foi preciso `also_copy` dos arquivos da raiz e da pasta `docs`,
+e deixar de fora (`-k`) os testes de aviso de descontinuação e os de entradas
+com quebra de linha no nome, que o `mutmut` não consegue reexecutar de dentro
+da pasta `mutants/`. Esses testes seguem rodando no `pytest` normal.
+
 ### Resultado dos testes de mutação (2026-12-15, após a revisão de segurança)
 
 282 mutantes: 275 mortos, 2 por *timeout* (laço infinito, também detectados) e
