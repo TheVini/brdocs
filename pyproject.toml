@@ -5,13 +5,13 @@ build-backend = "hatchling.build"
 [project]
 name = "pybrdocs"
 dynamic = ["version"]
-description = "Validação, formatação e geração de documentos brasileiros (CPF, CNPJ alfanumérico, CEP). Sem dependências."
-readme = "README.md"
+description = "Valida, formata e gera documentos brasileiros (CPF, CNPJ alfanumérico, CEP, placa, telefone e mais). Sem dependências."
+readme = "PYPI.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "Vinicius Gomes de Barros" }]
-keywords = ["cpf", "cnpj", "cnpj-alfanumerico", "cep", "brasil", "brazil", "validation", "documentos"]
+keywords = ["cpf", "cnpj", "cnpj-alfanumerico", "cep", "placa", "renavam", "cnh", "pix", "brasil", "brazil", "validation", "documentos"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",

@@ -19,6 +19,13 @@ formato.
 
 ## [Não lançado]
 
+### Alterado
+
+- A página do PyPI ganha uma descrição própria (`PYPI.md`, em vez do README
+  do repositório) e um resumo mais completo, com links absolutos. Só
+  metadados: o código não muda. Aparece no PyPI a partir da próxima
+  versão publicada.
+
 ## [0.3.0] - 2026-12-17
 
 ### Adicionado
