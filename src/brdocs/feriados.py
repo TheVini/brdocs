@@ -98,27 +98,36 @@ _FIXED: tuple[tuple[int, int, str, int], ...] = (
     (12, 25, "Natal", FIRST_YEAR),  # Lei 662/1949
 )
 
-# Feriados estaduais de data fixa, por UF: (mês, dia, nome). Todos foram
-# criados antes de FIRST_YEAR, então valem o intervalo todo; uma UF com
-# feriado mais novo pede o primeiro ano, como em _FIXED. Conferidos em
-# 2026-12-16 nas fontes citadas.
-_STATE: dict[str, tuple[tuple[int, int, str], ...]] = {
+# Feriados estaduais de data fixa, por UF: (mês, dia, nome, primeiro ano),
+# como em _FIXED. Conferidos nas fontes citadas, de 2026-12-16 a 2026-12-17.
+_STATE: dict[str, tuple[tuple[int, int, str, int], ...]] = {
     # Constituição da Bahia, art. 6º, § 3º: "O Dois de Julho, data magna da
     # Bahia e da consolidação da Independência do Brasil, é feriado em todo
     # território do Estado." (Em 2020, ver _MOVED.)
-    "BA": ((7, 2, "Independência da Bahia"),),
+    "BA": ((7, 2, "Independência da Bahia", FIRST_YEAR),),
     # Constituição de Minas Gerais, art. 256 (Emenda 22/1997): "É considerado
     # data magna do Estado o dia 21 de abril, Dia de Tiradentes". Cai no mesmo
     # dia do feriado nacional; o 16 de julho (Dia do Estado) não é feriado.
-    "MG": ((4, 21, "Data Magna de Minas Gerais"),),
+    "MG": ((4, 21, "Data Magna de Minas Gerais", FIRST_YEAR),),
+    # Lei estadual 37/1947 do Pará, art. 1º: "É considerado feriado estadual
+    # o dia 15 de agôsto, consagrado à comemoração da adesão do Pará à
+    # Independência do Brasil." Nome do Decreto estadual 4.464/2025, art. 1º,
+    # XI, que a lista entre os feriados de 2025.
+    "PA": ((8, 15, "Adesão do Grão-Pará à Independência do Brasil", FIRST_YEAR),),
+    # Lei estadual 10.601/2015 da Paraíba (Diário Oficial de 17/12/2015), art.
+    # 1º: "Fica instituído, como feriado civil, o dia 5 (cinco) de agosto,
+    # data magna do Estado da Paraíba". Em vigor desde a publicação, então o
+    # primeiro 5 de agosto feriado foi o de 2016 (a biblioteca holidays o põe
+    # em todos os anos).
+    "PB": ((8, 5, "Data Magna da Paraíba", 2016),),
     # Constituição do Rio Grande do Sul, art. 6º, parágrafo único (Emenda
     # 11/1995): "O dia 20 de setembro é a data magna, sendo considerada
     # feriado no Estado." Nome do Decreto estadual 36.180/1995.
-    "RS": ((9, 20, "Revolução Farroupilha"),),
+    "RS": ((9, 20, "Revolução Farroupilha", FIRST_YEAR),),
     # Lei estadual 9.497/1997, art. 1º: "Fica instituído, como feriado civil,
     # o dia 9 (nove) de julho, data magna do Estado de São Paulo". (Em 2020,
     # ver _MOVED.)
-    "SP": ((7, 9, "Revolução Constitucionalista de 1932"),),
+    "SP": ((7, 9, "Revolução Constitucionalista de 1932", FIRST_YEAR),),
 }
 
 # Mudanças de data num ano só, por lei ou decreto: (UF, ano, mês, dia
@@ -267,9 +276,10 @@ def holidays(year: int, *, uf: str | None = None) -> list[Holiday]:
         if year >= since
     ]
     if code is not None:
-        for month, day, name in _STATE[code]:
-            month, day = _MOVED.get((code, year, month, day), (month, day))
-            result.append(Holiday(date(year, month, day), name))
+        for month, day, name, since in _STATE[code]:
+            if year >= since:
+                month, day = _MOVED.get((code, year, month, day), (month, day))
+                result.append(Holiday(date(year, month, day), name))
     # Sexta-feira da Paixão: dois dias antes do domingo de Páscoa (Lei
     # 9.093/1995, art. 2º; nome da Portaria MGI 11.460/2025).
     result.append(Holiday(easter(year) - timedelta(days=2), "Paixão de Cristo"))

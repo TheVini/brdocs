@@ -146,6 +146,8 @@ def test_module_docstring_mentions_future_years():
     [
         ("BA", date(2026, 7, 2), "Independência da Bahia"),
         ("MG", date(2026, 4, 21), "Data Magna de Minas Gerais"),
+        ("PA", date(2026, 8, 15), "Adesão do Grão-Pará à Independência do Brasil"),
+        ("PB", date(2026, 8, 5), "Data Magna da Paraíba"),
         ("RS", date(2026, 9, 20), "Revolução Farroupilha"),
         ("SP", date(2026, 7, 9), "Revolução Constitucionalista de 1932"),
     ],
@@ -158,6 +160,12 @@ def test_state_holiday(uf, day, name):
     if uf != "MG":  # o 21/4 de MG também é nacional
         assert not is_holiday(day)
         assert not is_holiday(day, uf=other)
+
+
+def test_paraiba_starts_in_2016():
+    # Lei 10.601/2015, publicada em 17/12/2015: o primeiro 5 de agosto é o de 2016.
+    assert not is_holiday(date(2015, 8, 5), uf="PB")
+    assert is_holiday(date(2016, 8, 5), uf="PB")
 
 
 def test_minas_gerais_lists_both_names_on_april_21():
@@ -188,7 +196,7 @@ def test_uf_is_normalized(uf):
 
 @pytest.mark.parametrize("uf", ["XX", "", "São Paulo", "RJ"])
 def test_unsupported_uf_raises(uf):
-    with pytest.raises(ValueError, match="UFs suportadas são BA, MG, RS, SP"):
+    with pytest.raises(ValueError, match="UFs suportadas são BA, MG, PA, PB, RS, SP"):
         holidays(2026, uf=uf)
     with pytest.raises(ValueError, match="UF sem feriados"):
         is_holiday(date(2026, 1, 1), uf=uf)
@@ -208,4 +216,4 @@ def test_uf_is_keyword_only():
 
 
 def test_supported_ufs_is_sorted_tuple():
-    assert feriados.SUPPORTED_UFS == ("BA", "MG", "RS", "SP")
+    assert feriados.SUPPORTED_UFS == ("BA", "MG", "PA", "PB", "RS", "SP")
