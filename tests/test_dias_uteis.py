@@ -376,7 +376,7 @@ def test_optional_days_keep_range_and_uf_errors():
     with pytest.raises(ValueError, match="2003"):
         is_business_day(date(2002, 3, 4), optional_days=True)
     with pytest.raises(ValueError, match="UF"):
-        is_business_day(date(2026, 2, 16), uf="GO", optional_days=True)
+        is_business_day(date(2026, 2, 16), uf="PR", optional_days=True)
     with pytest.raises(ValueError):
         count_business_days(date(2002, 12, 1), date(2003, 2, 1), optional_days=True)
 

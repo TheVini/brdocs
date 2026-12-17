@@ -752,7 +752,7 @@ def test_business_days_count_errors(capsys):
         ["dias_uteis", "contar", "2026-04-01", "2026-05-01", "2026-06-01"],
         ["dias_uteis", "contar"],
         ["dias_uteis", "proximo", "--uf", "XX", "2026-04-02"],
-        ["dias_uteis", "proximo", "--uf", "SC", "2026-04-02"],  # sem feriados modelados
+        ["dias_uteis", "proximo", "--uf", "PR", "2026-04-02"],  # sem feriados modelados
         ["dias_uteis", "proximo", "--semente", "1", "2026-04-02"],
         ["dias_uteis", "proximo", "-q", "2026-04-02"],
         ["dias_uteis", "proximo", "--mascara", "2026-04-02"],

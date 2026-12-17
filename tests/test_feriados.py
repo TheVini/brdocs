@@ -169,6 +169,9 @@ def test_module_docstring_mentions_future_years():
         ("MS", date(2026, 10, 11), "Criação do Estado de Mato Grosso do Sul"),
         ("MA", date(2026, 7, 28), "Adesão do Maranhão à Independência do Brasil"),
         ("MG", date(2026, 4, 21), "Data Magna de Minas Gerais"),
+        ("GO", date(2026, 7, 26), "Fundação da Cidade de Goiás"),
+        ("GO", date(2026, 10, 28), "Dia do Servidor Público"),
+        ("SC", date(2026, 8, 16), "Data Magna de Santa Catarina"),
         ("PA", date(2026, 8, 15), "Adesão do Grão-Pará à Independência do Brasil"),
         ("PB", date(2026, 8, 5), "Data Magna da Paraíba"),
         ("PE", date(2026, 3, 6), "Data Magna de Pernambuco"),
@@ -183,7 +186,7 @@ def test_state_holiday(uf, day, name):
     assert is_holiday(day, uf=uf)
     # AM tem dois feriados estaduais por ano (o 20/11 também) e o AC, seis; os
     # outros, um.
-    extra = {"AM": 2, "AC": 6, "RJ": 3}.get(uf, 1)
+    extra = {"AM": 2, "AC": 6, "RJ": 3, "GO": 2}.get(uf, 1)
     assert len(holidays(2026, uf=uf)) == 10 + extra
     other = "SP" if uf != "SP" else "BA"
     if (uf, day) not in {("MG", date(2026, 4, 21)), ("RJ", date(2026, 11, 20))}:
@@ -200,6 +203,37 @@ def test_pernambuco_starts_in_2018():
     assert not is_holiday(date(2017, 3, 5), uf="PE")
     assert not is_holiday(date(2010, 3, 7), uf="PE")
     assert is_holiday(date(2018, 3, 6), uf="PE")
+
+
+def test_goias_dates_are_the_statute_dates_since_2020():
+    # Lei 20.756/2020, art. 269, II, "a" e "c". O módulo não modela a
+    # transferência por decreto (ex.: 26/7 para 20/7 em 2026): confira o decreto.
+    assert not is_holiday(date(2019, 7, 26), uf="GO")
+    assert not is_holiday(date(2019, 10, 28), uf="GO")
+    assert is_holiday(date(2020, 7, 26), uf="GO")
+    assert is_holiday(date(2020, 10, 28), uf="GO")
+    # A alínea de 24/10 (Goiânia) não entra: texto vigente não conferido.
+    assert not is_holiday(date(2026, 10, 24), uf="GO")
+    assert not is_holiday(date(2026, 7, 20), uf="GO")
+
+
+def test_santa_catarina_data_magna_moves_to_the_following_sunday():
+    # Lei 17.335/2017, citada pelo calendário anual do governo: 11/8 vai para o
+    # domingo subsequente; se já for domingo, fica. Vale desde 2018.
+    assert not is_holiday(date(2017, 8, 13), uf="SC")
+    for year in range(2018, 2100):
+        origin = date(year, 8, 11)
+        expected = origin + timedelta(days=(6 - origin.weekday()) % 7)
+        assert expected.weekday() == 6
+        assert Holiday(expected, "Data Magna de Santa Catarina") in holidays(
+            year, uf="SC"
+        )
+        if origin != expected:
+            assert not is_holiday(origin, uf="SC")
+    assert is_holiday(date(2019, 8, 11), uf="SC")  # 11/8/2019 foi domingo
+    assert is_holiday(date(2020, 8, 16), uf="SC")
+    # O 25/11 não entra (sem lei achada).
+    assert not is_holiday(date(2026, 11, 29), uf="SC")
 
 
 def test_paraiba_starts_in_2016():
@@ -288,8 +322,8 @@ def test_unsupported_uf_raises(uf):
     with pytest.raises(
         ValueError,
         match=(
-            "UFs suportadas são AC, AM, BA, CE, DF, ES, MA, MG, MS, PA, PB, PE, "
-            "PI, RJ, RN, RO, RS, SE, SP"
+            "UFs suportadas são AC, AM, BA, CE, DF, ES, GO, MA, MG, MS, PA, PB, "
+            "PE, PI, RJ, RN, RO, RS, SC, SE, SP"
         ),
     ):
         holidays(2026, uf=uf)
@@ -336,6 +370,7 @@ def test_supported_ufs_is_sorted_tuple():
         "CE",
         "DF",
         "ES",
+        "GO",
         "MA",
         "MG",
         "MS",
@@ -347,6 +382,7 @@ def test_supported_ufs_is_sorted_tuple():
         "RN",
         "RO",
         "RS",
+        "SC",
         "SE",
         "SP",
     )

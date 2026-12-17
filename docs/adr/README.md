@@ -35,3 +35,4 @@ Modelo: copie [`0000-modelo.md`](https://github.com/TheVini/pybrdocs/blob/main/d
 | [0027](0027-dias-uteis-pontos-facultativos.md) | Dias úteis: ponto facultativo opcional com `optional_days` | Aceito |
 | [0028](0028-cli-inscricao-estadual.md) | Linha de comando: inscrição estadual com `--uf` | Aceito |
 | [0029](0029-cli-dias-uteis.md) | Linha de comando: dias úteis como grupo de comandos | Aceito |
+| [0030](0030-feriados-estaduais-com-aviso.md) | Feriados estaduais com aviso: Goiás e Santa Catarina | Aceito |

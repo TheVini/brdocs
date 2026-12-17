@@ -62,7 +62,21 @@ STATE_SINCE = {
 # CE 15/8 (Assunção): sem lei estadual conferida, então não entra.
 # RN 7/8: não consta do Decreto 34.300/2025 (feriados estaduais do RN).
 # RO 18/6 (Dia do Evangélico): no Decreto 31.210/2026 é só municipal.
-STATE_OMITTED = {"CE": {(3, 19), (8, 15)}, "RN": {(8, 7)}, "RO": {(6, 18)}}
+# GO 24/10 (Goiânia): texto vigente da lei não conferido.
+STATE_OMITTED = {
+    "CE": {(3, 19), (8, 15)},
+    "GO": {(10, 24)},
+    "RN": {(8, 7)},
+    "RO": {(6, 18)},
+}
+
+# A holidays traz para GO só 26/7 e 24/10; o 28/10 (Dia do Servidor, art. 269,
+# II, "c", da Lei 20.756/2020) o módulo traz e ela não: UF -> (mês, dia).
+STATE_EXTRA = {"GO": {(10, 28)}}
+
+# SC: a holidays move o 11/8 e também o 25/11 para domingos; só o 11/8 (agosto)
+# tem lei achada (17.335/2017), e ele cai sempre num domingo.
+STATE_ONLY_MONTH = {"SC": 8}
 
 # AC fica fora desta conferência: a holidays aplica a Lei 2.126/2009 (adia o
 # feriado de meio de semana) de um jeito que o módulo, só com datas fixas,
@@ -72,7 +86,7 @@ NOT_COMPARABLE = {"AC"}
 # A holidays põe o 1º domingo de março em PE antes de 2018 (Lei 13.386/2007,
 # revogada, nunca feriado civil); a lei vigente (16.241/2017, art. 49) vale
 # desde 2018: UF -> primeiro ano com feriado estadual.
-STATE_FROM_YEAR = {"PE": 2018}
+STATE_FROM_YEAR = {"PE": 2018, "SC": 2018, "GO": 2020}
 
 
 @pytest.mark.parametrize(
@@ -94,6 +108,10 @@ def test_states_match_holidays_library(uf):
             for d in state
             if year >= STATE_SINCE.get((uf, d.month, d.day), FIRST_YEAR)
         }
+        if uf in STATE_ONLY_MONTH:
+            state = {d for d in state if d.month == STATE_ONLY_MONTH[uf]}
+        if year >= STATE_FROM_YEAR.get(uf, FIRST_YEAR):
+            state |= {date(year, m, d) for m, d in STATE_EXTRA.get(uf, ())}
         theirs = national | state
         if (uf, year) in MOVED:
             usual, moved = MOVED[uf, year]

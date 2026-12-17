@@ -26,8 +26,10 @@ Fontes oficiais, conferidas em 2026-12-16 no Planalto e na Portaria MGI
 Feriados estaduais: com ``uf="SP"``, a lista soma os feriados da UF. Pela
 Lei 9.093/1995, art. 1º, II, o feriado civil estadual é "a data magna do
 Estado fixada em lei estadual"; cada UF tem a sua fonte, citada em
-``_STATE``. UFs suportadas: ``SUPPORTED_UFS`` (as outras entram aos poucos,
-em versões minor; uma UF sem regra lança ``ValueError``).
+``_STATE``. Goiás e o Acre têm **aviso**: a data da lei é transferida por
+decreto, e o módulo não modela isso. UFs suportadas: ``SUPPORTED_UFS`` (as
+outras entram aos poucos, em versões minor; uma UF sem regra lança
+``ValueError``).
 
 Ficam de fora os **pontos facultativos** (Carnaval, Quarta-feira de Cinzas,
 Corpus Christi, Dia do Servidor Público, vésperas de Natal e Ano Novo): a
@@ -161,6 +163,23 @@ _STATE: dict[str, tuple[tuple[int, int, str, int], ...]] = {
     # O Decreto "E" 2/2025 de MS (calendário anual do Executivo) lista o 11 de
     # outubro, "Criação do Estado", como feriado estadual. Não achei a lei que
     # o instituiu, então vale desde FIRST_YEAR por conferência com `holidays`.
+    # Goiás: art. 269, II, da Lei estadual 20.756, de 28/1/2020 (Estatuto do
+    # Servidor), lido no PDF do Estatuto no site do governo: "não haverá
+    # expediente em nenhuma repartição ou serviço do Estado [...] nos seguintes
+    # feriados: [...] II - estaduais: a) 26 de julho, consagrado à fundação da
+    # cidade de Goiás; [...] c) 28 de outubro, consagrado ao servidor público".
+    # AVISO, como no Acre: o § 1º autoriza o governador a transferir esses dois
+    # para "outro dia útil próximo", e ele o faz por decreto todo ano (o de
+    # 26/7 foi para 25/7 em 2022, 22/7 em 2024 e 20/7 em 2026). O módulo **não**
+    # modela a transferência: em Goiás, confira o decreto do ano. A regra vale
+    # para a administração estadual. A alínea de 24/10 (Goiânia), que a
+    # `holidays` traz, não entra: não li o texto vigente depois da Lei
+    # 21.682/2022. Valem desde 2020, o ano da lei lida (antes valia o Estatuto
+    # anterior, que não li).
+    "GO": (
+        (7, 26, "Fundação da Cidade de Goiás", 2020),
+        (10, 28, "Dia do Servidor Público", 2020),
+    ),
     "MS": ((10, 11, "Criação do Estado de Mato Grosso do Sul", FIRST_YEAR),),
     "MG": ((4, 21, "Data Magna de Minas Gerais", FIRST_YEAR),),
     # Lei estadual 176, de 30/8/1937, do Piauí, art. 1º: "será feriado
@@ -262,7 +281,25 @@ _MOVED: dict[tuple[str, int, int, int], tuple[int, int]] = {
     ("PI", 2020, 10, 19): (5, 15),
 }
 
-SUPPORTED_UFS: tuple[str, ...] = tuple(sorted({*_STATE, *_STATE_EASTER}))
+# Feriados estaduais transferidos por lei para o domingo seguinte (ou o próprio
+# dia, se já for domingo), por UF: (mês, dia de origem, nome, primeiro ano).
+_STATE_SUNDAY: dict[str, tuple[tuple[int, int, str, int], ...]] = {
+    # Santa Catarina: segundo o calendário anual do governo (notícias da
+    # Secretaria da Fazenda de 2020 e 2021, que citam a Lei estadual
+    # 17.335/2017, de 30/11/2017), "o feriado de 11 de agosto, Dia do Estado de
+    # Santa Catarina (Data Magna) e os eventos alusivos à data ficam
+    # transferidos para o domingo subsequente". O texto da Lei 17.335 **não**
+    # foi baixado: a regra vem dessas notícias oficiais. A lei saiu em
+    # novembro, depois do 11/8 de 2017, então vale desde 2018 (inferência). Como
+    # cai sempre num domingo, o feriado não tira nenhum dia útil. O 25/11 (Dia
+    # de Santa Catarina de Alexandria), que a `holidays` também move para o
+    # domingo, não entra: não achei a lei.
+    "SC": ((8, 11, "Data Magna de Santa Catarina", 2018),),
+}
+
+SUPPORTED_UFS: tuple[str, ...] = tuple(
+    sorted({*_STATE, *_STATE_EASTER, *_STATE_SUNDAY})
+)
 """Siglas das UFs com feriados estaduais modelados, em ordem alfabética."""
 
 
@@ -404,6 +441,12 @@ def holidays(year: int, *, uf: str | None = None) -> list[Holiday]:
         for offset, name, since in _STATE_EASTER.get(code, ()):
             if year >= since:
                 result.append(Holiday(sunday + timedelta(days=offset), name))
+        for month, day, name, since in _STATE_SUNDAY.get(code, ()):
+            if year >= since:
+                origin = date(year, month, day)
+                # weekday(): segunda = 0 e domingo = 6.
+                origin += timedelta(days=(6 - origin.weekday()) % 7)
+                result.append(Holiday(origin, name))
     # Sexta-feira da Paixão: dois dias antes do domingo de Páscoa (Lei
     # 9.093/1995, art. 2º; nome da Portaria MGI 11.460/2025).
     result.append(Holiday(sunday - timedelta(days=2), "Paixão de Cristo"))
