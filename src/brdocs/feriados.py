@@ -1,0 +1,235 @@
+"""Feriados nacionais do Brasil, calculados por regra para qualquer ano.
+
+Não há tabela de datas: os feriados de data fixa vêm da lei, e a Sexta-feira
+Santa (Paixão de Cristo) sai do cálculo da Páscoa no calendário gregoriano.
+Por isso o módulo responde para qualquer ano de ``FIRST_YEAR`` (2003) a
+``LAST_YEAR`` (9999, o maior ano de :class:`datetime.date`).
+
+**Anos futuros assumem a legislação de hoje.** Se uma lei criar ou mudar um
+feriado, a resposta para os anos afetados muda numa versão nova do
+``brdocs`` (minor, com nota no CHANGELOG; ver ADR 0020).
+
+Fontes oficiais, conferidas em 2026-12-16 no Planalto e na Portaria MGI
+11.460/2025, que lista os feriados nacionais de 2026:
+
+- Lei 662/1949, art. 1º, na redação da Lei 10.607/2002: 1º de janeiro,
+  21 de abril, 1º de maio, 7 de setembro, 2 de novembro, 15 de novembro e
+  25 de dezembro. ``FIRST_YEAR`` é 2003, o primeiro ano inteiro com esta
+  lista; antes dela as leis eram outras, e o módulo não as modela.
+- Lei 6.802/1980: 12 de outubro (Nossa Senhora Aparecida).
+- Lei 9.093/1995, art. 2º: Sexta-feira da Paixão. A lei a põe entre os
+  feriados religiosos declarados em lei municipal, mas a Portaria do governo
+  federal a trata como feriado nacional todos os anos, e assim faz o módulo.
+- Lei 14.759/2023: 20 de novembro (Dia Nacional de Zumbi e da Consciência
+  Negra), a partir de 2024.
+
+Ficam de fora os **pontos facultativos** (Carnaval, Quarta-feira de Cinzas,
+Corpus Christi, Dia do Servidor Público, vésperas de Natal e Ano Novo): a
+Portaria MGI os lista, mas eles não são feriados por lei federal. Feriados
+municipais também ficam de fora.
+
+Examples:
+    >>> from datetime import date
+    >>> from brdocs import feriados
+    >>> feriados.is_holiday(date(2026, 4, 3))
+    True
+    >>> feriados.easter(2026)
+    datetime.date(2026, 4, 5)
+"""
+
+from __future__ import annotations
+
+import datetime as _datetime
+from datetime import date, datetime, timedelta
+from typing import NamedTuple
+
+__all__ = ["FIRST_YEAR", "LAST_YEAR", "Holiday", "easter", "holidays", "is_holiday"]
+
+FIRST_YEAR = 2003
+"""Primeiro ano suportado: o primeiro inteiro com a lista da Lei 10.607/2002."""
+
+LAST_YEAR = 9999
+"""Último ano suportado: o maior ano que :class:`datetime.date` representa."""
+
+
+class Holiday(NamedTuple):
+    """Um feriado: a data e o nome oficial.
+
+    Examples:
+        >>> Holiday(date(2026, 12, 25), "Natal").name
+        'Natal'
+    """
+
+    # _datetime.date: o campo se chama date e esconderia o tipo de mesmo nome.
+    date: _datetime.date
+    """Dia do feriado."""
+    name: str
+    """Nome como aparece na Portaria anual do governo federal."""
+
+
+# Feriados de data fixa: (mês, dia, nome, primeiro ano). Nomes da Portaria MGI
+# 11.460/2025. O primeiro ano vem da lei que criou o feriado; os da Lei
+# 662/1949 (redação da Lei 10.607/2002) valem desde FIRST_YEAR.
+_FIXED: tuple[tuple[int, int, str, int], ...] = (
+    (1, 1, "Confraternização Universal", FIRST_YEAR),  # Lei 662/1949
+    (4, 21, "Tiradentes", FIRST_YEAR),  # Lei 662/1949
+    (5, 1, "Dia Mundial do Trabalho", FIRST_YEAR),  # Lei 662/1949
+    (9, 7, "Independência do Brasil", FIRST_YEAR),  # Lei 662/1949
+    (10, 12, "Nossa Senhora Aparecida", FIRST_YEAR),  # Lei 6.802/1980
+    (11, 2, "Finados", FIRST_YEAR),  # Lei 662/1949
+    (11, 15, "Proclamação da República", FIRST_YEAR),  # Lei 662/1949
+    # Lei 14.759/2023, publicada em 22/12/2023: o primeiro 20 de novembro
+    # feriado foi o de 2024.
+    (11, 20, "Dia Nacional de Zumbi e da Consciência Negra", 2024),
+    (12, 25, "Natal", FIRST_YEAR),  # Lei 662/1949
+)
+
+
+def _check_year(year: object) -> int:
+    # bool é subclasse de int, mas True como ano é quase certamente um erro.
+    if not isinstance(year, int) or isinstance(year, bool):
+        raise TypeError("O ano deve ser int.")
+    if not FIRST_YEAR <= year <= LAST_YEAR:
+        raise ValueError(
+            f"Ano fora do intervalo suportado ({FIRST_YEAR} a {LAST_YEAR})."
+        )
+    return year
+
+
+def _check_day(day: object) -> date:
+    # Recebe object porque a checagem existe justamente para quem passa outro
+    # tipo sem type checker (o mesmo motivo de _utils.ensure_str).
+    if not isinstance(day, date):
+        raise TypeError("O dia deve ser datetime.date ou datetime.datetime.")
+    if isinstance(day, datetime):
+        # datetime é subclasse de date, mas datetime(2026, 12, 25) não é igual
+        # a date(2026, 12, 25); compara-se só a data.
+        return day.date()
+    return day
+
+
+def easter(year: int) -> date:
+    """Calcula o domingo de Páscoa no calendário gregoriano.
+
+    Usa o algoritmo "anônimo" gregoriano (Meeus/Jones/Butcher, publicado em
+    *Nature* em 1876 e em Jean Meeus, *Astronomical Algorithms*, cap. 8), que
+    reproduz a regra eclesiástica da Igreja Católica para qualquer ano do
+    calendário gregoriano. O passo a passo está no site, em "Como funciona".
+
+    Args:
+        year: Ano de ``FIRST_YEAR`` a ``LAST_YEAR``.
+
+    Returns:
+        A data do domingo de Páscoa.
+
+    Raises:
+        TypeError: Se ``year`` não for ``int``.
+        ValueError: Se ``year`` estiver fora de ``FIRST_YEAR`` a ``LAST_YEAR``.
+
+    Note:
+        Complexidade: tempo e espaço O(1). São cerca de 20 operações
+        inteiras, sem laço; o ano tem no máximo 4 dígitos.
+
+    Examples:
+        >>> easter(2026)
+        datetime.date(2026, 4, 5)
+        >>> easter(2038)
+        datetime.date(2038, 4, 25)
+    """
+    _check_year(year)
+    # Nomes das variáveis como em Meeus. a: posição no ciclo lunar de 19
+    # anos (número áureo - 1); b, c: século e ano no século; d, e: correção
+    # dos bissextos seculares; f, g: correção lunar; h: epacta (idade da Lua
+    # em 22 de março, ajustada); i, k: ano no século dividido por 4 e resto;
+    # l: dias até o domingo; m: correção para luas cheias tardias.
+    a = year % 19
+    b, c = divmod(year, 100)
+    d, e = divmod(b, 4)
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = divmod(c, 4)
+    l = (32 + 2 * e + 2 * i - h - k) % 7  # noqa: E741 - nome do algoritmo.
+    m = (a + 11 * h + 22 * l) // 451
+    month, day = divmod(h + l - 7 * m + 114, 31)
+    return date(year, month, day + 1)
+
+
+def holidays(year: int) -> list[Holiday]:
+    """Lista os feriados nacionais de um ano, em ordem de data.
+
+    Anos futuros assumem a legislação de hoje (ver o docstring do módulo).
+    Pontos facultativos (Carnaval, Corpus Christi) e feriados estaduais ou
+    municipais não entram.
+
+    Args:
+        year: Ano de ``FIRST_YEAR`` (2003) a ``LAST_YEAR`` (9999).
+
+    Returns:
+        Os feriados do ano, do mais cedo ao mais tarde.
+
+    Raises:
+        TypeError: Se ``year`` não for ``int``.
+        ValueError: Se ``year`` estiver fora de ``FIRST_YEAR`` a ``LAST_YEAR``.
+
+    Note:
+        Complexidade: tempo e espaço O(1). A lista tem no máximo 10 feriados
+        (9 fixos e a Sexta-feira Santa), e o cálculo da Páscoa é O(1).
+
+    Examples:
+        >>> [h.date.isoformat() for h in holidays(2026)][:3]
+        ['2026-01-01', '2026-04-03', '2026-04-21']
+        >>> holidays(2026)[1].name
+        'Paixão de Cristo'
+        >>> len(holidays(2023)), len(holidays(2024))
+        (9, 10)
+    """
+    _check_year(year)
+    result = [
+        Holiday(date(year, month, day), name)
+        for month, day, name, since in _FIXED
+        if year >= since
+    ]
+    # Sexta-feira da Paixão: dois dias antes do domingo de Páscoa (Lei
+    # 9.093/1995, art. 2º; nome da Portaria MGI 11.460/2025).
+    result.append(Holiday(easter(year) - timedelta(days=2), "Paixão de Cristo"))
+    # A Sexta-feira Santa cai entre 20/3 e 23/4, então às vezes coincide com
+    # Tiradentes (21/4, como em 2079 e 2152). Os dois ficam na lista, como
+    # dois feriados no mesmo dia; ordenar põe cada um no seu lugar.
+    result.sort()
+    return result
+
+
+def is_holiday(day: date) -> bool:
+    """Diz se o dia é feriado nacional.
+
+    Aceita :class:`datetime.date` e :class:`datetime.datetime` (só a data
+    conta). Fins de semana não são feriados por si: ``is_holiday`` só diz
+    ``True`` para os dias de :func:`holidays`.
+
+    Args:
+        day: O dia a conferir.
+
+    Returns:
+        ``True`` se o dia é feriado nacional.
+
+    Raises:
+        TypeError: Se ``day`` não for ``date`` nem ``datetime``.
+        ValueError: Se o ano estiver fora de ``FIRST_YEAR`` a ``LAST_YEAR``:
+            fora do intervalo a lista não é conhecida, e ``False`` diria uma
+            coisa que o módulo não sabe.
+
+    Note:
+        Complexidade: tempo e espaço O(1): monta a lista do ano (no máximo
+        10 itens) e a percorre.
+
+    Examples:
+        >>> is_holiday(date(2026, 11, 20))
+        True
+        >>> is_holiday(date(2023, 11, 20))
+        False
+        >>> is_holiday(datetime(2026, 12, 25, 18, 30))
+        True
+    """
+    day = _check_day(day)
+    return any(holiday.date == day for holiday in holidays(day.year))

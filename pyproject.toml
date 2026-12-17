@@ -40,6 +40,8 @@ dev = [
     "pytest>=7",
     "pytest-cov>=4",
     "hypothesis>=6",
+    # Só para conferir os feriados nos testes (ADR 0020); traz python-dateutil.
+    "holidays>=0.60",
     "ruff>=0.6",
     "mypy>=1.8",
     "pyright>=1.1.380",

@@ -14,7 +14,7 @@
 Valide, formate e gere documentos brasileiros: **CPF**, **CNPJ** (inclusive o
 novo formato **alfanumérico**, que a Receita emite desde julho de 2026),
 **CEP**, **PIS/PASEP/NIS/NIT**, **placa de veículo** (antiga e Mercosul),
-**RENAVAM**, **CNH**, **CNS**, **título de eleitor**, **certidão** (matrícula de 32 dígitos), **boleto** (linha digitável), **chave Pix aleatória** e **inscrição estadual** (algumas UFs). Traz também a tabela das **UFs** (sigla, nome, código do IBGE, região e UFs vizinhas). Sem dependências, tipada e testada.
+**RENAVAM**, **CNH**, **CNS**, **título de eleitor**, **certidão** (matrícula de 32 dígitos), **boleto** (linha digitável), **chave Pix aleatória** e **inscrição estadual** (algumas UFs). Traz também a tabela das **UFs** (sigla, nome, código do IBGE, região e UFs vizinhas). Também calcula os **feriados nacionais** de 2003 a 9999. Sem dependências, tipada e testada.
 
 📖 **Documentação completa:** <https://thevini.github.io/brdocs/>
 
@@ -132,6 +132,26 @@ conferido numa cópia publicada por uma universidade, mas parte do inglês
 (`Jan.`, `May`, `June`, `July`, `Oct.`, `Dec.`) foi escrita **de memória**. Um mês não reconhecido lança
 `ValueError` (na prática `InvalidFormat`), sem repetir o valor na mensagem.
 
+### Feriados nacionais
+
+`brdocs.feriados` não é documento: calcula por regra (a lei e a Páscoa) os
+feriados nacionais de qualquer ano de **2003 a 9999**, sem tabela e sem rede.
+
+```python
+from datetime import date
+
+from brdocs import feriados
+
+feriados.is_holiday(date(2026, 4, 3))  # True (Paixão de Cristo)
+feriados.holidays(2026)  # 10 feriados, cada um Holiday(date, name)
+feriados.easter(2026)  # datetime.date(2026, 4, 5)
+```
+
+**Anos futuros assumem a lei de hoje**: se uma lei criar ou mudar um feriado,
+uma versão nova muda a resposta (como o 20 de novembro, nacional desde 2024).
+Carnaval e Corpus Christi são ponto facultativo, não feriado federal, e não
+entram. Feriados estaduais virão em breve; municipais ficam de fora.
+
 ## Como a API se comporta
 
 - **`is_valid(value)`** retorna `True` ou `False` e **nunca lança exceção**,
@@ -187,6 +207,8 @@ pandas, PySpark, Great Expectations e Pydantic, e o antes e depois do CNPJ alfan
 - **Nomes**: `brdocs.nome` só gera; não valida nomes. O sorteio é uniforme
   (não segue a frequência real) e qualquer nome comum pode coincidir com o de
   uma pessoa real. Use só em testes.
+- **Feriados**: só os nacionais, de 2003 a 9999. Anos futuros seguem a lei
+  vigente quando a versão saiu.
 - **`generate`** não é criptograficamente seguro (nem precisa ser) e pode,
   por acaso, gerar o número de uma pessoa ou empresa real. Use só em testes.
 
@@ -216,6 +238,7 @@ não o texto que o usuário digitou. Detalhes e como reportar uma falha em
 - [API de localidades do IBGE (UFs)](https://servicodados.ibge.gov.br/api/v1/localidades/estados) e [malha territorial do IBGE (vizinhos)](https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR?intrarregiao=UF&formato=application/json&qualidade=maxima)
 - [Roteiros de crítica da inscrição estadual, Sintegra](http://www.sintegra.gov.br/)
 - [Nomes no Brasil, Censo Demográfico 2022, IBGE (nomes fictícios)](https://censo2022.ibge.gov.br/nomes/nota_tecnica/notatecnica.pdf)
+- [Lei nº 662/1949](https://www.planalto.gov.br/ccivil_03/leis/l0662.htm) (redação da [Lei nº 10.607/2002](https://www.planalto.gov.br/ccivil_03/leis/2002/l10607.htm)), [Lei nº 6.802/1980](https://www.planalto.gov.br/ccivil_03/leis/l6802.htm), [Lei nº 9.093/1995](https://www.planalto.gov.br/ccivil_03/leis/l9093.htm) e [Lei nº 14.759/2023](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14759.htm) (feriados nacionais)
 - [Resolução Contran nº 886/2021 (CNH), Art. 4º](https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao8862021F.pdf/@@display-file/file)
 
 ## Qualidade

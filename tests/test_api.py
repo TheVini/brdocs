@@ -21,6 +21,7 @@ from brdocs import (
     cns,
     cpf,
     ddd,
+    feriados,
     inscricao_estadual,
     meses,
     nome,
@@ -74,6 +75,7 @@ PUBLIC_API = {
         "cpf",
         "ddd",
         "exceptions",
+        "feriados",
         "inscricao_estadual",
         "meses",
         "nome",
@@ -111,6 +113,15 @@ PUBLIC_API = {
     meses: ["Language", "abbreviation", "is_valid", "name", "number"],
     # Nome não é documento: só gera, fora do protocolo Document (ADR 0018).
     nome: ["first_name", "full_name", "last_name"],
+    # Não é documento: dados de referência calculados por regra (ADR 0020).
+    feriados: [
+        "FIRST_YEAR",
+        "Holiday",
+        "LAST_YEAR",
+        "easter",
+        "holidays",
+        "is_holiday",
+    ],
     brdocs.types: ["Document", "GeneratableDocument"],
     # Dado de referência, não documento: fora do protocolo Document (ADR 0017).
     uf: ["ABBREVIATIONS", "UF", "get", "is_valid", "neighbors"],
