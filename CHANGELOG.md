@@ -25,6 +25,13 @@ formato.
   conferem se o código está entre os 67 do plano da Anatel. Não lista os
   municípios. A tabela foi escrita de memória e conferida com uma lista não
   oficial; só o 61 foi conferido em documento da Anatel.
+- Módulo `brdocs.meses`, primeiro dado de referência (não é documento):
+  `name` traduz o nome do mês entre português e inglês, `abbreviation` dá a
+  abreviação de três letras (`jan`, `Sep`) ou a da ABNT NBR 6023 com
+  `abnt=True` (`jan.`, `maio`, `Sept.`), `number` dá o número de 1 a 12 e
+  `is_valid` diz se o valor é um mês. Todas aceitam número, nome ou
+  abreviação, em português ou inglês, sem diferenciar maiúsculas e com ou sem
+  acento. Mês não reconhecido lança `InvalidFormat` (um `ValueError`).
 - Site de documentação em <https://thevini.github.io/brdocs/>, com guia de
   uso, exemplos, o passo a passo de cada algoritmo e a referência da API.
 - `cnpj.is_valid(valor, *, alphanumeric=True)`: com `alphanumeric=False`,
