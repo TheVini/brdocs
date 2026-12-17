@@ -39,6 +39,19 @@ cep.format("01001000")  # '01001-000'
 | Chave Pix aleatória | ✅ (só formato) | ✅ | ✅ | UUID do DICT, formato do Banco Central (ver [como funciona](algoritmos/pix_aleatoria.md)). Só esta chave: as outras têm módulo próprio ou não têm regra única. |
 | Inscrição estadual (21 UFs; faltam SE, RO, TO, AC, AP e RR) | ✅ | ✅ | ✅ | A UF é obrigatória (`uf="SP"`); as outras UFs entram aos poucos. Regras do Sintegra, com lacunas sinalizadas (ver [como funciona](algoritmos/inscricao_estadual.md)). |
 
+Além dos documentos, o módulo `uf` traz a tabela das 27 UFs (sigla, nome,
+código do IBGE, região e UFs vizinhas), com dados do IBGE (ver
+[UFs e vizinhos](algoritmos/uf.md)).
+
+## Dados de referência
+
+- **Meses:** `meses.name("March")` dá `'março'`, `meses.abbreviation(9, lang="en")`
+  dá `'Sep'`. Aceita número, nome ou abreviação em português ou inglês (ver o
+  [guia](guia.md#meses-portugues-e-ingles)).
+
+Além dos documentos, `brdocs.feriados` calcula os **feriados nacionais** de
+2003 a 9999 por regra, sem tabela (ver [como funciona](algoritmos/feriados.md)).
+
 ## Por que usar
 
 - **Zero dependências:** instalar o `brdocs` não traz nenhum outro pacote.

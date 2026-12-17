@@ -14,7 +14,7 @@
 Valide, formate e gere documentos brasileiros: **CPF**, **CNPJ** (inclusive o
 novo formato **alfanumérico**, que a Receita emite desde julho de 2026),
 **CEP**, **PIS/PASEP/NIS/NIT**, **placa de veículo** (antiga e Mercosul),
-**RENAVAM**, **CNH**, **CNS**, **título de eleitor**, **certidão** (matrícula de 32 dígitos), **boleto** (linha digitável), **chave Pix aleatória** e **inscrição estadual** (algumas UFs). Sem dependências, tipada e testada.
+**RENAVAM**, **CNH**, **CNS**, **título de eleitor**, **certidão** (matrícula de 32 dígitos), **boleto** (linha digitável), **chave Pix aleatória** e **inscrição estadual** (algumas UFs). Traz também a tabela das **UFs** (sigla, nome, código do IBGE, região e UFs vizinhas). Também calcula os **feriados nacionais** de 2003 a 9999. Sem dependências, tipada e testada.
 
 📖 **Documentação completa:** <https://thevini.github.io/brdocs/>
 
@@ -51,6 +51,106 @@ cep.format("01001000")  # '01001-000'
 | Chave Pix aleatória | ✅ (só formato) | ✅ (UUID com hífens, minúsculas) | ✅ | UUID do DICT (formato do Manual Operacional do DICT, RFC 4122). Aceita qualquer versão de UUID e qualquer caixa. Só esta chave: CPF e CNPJ têm módulo próprio, e telefone e e-mail não têm regra única. Não confirma se a chave existe. |
 | Nomes fictícios (`brdocs.nome`) | | | ✅ `full_name`, `first_name`, `last_name` | Não é documento: só gera nomes para dados de teste, com quantos nomes e sobrenomes quiser (`full_name(first_names=2, surnames=3)`). Sorteio entre os 200 nomes femininos, 200 masculinos e 200 sobrenomes mais comuns do Censo 2022 do IBGE. Acentos e partículas ("dos Santos") **foram postos de memória**. |
 | Inscrição estadual | ✅ | ✅ (máscara da UF) | ✅ | **21 UFs** (todas menos SE, RO, TO, AC, AP e RR) por ora; a UF é obrigatória e só por nome (`is_valid(valor, uf="SP")`), e uma UF sem regra lança `ValueError`. BA aceita 8 ou 9 dígitos, RN 9 ou 10, e PE o e-Fisco (9) e o antigo CACEPE (14). Regras dos roteiros do Sintegra (e, em GO, da secretaria), com lacunas sinalizadas (RJ e DF sem roteiro oficial legível; MG, SP, BA, GO, PE, AM, MA, MT, MS, PB e RN com lacunas). Só inscrições numéricas (sem a de produtor rural de SP). |
+
+## UFs (dado de referência)
+
+O módulo `uf` traz as 27 UFs, embutidas e sem acesso à rede, com dados do
+IBGE (códigos e regiões da API de localidades; vizinhos calculados da malha
+territorial oficial, conferidos em 2026-12-16):
+
+```python
+from brdocs import uf
+
+uf.get(
+    "Sao Paulo"
+)  # UF(abbreviation='SP', name='São Paulo', ibge_code=35, region='Sudeste')
+uf.get(53).abbreviation  # 'DF' (código do IBGE)
+uf.neighbors("DF")  # ('GO', 'MG'): UFs que fazem divisa
+uf.is_valid("rj")  # True: é uma sigla de UF
+uf.ABBREVIATIONS  # as 27 siglas, em ordem alfabética
+```
+
+`get` aceita sigla, nome (com ou sem acento) ou código do IBGE e lança
+`ValueError` se nada corresponder. Municípios ainda não entram; ruas e CEPs
+estão fora do escopo.
+
+## Telefone: DDD
+
+`ddd.ufs` diz em que UF um DDD é usado; `ddd.is_valid` e `ddd.validate`
+conferem se o código existe no plano da Anatel (67 códigos):
+
+```python
+from brdocs import ddd
+
+ddd.ufs("11")  # ('SP',)
+ddd.ufs("61")  # ('DF', 'GO'): Brasília e o entorno goiano
+ddd.is_valid("20")  # False, código não usado
+```
+
+Não lista os municípios de cada DDD (são mais de 5.500 e mudam quando a
+Anatel revisa o plano). A tabela por UF foi escrita de memória e conferida
+com uma lista não oficial; só o caso do 61 foi conferido em documento da
+Anatel.
+## Meses: português e inglês
+
+O módulo `meses` traduz o nome do mês entre português e inglês e dá a
+abreviação. Aceita o número, o nome ou a abreviação, nos dois idiomas, sem
+diferenciar maiúsculas e com ou sem acento.
+
+```python
+from brdocs import meses
+
+meses.name("March")  # 'março'
+meses.name("marco", lang="en")  # 'March'
+meses.abbreviation("setembro")  # 'set'
+meses.abbreviation(9, lang="en")  # 'Sep'
+meses.abbreviation(
+    "maio", abnt=True
+)  # 'maio' (ABNT NBR 6023: jan., fev., ..., maio, ...)
+meses.number("Dec.")  # 12
+meses.is_valid("fevereiro de 2026")  # False
+```
+
+| Nº | Português | Inglês | Abrev. pt | Abrev. en | ABNT pt | ABNT en |
+|--:|---|---|---|---|---|---|
+| 1 | janeiro | January | jan | Jan | jan. | Jan. |
+| 2 | fevereiro | February | fev | Feb | fev. | Feb. |
+| 3 | março | March | mar | Mar | mar. | Mar. |
+| 4 | abril | April | abr | Apr | abr. | Apr. |
+| 5 | maio | May | mai | May | maio | May |
+| 6 | junho | June | jun | Jun | jun. | June |
+| 7 | julho | July | jul | Jul | jul. | July |
+| 8 | agosto | August | ago | Aug | ago. | Aug. |
+| 9 | setembro | September | set | Sep | set. | Sept. |
+| 10 | outubro | October | out | Oct | out. | Oct. |
+| 11 | novembro | November | nov | Nov | nov. | Nov. |
+| 12 | dezembro | December | dez | Dec | dez. | Dec. |
+
+As abreviações de três letras seguem o uso comum (o `%b` do `strftime`); as
+da ABNT vêm do Anexo A da NBR 6023:2025, que é paga: o português foi
+conferido numa cópia publicada por uma universidade, mas parte do inglês
+(`Jan.`, `May`, `June`, `July`, `Oct.`, `Dec.`) foi escrita **de memória**. Um mês não reconhecido lança
+`ValueError` (na prática `InvalidFormat`), sem repetir o valor na mensagem.
+
+### Feriados nacionais
+
+`brdocs.feriados` não é documento: calcula por regra (a lei e a Páscoa) os
+feriados nacionais de qualquer ano de **2003 a 9999**, sem tabela e sem rede.
+
+```python
+from datetime import date
+
+from brdocs import feriados
+
+feriados.is_holiday(date(2026, 4, 3))  # True (Paixão de Cristo)
+feriados.holidays(2026)  # 10 feriados, cada um Holiday(date, name)
+feriados.easter(2026)  # datetime.date(2026, 4, 5)
+```
+
+**Anos futuros assumem a lei de hoje**: se uma lei criar ou mudar um feriado,
+uma versão nova muda a resposta (como o 20 de novembro, nacional desde 2024).
+Carnaval e Corpus Christi são ponto facultativo, não feriado federal, e não
+entram. Feriados estaduais virão em breve; municipais ficam de fora.
 
 ## Como a API se comporta
 
@@ -107,6 +207,8 @@ pandas, PySpark, Great Expectations e Pydantic, e o antes e depois do CNPJ alfan
 - **Nomes**: `brdocs.nome` só gera; não valida nomes. O sorteio é uniforme
   (não segue a frequência real) e qualquer nome comum pode coincidir com o de
   uma pessoa real. Use só em testes.
+- **Feriados**: só os nacionais, de 2003 a 9999. Anos futuros seguem a lei
+  vigente quando a versão saiu.
 - **`generate`** não é criptograficamente seguro (nem precisa ser) e pode,
   por acaso, gerar o número de uma pessoa ou empresa real. Use só em testes.
 
@@ -133,8 +235,10 @@ não o texto que o usuário digitou. Detalhes e como reportar uma falha em
 - [Provimento CNJ nº 149/2023, Art. 473 (matrícula da certidão)](https://www.legjur.com/legislacao/art/out_2026020900001492023-473)
 - [Especificação do código de barras de cobrança, Caixa (padrão Febraban)](https://tdn.totvs.com.br/download/attachments/271849056/EspecificacaoCodBarrasCobranca_11posicoes_NN.pdf)
 - [Manual Operacional do DICT, Banco Central (chave Pix aleatória)](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/versoes_futuras/X_ManualOperacionaldoDICT-versao8-5.pdf)
+- [API de localidades do IBGE (UFs)](https://servicodados.ibge.gov.br/api/v1/localidades/estados) e [malha territorial do IBGE (vizinhos)](https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR?intrarregiao=UF&formato=application/json&qualidade=maxima)
 - [Roteiros de crítica da inscrição estadual, Sintegra](http://www.sintegra.gov.br/)
 - [Nomes no Brasil, Censo Demográfico 2022, IBGE (nomes fictícios)](https://censo2022.ibge.gov.br/nomes/nota_tecnica/notatecnica.pdf)
+- [Lei nº 662/1949](https://www.planalto.gov.br/ccivil_03/leis/l0662.htm) (redação da [Lei nº 10.607/2002](https://www.planalto.gov.br/ccivil_03/leis/2002/l10607.htm)), [Lei nº 6.802/1980](https://www.planalto.gov.br/ccivil_03/leis/l6802.htm), [Lei nº 9.093/1995](https://www.planalto.gov.br/ccivil_03/leis/l9093.htm) e [Lei nº 14.759/2023](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14759.htm) (feriados nacionais)
 - [Resolução Contran nº 886/2021 (CNH), Art. 4º](https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao8862021F.pdf/@@display-file/file)
 
 ## Qualidade

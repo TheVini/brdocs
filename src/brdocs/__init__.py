@@ -24,8 +24,11 @@ from . import (
     cnpj,
     cns,
     cpf,
+    ddd,
     exceptions,
+    feriados,
     inscricao_estadual,
+    meses,
     nome,
     pis,
     pix_aleatoria,
@@ -33,6 +36,7 @@ from . import (
     renavam,
     titulo_eleitor,
     types,
+    uf,
 )
 
 __all__ = [
@@ -44,8 +48,11 @@ __all__ = [
     "cnpj",
     "cns",
     "cpf",
+    "ddd",
     "exceptions",
+    "feriados",
     "inscricao_estadual",
+    "meses",
     "nome",
     "pis",
     "pix_aleatoria",
@@ -53,5 +60,6 @@ __all__ = [
     "renavam",
     "titulo_eleitor",
     "types",
+    "uf",
 ]
 __version__ = "0.2.0"

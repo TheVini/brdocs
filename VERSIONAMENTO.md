@@ -40,7 +40,8 @@ topo deste documento.
   `brdocs.cnpj`, `brdocs.cep`, `brdocs.pis`, `brdocs.placa`,
   `brdocs.renavam`, `brdocs.cnh`, `brdocs.cns`, `brdocs.titulo_eleitor`,
   `brdocs.certidao`, `brdocs.boleto`, `brdocs.pix_aleatoria`,
-  `brdocs.inscricao_estadual`), de `brdocs.nome`, de `brdocs.exceptions`
+  `brdocs.inscricao_estadual`), dos módulos `brdocs.nome`, `brdocs.uf` e `brdocs.feriados` (nomes
+  fictícios e dados de referência), de `brdocs.exceptions`
   e `brdocs.types`. O teste `tests/test_api.py` trava essa lista.
 - Os nomes, a ordem e os valores padrão dos parâmetros dessas funções.
 - Os tipos de retorno e as exceções documentadas (`ValueError`, `TypeError`).
@@ -51,6 +52,12 @@ topo deste documento.
   - o número gerado por `generate(rng=random.Random(semente))`, e o nome
     gerado pelas funções de `brdocs.nome` com semente, porque testes de quem
     usa a biblioteca podem depender deles.
+
+Exceção, nos feriados (`brdocs.feriados`): a lista de um ano segue a lei. Se
+uma lei criar, mudar ou extinguir um feriado, a versão seguinte muda a
+resposta para os anos afetados como versão **minor**, com entrada em
+"Alterado" no CHANGELOG citando a lei. É o dado que muda, não a API
+([ADR 0020](https://github.com/TheVini/brdocs/blob/main/docs/adr/0020-feriados-por-regra.md)).
 
 ### O que **não** é API pública (pode mudar a qualquer momento)
 
