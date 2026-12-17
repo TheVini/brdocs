@@ -19,7 +19,7 @@ oficial: só o ``validate-docbr`` o aplica; o ``brutils`` tenta aplicar, mas a
 condição que escreveu nunca é verdadeira. Ver o ``README_DETAILED.md``.
 
 Examples:
-    >>> from brdocs import cnh
+    >>> from pybrdocs import cnh
     >>> cnh.is_valid("15881399830")
     True
     >>> cnh.format(" 158 813 998 30 ")
@@ -111,7 +111,7 @@ def validate(value: str) -> str:
         >>> validate("15881399831")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidChecksum: CNH com dígito verificador incorreto.
+        pybrdocs.exceptions.InvalidChecksum: CNH com dígito verificador incorreto.
     """
     digits = _digits(value)
     if digits == digits[0] * _LENGTH:
@@ -185,8 +185,8 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         ValueError: Se a entrada não tiver exatamente 11 dígitos, tiver
             caracteres além de dígitos, espaços, ``.``, ``-`` e ``/``, ou
             mais de 64 caracteres. Na prática é uma subclasse
-            (:class:`~brdocs.exceptions.InvalidLength` ou
-            :class:`~brdocs.exceptions.InvalidFormat`).
+            (:class:`~pybrdocs.exceptions.InvalidLength` ou
+            :class:`~pybrdocs.exceptions.InvalidFormat`).
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso. O tamanho da entrada
@@ -199,7 +199,7 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         >>> format("123")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidLength: CNH deve ter 11 dígitos, mas a entrada tem 3.
+        pybrdocs.exceptions.InvalidLength: CNH deve ter 11 dígitos, mas a entrada tem 3.
     """
     return _digits(value)
 

@@ -44,7 +44,7 @@ Os 15 dígitos, com os pesos `15 14 13 ... 1`, devem somar um múltiplo de 11. O
 sorteia outro número.
 
 ```python
-from brdocs import cns
+from pybrdocs import cns
 
 cns.is_valid("158 8139 9869 0000")  # True (definitivo)
 cns.format("158813998690000")  # '158 8139 9869 0000'

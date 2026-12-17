@@ -13,7 +13,7 @@ Fontes oficiais:
       https://serpro.gov.br/menu/noticias/videos/calculodvcnpjalfanaumerico.pdf
 
 Examples:
-    >>> from brdocs import cnpj
+    >>> from pybrdocs import cnpj
     >>> cnpj.is_valid("12.ABC.345/01DE-35")  # exemplo oficial da Receita
     True
     >>> cnpj.is_valid("88.447.294/0557-13")
@@ -100,7 +100,7 @@ def validate(value: str) -> str:
         >>> validate("12.ABC.345/01DE-36")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidChecksum: CNPJ com dígito verificador incorreto.
+        pybrdocs.exceptions.InvalidChecksum: CNPJ com dígito verificador incorreto.
     """
     chars = _compact(value)
     if not chars[_BASE_LENGTH:].isdigit():
@@ -198,8 +198,8 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         ValueError: Se a entrada não tiver exatamente 14 letras ou dígitos,
             tiver outros caracteres além de espaços, ``.``, ``-`` e ``/``, ou
             mais de 64 caracteres. Na prática é uma subclasse
-            (:class:`~brdocs.exceptions.InvalidLength` ou
-            :class:`~brdocs.exceptions.InvalidFormat`).
+            (:class:`~pybrdocs.exceptions.InvalidLength` ou
+            :class:`~pybrdocs.exceptions.InvalidFormat`).
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso. O tamanho da entrada
@@ -213,7 +213,7 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         >>> format("123")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidLength: CNPJ deve ter 14 caracteres, mas a entrada tem 3.
+        pybrdocs.exceptions.InvalidLength: CNPJ deve ter 14 caracteres, mas a entrada tem 3.
     """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     c = _compact(value)
     # Receita e Serpro: os 2 dígitos verificadores são sempre numéricos. Com

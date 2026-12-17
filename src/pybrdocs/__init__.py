@@ -1,13 +1,13 @@
-"""brdocs: validação, formatação e geração de documentos brasileiros.
+"""pybrdocs: validação, formatação e geração de documentos brasileiros.
 
-O módulo :mod:`brdocs.nome` gera nomes fictícios para completar os dados de
+O módulo :mod:`pybrdocs.nome` gera nomes fictícios para completar os dados de
 teste; ele não é documento e não segue o contrato abaixo (ADR 0018).
 
 Cada documento é um módulo com a mesma API: ``is_valid``, ``format`` e,
-quando faz sentido, ``generate``. O contrato está em :mod:`brdocs.types`.
+quando faz sentido, ``generate``. O contrato está em :mod:`pybrdocs.types`.
 
 Examples:
-    >>> from brdocs import cep, cnpj, cpf
+    >>> from pybrdocs import cep, cnpj, cpf
     >>> cpf.is_valid("158.813.998-03")
     True
     >>> cnpj.format("12abc34501de35")
@@ -82,10 +82,10 @@ _SUBMODULES = frozenset(__all__) - {"__version__"}
 
 
 def __getattr__(name: str) -> object:
-    """Importa o submódulo na primeira vez que ``brdocs.<nome>`` é usado (ADR 0021).
+    """Importa o submódulo na primeira vez que ``pybrdocs.<nome>`` é usado (ADR 0021).
 
-    Assim ``import brdocs`` não carrega as tabelas de dados de quem só valida
-    um CPF. ``from brdocs import cpf`` e ``import brdocs.cpf`` seguem iguais.
+    Assim ``import pybrdocs`` não carrega as tabelas de dados de quem só valida
+    um CPF. ``from pybrdocs import cpf`` e ``import pybrdocs.cpf`` seguem iguais.
 
     Note:
         Tempo e espaço O(1) por chamada, além do custo único de importar o
@@ -93,8 +93,8 @@ def __getattr__(name: str) -> object:
         vez o módulo vira atributo do pacote e esta função não roda mais.
 
     Examples:
-        >>> import brdocs
-        >>> brdocs.cpf.is_valid("158.813.998-03")
+        >>> import pybrdocs
+        >>> pybrdocs.cpf.is_valid("158.813.998-03")
         True
     """
     if name in _SUBMODULES:

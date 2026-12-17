@@ -10,7 +10,7 @@ https://pt.wikipedia.org/wiki/Cadastro_de_Pessoas_F%C3%ADsicas .
 Escrito de memória e conferido contra números gerados; sem fonte oficial.
 
 Examples:
-    >>> from brdocs import cpf
+    >>> from pybrdocs import cpf
     >>> cpf.is_valid("158.813.998-03")
     True
     >>> cpf.format("15881399803")
@@ -85,7 +85,7 @@ def validate(value: str) -> str:
         >>> validate("158.813.998-04")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidChecksum: CPF com dígito verificador incorreto.
+        pybrdocs.exceptions.InvalidChecksum: CPF com dígito verificador incorreto.
     """
     digits = _digits(value)
     if digits == digits[0] * _LENGTH:
@@ -160,8 +160,8 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         ValueError: Se a entrada não tiver exatamente 11 dígitos, tiver
             caracteres além de dígitos, espaços, ``.``, ``-`` e ``/``, ou
             mais de 64 caracteres. Na prática é uma subclasse
-            (:class:`~brdocs.exceptions.InvalidLength` ou
-            :class:`~brdocs.exceptions.InvalidFormat`).
+            (:class:`~pybrdocs.exceptions.InvalidLength` ou
+            :class:`~pybrdocs.exceptions.InvalidFormat`).
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso. O tamanho da entrada
@@ -175,7 +175,7 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         >>> format("123")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidLength: CPF deve ter 11 dígitos, mas a entrada tem 3.
+        pybrdocs.exceptions.InvalidLength: CPF deve ter 11 dígitos, mas a entrada tem 3.
     """
     digits = _digits(value)
     return f"{digits[:3]}.{digits[3:6]}.{digits[6:9]}-{digits[9:]}"

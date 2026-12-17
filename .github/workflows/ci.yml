@@ -69,7 +69,7 @@ jobs:
         run: |
           python -m venv /tmp/clean
           /tmp/clean/bin/pip install dist/*.whl pytest hypothesis
-          /tmp/clean/bin/python -c "import brdocs, sys; assert 'site-packages' in brdocs.__file__, brdocs.__file__"
+          /tmp/clean/bin/python -c "import pybrdocs, sys; assert 'site-packages' in pybrdocs.__file__, pybrdocs.__file__"
           /tmp/clean/bin/pytest -o addopts="" tests
 
   security:

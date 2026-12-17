@@ -1,4 +1,4 @@
-"""Usar o brdocs como validador num modelo Pydantic v2.
+"""Usar o pybrdocs como validador num modelo Pydantic v2.
 
 Precisa de ``pip install pydantic``. Sem pydantic o script só avisa e sai.
 """
@@ -11,7 +11,7 @@ except ImportError:
     print("pydantic não está instalado; pulando este exemplo.")
     sys.exit(0)
 
-from brdocs import cpf
+from pybrdocs import cpf
 
 
 class Cliente(BaseModel):

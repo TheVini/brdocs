@@ -57,10 +57,10 @@ docs = [
 mutation = ["mutmut>=3"]
 
 [tool.hatch.version]
-path = "src/brdocs/__init__.py"
+path = "src/pybrdocs/__init__.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/brdocs"]
+packages = ["src/pybrdocs"]
 
 # Arquivos só do repositório (CI, instruções para IAs, documentação interna)
 # não precisam ir no pacote publicado no PyPI.
@@ -72,7 +72,7 @@ testpaths = ["tests", "src"]
 addopts = [
     "--doctest-modules",
     "--import-mode=importlib",
-    "--cov=brdocs",
+    "--cov=pybrdocs",
     "--cov-report=term-missing",
 ]
 # Qualquer aviso emitido durante os testes vira erro: a biblioteca nunca
@@ -101,7 +101,7 @@ enableTypeIgnoreComments = false
 [tool.mutmut]
 # Testes de mutação: o mutmut altera o código (troca < por <=, 11 por 12...)
 # e confere se algum teste falha. Mutante que sobrevive = teste faltando.
-source_paths = ["src/brdocs/"]
+source_paths = ["src/pybrdocs/"]
 # Os exemplos rodam em subprocesso (não veem o mutante) e só deixariam
 # tudo mais lento; os benchmarks não verificam resultado.
 pytest_add_cli_args = [

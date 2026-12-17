@@ -25,7 +25,7 @@ cobre as contas de consumo e tributos (arrecadação, que começam com 8 e usam
 outro padrão).
 
 Examples:
-    >>> from brdocs import boleto
+    >>> from pybrdocs import boleto
     >>> boleto.is_valid("10499.00127 00200.001287 70000.000128 1 10990000016000")
     True
     >>> boleto.format("10499001270020000128770000000128110990000016000")
@@ -142,7 +142,7 @@ def validate(value: str) -> str:
         >>> validate("10499.00127 00200.001287 70000.000128 2 10990000016000")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidChecksum: Boleto com dígito verificador incorreto.
+        pybrdocs.exceptions.InvalidChecksum: Boleto com dígito verificador incorreto.
     """
     digits = _digits(value)
     if digits.startswith(_COLLECTION_PREFIX):
@@ -216,8 +216,8 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         ValueError: Se a entrada não tiver 44 nem 47 dígitos, tiver
             caracteres além de dígitos, espaços, ``.``, ``-`` e ``/``, ou
             mais de 64 caracteres. Na prática é uma subclasse
-            (:class:`~brdocs.exceptions.InvalidLength` ou
-            :class:`~brdocs.exceptions.InvalidFormat`).
+            (:class:`~pybrdocs.exceptions.InvalidLength` ou
+            :class:`~pybrdocs.exceptions.InvalidFormat`).
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso. O tamanho da entrada
@@ -230,7 +230,7 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         >>> format("123")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidLength: Boleto deve ter 44 (código de barras) ou 47 (linha digitável) dígitos, mas a entrada tem 3.
+        pybrdocs.exceptions.InvalidLength: Boleto deve ter 44 (código de barras) ou 47 (linha digitável) dígitos, mas a entrada tem 3.
     """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     d = _digits(value)
     if len(d) == _BARCODE_LENGTH:

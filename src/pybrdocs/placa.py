@@ -21,7 +21,7 @@ Fonte oficial: Resolução Contran nº 969/2022.
     - Anexos: https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/resolucao9692022anexos.pdf/@@display-file/file
 
 Examples:
-    >>> from brdocs import placa
+    >>> from pybrdocs import placa
     >>> placa.is_valid("ABC-1234")  # padrão antigo
     True
     >>> placa.is_valid("ABC1C34")  # Mercosul
@@ -107,7 +107,7 @@ def validate(value: str) -> str:
         >>> validate("1BC1234")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidFormat: Placa fora do padrão: use 3 letras e 4 números (ABC-1234) ou a sequência Mercosul letra, letra, letra, número, letra, número, número (ABC1D23).
+        pybrdocs.exceptions.InvalidFormat: Placa fora do padrão: use 3 letras e 4 números (ABC-1234) ou a sequência Mercosul letra, letra, letra, número, letra, número, número (ABC1D23).
     """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     return _compact(value)
 
@@ -171,8 +171,8 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
             nenhum dos dois padrões, tiver caracteres além de letras,
             dígitos, espaços, ``.``, ``-`` e ``/``, ou mais de 64 caracteres.
             Na prática é uma subclasse
-            (:class:`~brdocs.exceptions.InvalidLength` ou
-            :class:`~brdocs.exceptions.InvalidFormat`).
+            (:class:`~pybrdocs.exceptions.InvalidLength` ou
+            :class:`~pybrdocs.exceptions.InvalidFormat`).
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso. O tamanho da entrada
@@ -187,7 +187,7 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         >>> format("ABC123")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidLength: Placa deve ter 7 caracteres, mas a entrada tem 6.
+        pybrdocs.exceptions.InvalidLength: Placa deve ter 7 caracteres, mas a entrada tem 6.
     """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     plate = _compact(value)
     return f"{plate[:3]}-{plate[3:]}" if _is_old(plate) else plate
@@ -249,7 +249,7 @@ def to_old(value: str) -> str:
         ValueError: Nos mesmos casos de :func:`format` e também quando a
             placa Mercosul tem do K ao Z no 5º caractere, porque então ela
             não veio de uma placa antiga
-            (:class:`~brdocs.exceptions.InvalidFormat`).
+            (:class:`~pybrdocs.exceptions.InvalidFormat`).
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso: a entrada é limitada
@@ -264,7 +264,7 @@ def to_old(value: str) -> str:
         >>> to_old("ABC1K34")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidFormat: Placa Mercosul sem equivalente no padrão antigo: o 5º caractere precisa estar entre A e J.
+        pybrdocs.exceptions.InvalidFormat: Placa Mercosul sem equivalente no padrão antigo: o 5º caractere precisa estar entre A e J.
     """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     plate = _compact(value)
     if _is_old(plate):

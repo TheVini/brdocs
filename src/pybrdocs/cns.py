@@ -18,7 +18,7 @@ https://www.gov.br/ans/pt-br/arquivos/assuntos/espaco-da-operadora-de-plano-de-s
 uma especificação. Ver o ``README_DETAILED.md``.
 
 Examples:
-    >>> from brdocs import cns
+    >>> from pybrdocs import cns
     >>> cns.is_valid("158 8139 9869 0000")
     True
     >>> cns.format("158813998690000")
@@ -109,7 +109,7 @@ def validate(value: str) -> str:
         >>> validate("898 0000 0000 0000")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidChecksum: CNS com dígito verificador incorreto.
+        pybrdocs.exceptions.InvalidChecksum: CNS com dígito verificador incorreto.
     """
     digits = _digits(value)
     if not _first_is_known(digits):
@@ -175,8 +175,8 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         ValueError: Se a entrada não tiver exatamente 15 dígitos, tiver
             caracteres além de dígitos, espaços, ``.``, ``-`` e ``/``, ou
             mais de 64 caracteres. Na prática é uma subclasse
-            (:class:`~brdocs.exceptions.InvalidLength` ou
-            :class:`~brdocs.exceptions.InvalidFormat`).
+            (:class:`~pybrdocs.exceptions.InvalidLength` ou
+            :class:`~pybrdocs.exceptions.InvalidFormat`).
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso. O tamanho da entrada
@@ -189,7 +189,7 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         >>> format("123")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidLength: CNS deve ter 15 dígitos, mas a entrada tem 3.
+        pybrdocs.exceptions.InvalidLength: CNS deve ter 15 dígitos, mas a entrada tem 3.
     """
     digits = _digits(value)
     return f"{digits[:3]} {digits[3:7]} {digits[7:11]} {digits[11:]}"

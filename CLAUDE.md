@@ -5,10 +5,10 @@ o guia é o `CONTRIBUTING.md`; para quem usa a biblioteca, o `README.md`.
 
 ## Projeto
 
-`brdocs`: biblioteca Python que valida, formata e gera documentos brasileiros
+`pybrdocs`: biblioteca Python que valida, formata e gera documentos brasileiros
 (CPF, CNPJ numérico e alfanumérico, CEP, PIS/NIT, placa de veículo, RENAVAM, CNH, CNS, título de eleitor, certidão, boleto, chave Pix aleatória, inscrição estadual e telefone), e gera nomes
-fictícios para testes (`brdocs.nome`, que não é documento; ADR 0018), além de feriados nacionais e estaduais calculados por regra (`brdocs.feriados`, ADR 0020) e dias úteis (`brdocs.dias_uteis`, ADR 0023). Layout `src/`, build com hatchling,
-versão em `src/brdocs/__init__.py`.
+fictícios para testes (`pybrdocs.nome`, que não é documento; ADR 0018), além de feriados nacionais e estaduais calculados por regra (`pybrdocs.feriados`, ADR 0020) e dias úteis (`pybrdocs.dias_uteis`, ADR 0023). Layout `src/`, build com hatchling,
+versão em `src/pybrdocs/__init__.py`.
 
 Antes de qualquer mudança grande, leia:
 
@@ -89,10 +89,10 @@ todo sobrevivente que não esteja na lista de equivalentes em
 - Comentários explicam o porquê e citam a fonte oficial de cada regra. Se a
   regra foi escrita de memória, diga isso no comentário e no
   `README_DETAILED.md`.
-- `brdocs.nome` não é documento: só gera, fica fora de `DOCUMENTS` e tem
+- `pybrdocs.nome` não é documento: só gera, fica fora de `DOCUMENTS` e tem
   testes em `tests/test_nome.py`. Mudar `_name_data.py` muda os nomes gerados
   com semente (QUEBRA). Acentos e partículas foram escritos de memória.
-- Todo documento segue o contrato `brdocs.types.Document` (e
+- Todo documento segue o contrato `pybrdocs.types.Document` (e
   `GeneratableDocument` se gerar). Documento novo entra em `tests/test_api.py`.
 - Inscrição estadual (ADR 0014 e 0015): UF nova entra em `_MASKS` e `_FILL`
   de `inscricao_estadual.py` (e em `_PREFIXES`, se o roteiro exigir prefixo),
@@ -105,7 +105,7 @@ todo sobrevivente que não esteja na lista de equivalentes em
   Regra oficial nova ganha vetor em `tests/test_official_vectors.py` com o link.
 - Mudou a API pública? Atualize `PUBLIC_API` em `tests/test_api.py`,
   `tests/typing/` e o CHANGELOG. Remoção só com `@deprecated` antes
-  (`brdocs._deprecation`).
+  (`pybrdocs._deprecation`).
 - Decisão nova de arquitetura, escopo ou testes: escreva um ADR em
   `docs/adr/` a partir de `0000-modelo.md`.
 - Novo exemplo em `examples/` precisa rodar sem dependências extras, ou sair
@@ -115,7 +115,7 @@ todo sobrevivente que não esteja na lista de equivalentes em
   - Parâmetro novo: só depois de `*` (por nome) e com padrão que reproduz o
     comportamento antigo.
   - Nunca mude padrão de parâmetro, tipo de retorno ou exceção lançada.
-  - Renomear função: mantenha a antiga com `@deprecated` (`brdocs._deprecation`).
+  - Renomear função: mantenha a antiga com `@deprecated` (`pybrdocs._deprecation`).
   - Renomear parâmetro: `@renamed_parameter`.
   - Remover: só na versão `removed_in` anunciada, numa major.
   - Na dúvida entre minor e major, é major.

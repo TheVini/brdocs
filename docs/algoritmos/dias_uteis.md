@@ -1,7 +1,7 @@
 # Dias úteis
 
 Um dia é **útil** quando cai de segunda a sexta e não é feriado. Os feriados
-vêm de [`brdocs.feriados`](feriados.md) (nacionais e, com `uf=`, os da UF);
+vêm de [`pybrdocs.feriados`](feriados.md) (nacionais e, com `uf=`, os da UF);
 por isso valem os mesmos anos, de 2003 a 9999, e a mesma ressalva: se uma lei
 mudar um feriado, uma versão nova muda a resposta.
 
@@ -15,7 +15,7 @@ mudar um feriado, uma versão nova muda a resposta.
 ```python
 from datetime import date
 
-from brdocs import dias_uteis
+from pybrdocs import dias_uteis
 
 dias_uteis.next_business_day(date(2026, 12, 24))  # 25 é feriado, 26 é sábado
 # datetime.date(2026, 12, 28)

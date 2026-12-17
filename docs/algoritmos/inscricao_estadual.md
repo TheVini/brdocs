@@ -4,7 +4,7 @@ Cada UF tem a sua regra de tamanho, máscara e dígito verificador (DV) da
 inscrição estadual (IE), então **a UF é obrigatória** e só vale por nome:
 
 ```python
-from brdocs import inscricao_estadual as ie
+from pybrdocs import inscricao_estadual as ie
 
 ie.is_valid("110.042.490.114", uf="SP")  # True
 ie.format("062307904 0081", uf="MG")  # '062.307.904/0081'
@@ -239,20 +239,20 @@ próprio resto (de 0 a 8). Exemplo `24006153-6`: soma 105, 105 % 9 = 6.
 
 Nem o `validate-docbr`, nem o `brutils`, nem o `python-stdnum` validam
 inscrição estadual. A comparação foi feita com o `erpbrasil.base` 2.5.1
-(`erpbrasil.base.fiscal.ie`), em 50 mil números gerados pelo `brdocs` e 50 mil
+(`erpbrasil.base.fiscal.ie`), em 50 mil números gerados pelo `pybrdocs` e 50 mil
 sequências aleatórias por UF (só números gerados, nunca dados reais):
 
 - **SP, MG, RJ, PR, RS, BA, SC, CE, PA, MA, AM, ES, MT, MS, DF, PB, RN, PI, SE,
   RO, AC, AP e RR:** nenhuma divergência
   em números com o tamanho certo. O `erpbrasil.base` completa com zeros à
-  esquerda os números curtos (por exemplo, um MT de 9 dígitos); o `brdocs` os
+  esquerda os números curtos (por exemplo, um MT de 9 dígitos); o `pybrdocs` os
   recusa.
 - **AL:** o `erpbrasil.base` não confere o 3º dígito (tipo de empresa); o
-  `brdocs` recusa os que o roteiro não lista (1, 2, 4, 6 e 9).
+  `pybrdocs` recusa os que o roteiro não lista (1, 2, 4, 6 e 9).
 - **TO:** o `erpbrasil.base` só aceita o formato atual (9 dígitos); o
-  `brdocs` aceita também o antigo (11 dígitos).
-- **GO:** o `erpbrasil.base` só aceita os prefixos 10, 11 e 20; o `brdocs`
+  `pybrdocs` aceita também o antigo (11 dígitos).
+- **GO:** o `erpbrasil.base` só aceita os prefixos 10, 11 e 20; o `pybrdocs`
   aceita também 15 (roteiro da secretaria) e 21 a 29 (Sintegra).
 - **PE, formato CACEPE:** quando o resto é 1 (11 − 1 = 10), o `erpbrasil.base`
-  calcula DV 10 e recusa o número; o `brdocs` subtrai 10 e aceita DV 0, como o
+  calcula DV 10 e recusa o número; o `pybrdocs` subtrai 10 e aceita DV 0, como o
   programa de exemplo do Sintegra.

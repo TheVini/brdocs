@@ -19,14 +19,14 @@ Art. 473 (na redação do Provimento 182/2024), define os campos:
 | 24 a 30 | Número do termo | |
 | 31 e 32 | Dígitos verificadores (DV) | |
 
-O `brdocs` confere o tamanho, o código `55`, o tipo do livro (1 a 7) e os DVs.
+O `pybrdocs` confere o tamanho, o código `55`, o tipo do livro (1 a 7) e os DVs.
 
 !!! warning "Cálculo do DV sem fonte oficial"
     O CNJ e a Arpen publicam um programa que calcula o DV, não o algoritmo. O
     cálculo abaixo segue o `validate-docbr`, a única implementação aberta que
     encontrei, e **não foi conferido** com uma segunda biblioteca nem com uma
     certidão real. Se você tem a especificação do CNJ, ou uma certidão que o
-    `brdocs` recuse, abra uma issue (sem expor dados pessoais).
+    `pybrdocs` recuse, abra uma issue (sem expor dados pessoais).
 
 ## 1º dígito verificador
 
@@ -44,7 +44,7 @@ que também se repetem. O DV é o resto da divisão por 11, e 1 se o resto for 1
 No exemplo, a soma dá **309**; 309 % 11 = **1**. Resultado: **21**.
 
 ```python
-from brdocs import certidao
+from pybrdocs import certidao
 
 certidao.is_valid("104539.01.55.2013.1.00012.021.0000123-21")  # True
 certidao.format("10453901552013100012021000012321")

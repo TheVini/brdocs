@@ -11,8 +11,8 @@ import warnings
 
 import pytest
 
-import brdocs
-from brdocs import (
+import pybrdocs
+from pybrdocs import (
     boleto,
     cep,
     certidao,
@@ -35,8 +35,8 @@ from brdocs import (
     titulo_eleitor,
     uf,
 )
-from brdocs._deprecation import deprecated, renamed_parameter
-from brdocs.types import Document, GeneratableDocument
+from pybrdocs._deprecation import deprecated, renamed_parameter
+from pybrdocs.types import Document, GeneratableDocument
 
 DOCUMENTS = [
     cpf,
@@ -69,7 +69,7 @@ GENERATABLE = [
 ]
 
 PUBLIC_API = {
-    brdocs: [
+    pybrdocs: [
         "__version__",
         "boleto",
         "cep",
@@ -98,7 +98,7 @@ PUBLIC_API = {
     cpf: ["format", "generate", "is_valid", "validate"],
     cnpj: ["format", "generate", "is_valid", "validate"],
     cep: ["format", "is_valid", "validate"],
-    brdocs.exceptions: [
+    pybrdocs.exceptions: [
         "InvalidChecksum",
         "InvalidFormat",
         "InvalidLength",
@@ -141,7 +141,7 @@ PUBLIC_API = {
         "holidays",
         "is_holiday",
     ],
-    brdocs.types: ["Document", "GeneratableDocument"],
+    pybrdocs.types: ["Document", "GeneratableDocument"],
     # Dado de referência, não documento: fora do protocolo Document (ADR 0017).
     uf: ["ABBREVIATIONS", "UF", "get", "is_valid", "neighbors"],
 }
@@ -197,7 +197,7 @@ def test_contract_format_errors(doc):
 def test_contract_validate(doc):
     # validate não está no protocolo Document (acrescentar um método quebraria
     # quem implementa o protocolo; ADR 0012), mas todo documento o tem.
-    with pytest.raises(brdocs.exceptions.ValidationError):
+    with pytest.raises(pybrdocs.exceptions.ValidationError):
         doc.validate("1")
     with pytest.raises(TypeError):
         doc.validate(1)

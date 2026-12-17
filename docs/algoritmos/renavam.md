@@ -37,7 +37,7 @@ biblioteca só aceita 11: complete com zeros à esquerda. Os zeros multiplicam
 seus pesos por 0, então a soma e o DV não mudam.
 
 ```python
-from brdocs import renavam
+from pybrdocs import renavam
 
 renavam.is_valid("609142720")  # False: faltam os zeros
 renavam.is_valid("609142720".zfill(11))  # True

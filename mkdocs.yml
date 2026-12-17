@@ -1,6 +1,6 @@
-# Site de documentação do brdocs, gerado pelo Zensical (ADR 0011).
+# Site de documentação do pybrdocs, gerado pelo Zensical (ADR 0011).
 # Build local: pip install -e ".[docs]" && zensical serve
-site_name: brdocs
+site_name: pybrdocs
 site_description: >-
   Validação, formatação e geração de documentos brasileiros (CPF, CNPJ
   alfanumérico, CEP) em Python, sem dependências.

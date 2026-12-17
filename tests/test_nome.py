@@ -7,8 +7,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from brdocs import nome
-from brdocs._name_data import (
+from pybrdocs import nome
+from pybrdocs._name_data import (
     FEMALE_FIRST_NAMES,
     MALE_FIRST_NAMES,
     PARTICLES,

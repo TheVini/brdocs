@@ -1,4 +1,4 @@
-"""Listas de nomes e sobrenomes usadas por :mod:`brdocs.nome` (interno).
+"""Listas de nomes e sobrenomes usadas por :mod:`pybrdocs.nome` (interno).
 
 Fonte: IBGE, Censo Demográfico 2022, "Nomes no Brasil" (divulgado em
 2025-11-04). Ranking nacional, consultado em 2026-12-16 na API pública do IBGE:

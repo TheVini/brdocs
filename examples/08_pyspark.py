@@ -3,10 +3,10 @@
 Precisa de ``pip install pyspark`` (e de Java). Sem pyspark o script só avisa e
 sai, para que o CI rode sem dependências extras.
 
-As funções do brdocs são puras e sem estado, então servem direto como UDF.
-Atenção: o Spark serializa a UDF por referência ao módulo, então o ``brdocs``
+As funções do pybrdocs são puras e sem estado, então servem direto como UDF.
+Atenção: o Spark serializa a UDF por referência ao módulo, então o ``pybrdocs``
 precisa estar instalado também nos executores (num cluster: ``pip install
-brdocs`` em cada nó, ``--py-files`` ou o ambiente do job).
+pybrdocs`` em cada nó, ``--py-files`` ou o ambiente do job).
 
 Complexidade: cada linha custa O(1) (ADR 0010); o total é O(n) em n linhas.
 """
@@ -22,12 +22,12 @@ except ImportError:
     print("pyspark não está instalado; pulando este exemplo.")
     sys.exit(0)
 
-from brdocs import cpf
+from pybrdocs import cpf
 
-# Em modo local, os workers usam o mesmo Python (e o mesmo brdocs) deste script.
+# Em modo local, os workers usam o mesmo Python (e o mesmo pybrdocs) deste script.
 os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
 
-spark = SparkSession.builder.master("local[1]").appName("brdocs").getOrCreate()
+spark = SparkSession.builder.master("local[1]").appName("pybrdocs").getOrCreate()
 spark.sparkContext.setLogLevel("ERROR")
 
 # is_valid nunca lança exceção, nem para None (vira False), então é seguro numa UDF.

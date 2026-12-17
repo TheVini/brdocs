@@ -1,6 +1,6 @@
 # Boleto de cobrança
 
-O `brdocs` valida os dois números que identificam um boleto de cobrança
+O `pybrdocs` valida os dois números que identificam um boleto de cobrança
 bancária:
 
 - a **linha digitável**, com **47 dígitos**, que se digita no internet banking;
@@ -14,7 +14,7 @@ bancária:
     só manda os bancos convencionarem o modelo entre si, sem trazer a regra.
 
 !!! note "O que não é conferido"
-    Só o tamanho e os dígitos verificadores. O `brdocs` não olha se o fator de
+    Só o tamanho e os dígitos verificadores. O `pybrdocs` não olha se o fator de
     vencimento é uma data possível (ele conta dias desde uma data base e já
     foi reiniciado), nem o valor, nem o campo livre (que cada banco define), nem se o
     boleto existe ou foi pago. Boletos de **arrecadação** (contas de consumo e
@@ -61,7 +61,7 @@ Linha digitável `10499.00127 00200.001287 70000.000128 1 10990000016000`:
 - DV geral: soma 362, resto 10, DV **1**.
 
 ```python
-from brdocs import boleto
+from pybrdocs import boleto
 
 boleto.is_valid("10499.00127 00200.001287 70000.000128 1 10990000016000")  # True
 boleto.format("10499001270020000128770000000128110990000016000")

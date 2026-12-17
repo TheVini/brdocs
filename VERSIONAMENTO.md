@@ -1,7 +1,7 @@
 # Política de versionamento e compatibilidade
 
 **A promessa (a partir da versão 1.0.0):** se o seu código funciona com uma
-versão `X.Y` do `brdocs`, ele continua funcionando, sem mudanças, com qualquer
+versão `X.Y` do `pybrdocs`, ele continua funcionando, sem mudanças, com qualquer
 versão `X.*` mais nova. Nada some ou muda de comportamento sem antes avisar,
 em tempo de execução, por pelo menos duas versões minor e seis meses. Na fase
 `0.x` atual, as regras são um pouco mais curtas (seção 1).
@@ -11,7 +11,7 @@ evoluem e o que fazer para atualizar com segurança.
 
 ## 1. Números de versão
 
-O `brdocs` segue o [Versionamento Semântico 2.0](https://semver.org/lang/pt-BR/):
+O `pybrdocs` segue o [Versionamento Semântico 2.0](https://semver.org/lang/pt-BR/):
 `MAJOR.MINOR.PATCH`.
 
 | Parte | Quando sobe | Seu código pode quebrar? |
@@ -36,13 +36,13 @@ topo deste documento.
 
 ## 2. O que é API pública (coberto pela promessa)
 
-- Os nomes no `__all__` de `brdocs`, de cada módulo de documento (`brdocs.cpf`,
-  `brdocs.cnpj`, `brdocs.cep`, `brdocs.pis`, `brdocs.placa`,
-  `brdocs.renavam`, `brdocs.cnh`, `brdocs.cns`, `brdocs.titulo_eleitor`,
-  `brdocs.certidao`, `brdocs.boleto`, `brdocs.pix_aleatoria`,
-  `brdocs.inscricao_estadual`), dos módulos `brdocs.nome`, `brdocs.uf` e `brdocs.feriados` (nomes
-  fictícios e dados de referência), de `brdocs.exceptions`
-  e `brdocs.types`. O teste `tests/test_api.py` trava essa lista.
+- Os nomes no `__all__` de `pybrdocs`, de cada módulo de documento (`pybrdocs.cpf`,
+  `pybrdocs.cnpj`, `pybrdocs.cep`, `pybrdocs.pis`, `pybrdocs.placa`,
+  `pybrdocs.renavam`, `pybrdocs.cnh`, `pybrdocs.cns`, `pybrdocs.titulo_eleitor`,
+  `pybrdocs.certidao`, `pybrdocs.boleto`, `pybrdocs.pix_aleatoria`,
+  `pybrdocs.inscricao_estadual`), dos módulos `pybrdocs.nome`, `pybrdocs.uf` e `pybrdocs.feriados` (nomes
+  fictícios e dados de referência), de `pybrdocs.exceptions`
+  e `pybrdocs.types`. O teste `tests/test_api.py` trava essa lista.
 - Os nomes, a ordem e os valores padrão dos parâmetros dessas funções.
 - Os tipos de retorno e as exceções documentadas (`ValueError`, `TypeError`).
 - O comportamento documentado nas docstrings:
@@ -50,10 +50,10 @@ topo deste documento.
   - quais entradas são aceitas como válidas;
   - o formato de saída de `format`;
   - o número gerado por `generate(rng=random.Random(semente))`, e o nome
-    gerado pelas funções de `brdocs.nome` com semente, porque testes de quem
+    gerado pelas funções de `pybrdocs.nome` com semente, porque testes de quem
     usa a biblioteca podem depender deles.
 
-Exceção, nos feriados (`brdocs.feriados`): a lista de um ano segue a lei. Se
+Exceção, nos feriados (`pybrdocs.feriados`): a lista de um ano segue a lei. Se
 uma lei criar, mudar ou extinguir um feriado (nacional ou estadual), a versão seguinte muda a
 resposta para os anos afetados como versão **minor**, com entrada em
 "Alterado" no CHANGELOG citando a lei. É o dado que muda, não a API
@@ -154,7 +154,7 @@ no `pyproject.toml` do seu projeto:
 
 ```toml
 [tool.pytest.ini_options]
-filterwarnings = ["error::DeprecationWarning:brdocs.*"]
+filterwarnings = ["error::DeprecationWarning:pybrdocs.*"]
 ```
 
 ## 5. Versões de Python
@@ -185,7 +185,7 @@ recebendo correções de **segurança** por seis meses.
    `## [X.Y.Z] - AAAA-MM-DD` no `CHANGELOG.md`.
 2. Escolha o número com a tabela da seção 1. Na dúvida entre minor e major,
    é major.
-3. Atualize `__version__` em `src/brdocs/__init__.py`.
+3. Atualize `__version__` em `src/pybrdocs/__init__.py`.
 4. Rode `pytest`: `tests/test_changelog.py` confere se a versão do pacote
    tem uma seção no CHANGELOG.
 5. Procure `removed_in="X.Y.Z"` no código: tudo marcado para remoção nesta

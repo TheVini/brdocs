@@ -1,4 +1,4 @@
-# brdocs
+# pybrdocs
 
 Valide, formate e gere documentos brasileiros em Python: **CPF**, **CNPJ**
 (inclusive o novo formato **alfanumérico**, que a Receita Federal emite desde
@@ -11,7 +11,7 @@ pip install pybrdocs
 ```
 
 ```python
-from brdocs import cep, cnpj, cpf
+from pybrdocs import cep, cnpj, cpf
 
 cpf.is_valid("158.813.998-03")  # True
 cpf.format("15881399803")  # '158.813.998-03'
@@ -49,12 +49,12 @@ código do IBGE, região e UFs vizinhas), com dados do IBGE (ver
   dá `'Sep'`. Aceita número, nome ou abreviação em português ou inglês (ver o
   [guia](guia.md#meses-portugues-e-ingles)).
 
-Além dos documentos, `brdocs.feriados` calcula os **feriados nacionais** (e os
+Além dos documentos, `pybrdocs.feriados` calcula os **feriados nacionais** (e os
 estaduais de AC, AM, BA, CE, DF, ES, MA, MG, MS, PA, PB, PI, RJ, RN, RO, RS, SE e SP) de 2003 a 9999 por regra, sem tabela (ver [como funciona](algoritmos/feriados.md)).
 
 ## Por que usar
 
-- **Zero dependências:** instalar o `brdocs` não traz nenhum outro pacote.
+- **Zero dependências:** instalar o `pybrdocs` não traz nenhum outro pacote.
 - **CNPJ alfanumérico** pelo algoritmo oficial da Receita, conferido passo a
   passo contra o exemplo publicado. [Veja como funciona](algoritmos/cnpj.md).
 - **Tipada** (`mypy --strict` e `pyright` strict) e com 100% de cobertura de

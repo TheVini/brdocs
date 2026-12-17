@@ -8,7 +8,7 @@ número do assinante:
 | Celular | 9 dígitos | `9` | `(11) 99999-9999` |
 | Fixo | 8 dígitos | `2` a `6` | `(11) 3333-4444` |
 
-O DDD tem de ser um dos 67 de [`brdocs.ddd`](../referencia.md). O código do
+O DDD tem de ser um dos 67 de [`pybrdocs.ddd`](../referencia.md). O código do
 país `+55` é opcional; outro código de país é inválido.
 
 !!! note "Fonte"
@@ -19,7 +19,7 @@ país `+55` é opcional; outro código de país é inválido.
     reservados na norma, mas não são emitidos. O texto lido é o compilado no
     site da Anatel; mudanças posteriores não foram conferidas. A tabela de DDDs
     foi conferida com o plano de códigos da mesma resolução (veja a docstring
-    de `brdocs.ddd`).
+    de `pybrdocs.ddd`).
 
 ## Passo a passo
 
@@ -32,12 +32,12 @@ país `+55` é opcional; outro código de país é inválido.
    número nacional tem 10 ou 11, então `(55) 2333-4444` (DDD 55, no RS) não se
    confunde.
 3. **Tamanho.** 10 ou 11 dígitos sem o `55`.
-4. **DDD.** Tem de existir em `brdocs.ddd`.
+4. **DDD.** Tem de existir em `pybrdocs.ddd`.
 5. **Número.** Com 9 dígitos, o primeiro é `9`. Com 8, o primeiro é de `2` a
    `6` (fixo).
 
 ```python
-from brdocs import telefone
+from pybrdocs import telefone
 
 telefone.validate("+55 (11) 99999-9999")  # '11999999999'
 telefone.format("1133334444")  # '(11) 3333-4444'

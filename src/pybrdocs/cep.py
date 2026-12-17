@@ -6,7 +6,7 @@ ou uma API. Formato definido pelos Correios (5 dígitos, hífen e 3 dígitos
 de sufixo); escrito de memória, sem link oficial conferido.
 
 Examples:
-    >>> from brdocs import cep
+    >>> from pybrdocs import cep
     >>> cep.is_valid("01001-000")
     True
     >>> cep.format("01001000")
@@ -64,7 +64,7 @@ def validate(value: str) -> str:
         >>> validate("00000-000")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidFormat: CEP inválido: nenhuma faixa de CEP começa com zeros.
+        pybrdocs.exceptions.InvalidFormat: CEP inválido: nenhuma faixa de CEP começa com zeros.
     """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     digits = _digits(value)
     if digits == "0" * _LENGTH:
@@ -119,8 +119,8 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         ValueError: Se a entrada não tiver exatamente 8 dígitos, tiver
             caracteres além de dígitos, espaços, ``.``, ``-`` e ``/``, ou
             mais de 64 caracteres. Na prática é uma subclasse
-            (:class:`~brdocs.exceptions.InvalidLength` ou
-            :class:`~brdocs.exceptions.InvalidFormat`).
+            (:class:`~pybrdocs.exceptions.InvalidLength` ou
+            :class:`~pybrdocs.exceptions.InvalidFormat`).
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso. O tamanho da entrada
@@ -132,7 +132,7 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         >>> format("0100")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidLength: CEP deve ter 8 dígitos, mas a entrada tem 4.
+        pybrdocs.exceptions.InvalidLength: CEP deve ter 8 dígitos, mas a entrada tem 4.
     """
     digits = _digits(value)
     return f"{digits[:5]}-{digits[5:]}"

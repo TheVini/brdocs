@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from brdocs import cep, cnpj, cpf
+from pybrdocs import cep, cnpj, cpf
 
 
 @dataclass

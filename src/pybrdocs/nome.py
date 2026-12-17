@@ -17,7 +17,7 @@ real. Isso não identifica ninguém, mas use só em testes e dados fictícios.
 
 Examples:
     >>> import random
-    >>> from brdocs import nome
+    >>> from pybrdocs import nome
     >>> nome.full_name(surnames=3, rng=random.Random(7))
     'Ricardo Faria Vargas do Nascimento'
 """

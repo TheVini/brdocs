@@ -1,14 +1,14 @@
 # pybrdocs
 
 Biblioteca Python para **validar, formatar e gerar documentos brasileiros**,
-sem nenhuma dependência. Instale `pybrdocs`; o import é `brdocs`.
+sem nenhuma dependência. Instale e importe `pybrdocs`.
 
 ```bash
 pip install pybrdocs
 ```
 
 ```python
-from brdocs import cep, cnpj, cpf
+from pybrdocs import cep, cnpj, cpf
 
 cpf.is_valid("158.813.998-03")  # True
 cpf.format("15881399803")  # '158.813.998-03'
@@ -26,7 +26,7 @@ cep.format("01001000")  # '01001-000'
   boleto, chave Pix aleatória, inscrição estadual (as 27 UFs) e telefone.
 - **Dados de referência**: UFs, DDD, DDI, meses, feriados nacionais e de
   algumas UFs, e dias úteis. Tudo embutido, sem rede.
-- **Nomes fictícios** (`brdocs.nome`) para dados de teste. Não é documento.
+- **Nomes fictícios** (`pybrdocs.nome`) para dados de teste. Não é documento.
 
 Também: tipada (`py.typed`, `mypy --strict`), Python 3.10 ou mais novo, sem
 I/O, e as mensagens de erro nunca repetem o número recebido (LGPD).

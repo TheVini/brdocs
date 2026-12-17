@@ -10,7 +10,7 @@ import uuid
 from hypothesis import given
 from hypothesis import strategies as st
 
-from brdocs import (
+from pybrdocs import (
     boleto,
     cep,
     certidao,

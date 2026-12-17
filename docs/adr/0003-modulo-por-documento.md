@@ -12,7 +12,7 @@ mais API para manter, sem benefício para o usuário.
 ## Decisão
 
 Cada documento é um módulo (`cpf`, `cnpj`, `cep`) com funções puras. O
-contrato comum é descrito por `brdocs.types.Document` e
+contrato comum é descrito por `pybrdocs.types.Document` e
 `GeneratableDocument` (`typing.Protocol`), que mypy e pyright aceitam para
 módulos. `tests/test_api.py` confere o contrato em tempo de execução.
 

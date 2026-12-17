@@ -19,7 +19,7 @@ redação da Lei 10.607/2002, da Lei 6.802/1980, da Lei 9.093/1995 e da Lei
 
 ## Decisão
 
-- Um módulo, `brdocs.feriados`, com `holidays(year)`, `is_holiday(day)`,
+- Um módulo, `pybrdocs.feriados`, com `holidays(year)`, `is_holiday(day)`,
   `easter(year)`, o tipo `Holiday` (`NamedTuple` com `date` e `name`) e as
   constantes `FIRST_YEAR` (2003) e `LAST_YEAR` (9999). Funções puras, sem
   tabela de datas, sem I/O, sem dependências.

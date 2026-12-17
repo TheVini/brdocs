@@ -20,7 +20,7 @@ certidão real nem com uma segunda biblioteca. A máscara
 ``README_DETAILED.md``.
 
 Examples:
-    >>> from brdocs import certidao
+    >>> from pybrdocs import certidao
     >>> certidao.is_valid("10453901552013100012021000012321")
     True
     >>> certidao.format("10453901552013100012021000012321")
@@ -123,7 +123,7 @@ def validate(value: str) -> str:
         >>> validate("10453901552013100012021000012322")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidChecksum: Certidão com dígito verificador incorreto.
+        pybrdocs.exceptions.InvalidChecksum: Certidão com dígito verificador incorreto.
     """
     digits = _digits(value)
     if not _service_ok(digits):
@@ -191,8 +191,8 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         ValueError: Se a entrada não tiver exatamente 32 dígitos, tiver
             caracteres além de dígitos, espaços, ``.``, ``-`` e ``/``, ou
             mais de 64 caracteres. Na prática é uma subclasse
-            (:class:`~brdocs.exceptions.InvalidLength` ou
-            :class:`~brdocs.exceptions.InvalidFormat`).
+            (:class:`~pybrdocs.exceptions.InvalidLength` ou
+            :class:`~pybrdocs.exceptions.InvalidFormat`).
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso. O tamanho da entrada
@@ -205,7 +205,7 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         >>> format("123")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidLength: Certidão deve ter 32 dígitos, mas a entrada tem 3.
+        pybrdocs.exceptions.InvalidLength: Certidão deve ter 32 dígitos, mas a entrada tem 3.
     """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     d = _digits(value)
     return (

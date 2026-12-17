@@ -7,7 +7,7 @@ Por isso o módulo responde para qualquer ano de ``FIRST_YEAR`` (2003) a
 
 **Anos futuros assumem a legislação de hoje.** Se uma lei criar ou mudar um
 feriado, a resposta para os anos afetados muda numa versão nova do
-``brdocs`` (minor, com nota no CHANGELOG; ver ADR 0020).
+``pybrdocs`` (minor, com nota no CHANGELOG; ver ADR 0020).
 
 Fontes oficiais, conferidas em 2026-12-16 no Planalto e na Portaria MGI
 11.460/2025, que lista os feriados nacionais de 2026:
@@ -36,7 +36,7 @@ municipais também ficam de fora.
 
 Examples:
     >>> from datetime import date
-    >>> from brdocs import feriados
+    >>> from pybrdocs import feriados
     >>> feriados.is_holiday(date(2026, 4, 3))
     True
     >>> feriados.easter(2026)

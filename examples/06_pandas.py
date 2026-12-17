@@ -12,7 +12,7 @@ except ImportError:
     print("pandas não está instalado; pulando este exemplo.")
     sys.exit(0)
 
-from brdocs import cpf
+from pybrdocs import cpf
 
 df = pd.DataFrame(
     {"cliente": ["A", "B", "C"], "cpf": ["15881399803", "698.797.309-17", "123"]}

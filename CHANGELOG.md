@@ -1,6 +1,6 @@
 # Changelog
 
-Todas as mudanças que afetam quem **usa** o `brdocs` ficam registradas aqui,
+Todas as mudanças que afetam quem **usa** o `pybrdocs` ficam registradas aqui,
 da mais recente para a mais antiga. Mudanças internas (CI, ferramentas,
 refatorações sem efeito visível) não entram.
 
@@ -21,6 +21,10 @@ formato.
 
 ### Alterado
 
+- **QUEBRA:** o import passa de `brdocs` para `pybrdocs`, o mesmo nome do
+  pacote no PyPI (ADR 0024). Não há alias nem aviso: troque `from brdocs
+  import cpf` por `from pybrdocs import cpf` (e `import brdocs` por `import
+  pybrdocs`) em todo o seu código.
 - A página do PyPI ganha uma descrição própria (`PYPI.md`, em vez do README
   do repositório) e um resumo mais completo, com links absolutos. Só
   metadados: o código não muda. Aparece no PyPI a partir da próxima
@@ -58,36 +62,36 @@ formato.
   depois da Páscoa, Lei 11.010/2019, desde 2020). No ES o texto da lei foi
   conferido só por notícias; as demais, nos textos oficiais. Goiás e Alagoas
   ainda não entram. Vale também para `dias_uteis`.
-- Módulo `brdocs.dias_uteis`: `is_business_day`, `next_business_day`,
+- Módulo `pybrdocs.dias_uteis`: `is_business_day`, `next_business_day`,
   `add_business_days` (anda de -10.000 a 10.000 dias úteis) e
   `count_business_days` (de `start` incluído a `end` excluído), com `uf=` só
   por nome para somar os feriados estaduais (as UFs de
   `feriados.SUPPORTED_UFS`). Dia útil é de segunda a sexta fora dos feriados
-  de `brdocs.feriados`; Carnaval e Corpus Christi não entram (ADR 0023).
+  de `pybrdocs.feriados`; Carnaval e Corpus Christi não entram (ADR 0023).
   Anos de 2003 a 9999.
-- Módulo `brdocs.telefone`: `is_valid`, `validate`, `format`, `to_e164` e
+- Módulo `pybrdocs.telefone`: `is_valid`, `validate`, `format`, `to_e164` e
   `generate` para telefone brasileiro (celular de 9 dígitos começando em 9 e
-  fixo de 8 começando de 2 a 6, com DDD de `brdocs.ddd`; `+55` opcional).
+  fixo de 8 começando de 2 a 6, com DDD de `pybrdocs.ddd`; `+55` opcional).
   Aceita `(`, `)` e `+` na entrada, só neste módulo (ADR 0022). Não cobre
   outros países, `0800`, `4004` nem códigos curtos. As regras de numeração
   foram conferidas com a Resolução 749/2022 da Anatel (arts. 11 e 12); o
   celular aceita só o 9, embora a norma também reserve 7 e 8.
 - `feriados`: `uf="PA"` (15 de agosto, Lei estadual 37/1947) e `uf="PB"`
   (5 de agosto, Lei estadual 10.601/2015, desde 2016).
-- Módulo `brdocs.ddi`: `countries("55")` diz a que países e territórios
+- Módulo `pybrdocs.ddi`: `countries("55")` diz a que países e territórios
   pertence um código de país (tupla, porque o `+1`, o `+7` e outros são
   compartilhados), e `is_valid` e `validate` conferem se é um dos 206 códigos
   de país. Códigos de serviços globais (800, 870, 881...) são recusados. Os
   nomes em português vêm do Unicode CLDR, e a relação de códigos do
   `libphonenumber`, não da lista oficial da UIT.
-- Módulo `brdocs.ddd`: `ufs("61")` diz em que UFs um DDD é usado (tupla,
+- Módulo `pybrdocs.ddd`: `ufs("61")` diz em que UFs um DDD é usado (tupla,
   porque o 61 cobre o DF e o entorno goiano), e `is_valid` e `validate`
   conferem se o código está entre os 67 do plano da Anatel. Não lista os
   municípios. A tabela foi escrita de memória e conferida, município por
   município, com o Plano Geral de Códigos Nacionais da Resolução Anatel
   749/2022 (veja "Corrigido"); mudanças posteriores a 2022 não foram
   conferidas.
-- Módulo `brdocs.meses`, primeiro dado de referência (não é documento):
+- Módulo `pybrdocs.meses`, primeiro dado de referência (não é documento):
   `name` traduz o nome do mês entre português e inglês, `abbreviation` dá a
   abreviação de três letras (`jan`, `Sep`) ou a da ABNT NBR 6023 com
   `abnt=True` (`jan.`, `maio`, `Sept.`), `number` dá o número de 1 a 12 e
@@ -95,7 +99,7 @@ formato.
   abreviação, em português ou inglês, sem diferenciar maiúsculas e com ou sem
   acento. Mês não reconhecido lança `InvalidFormat` (um `ValueError`).
 
-- Módulo `brdocs.feriados` com os feriados nacionais de qualquer ano de 2003
+- Módulo `pybrdocs.feriados` com os feriados nacionais de qualquer ano de 2003
   a 9999, calculados por regra (sem tabela): `holidays(ano)` devolve a lista
   de `Holiday(date, name)` em ordem, `is_holiday(dia)` diz se o dia é
   feriado e `easter(ano)` dá o domingo de Páscoa. Fontes: Lei 662/1949
@@ -118,53 +122,53 @@ formato.
   dois formatos, como antes.
 - `cpf.validate`, `cnpj.validate` e `cep.validate`: devolvem o número sem
   máscara ou lançam `InvalidLength`, `InvalidFormat` ou `InvalidChecksum`
-  (novo módulo `brdocs.exceptions`, todas subclasses de `ValueError`), para
+  (novo módulo `pybrdocs.exceptions`, todas subclasses de `ValueError`), para
   mostrar o motivo da invalidez. As mensagens nunca repetem o valor recebido.
 - Seção do guia sobre documentos que perderam o zero à esquerda (planilhas e
   pandas leem a coluna como número): como evitar e como recuperar com `zfill`.
-- Módulo `brdocs.pis` para PIS, PASEP, NIS e NIT (o mesmo número de 11
+- Módulo `pybrdocs.pis` para PIS, PASEP, NIS e NIT (o mesmo número de 11
   dígitos): `is_valid`, `validate`, `format` (`000.00000.00-0`) e `generate`. A regra do
   dígito verificador não tem fonte oficial encontrada: foi conferida contra o
   `validate-docbr` e o `brutils`. Números com todos os dígitos iguais são
   recusados.
-- Módulo `brdocs.placa` para placas de veículo, no padrão antigo (`ABC-1234`)
+- Módulo `pybrdocs.placa` para placas de veículo, no padrão antigo (`ABC-1234`)
   e no Mercosul (`ABC1D23`), conforme a Resolução Contran 969/2022:
   `is_valid`, `validate`, `format` (hífen só na antiga) e
   `generate(mercosul=True)`. `to_mercosul` e `to_old` convertem entre os
   padrões pela tabela oficial (o 5º caractere: 0 vira A, ..., 9 vira J). Só
   confere o formato: a placa não tem dígito verificador.
-- Módulo `brdocs.renavam` para o código RENAVAM de 11 dígitos: `is_valid`,
+- Módulo `pybrdocs.renavam` para o código RENAVAM de 11 dígitos: `is_valid`,
   `validate`, `format` (os 11 dígitos juntos, porque não há máscara oficial) e
   `generate`. Regra da Portaria Denatran 27/2013 (módulo 11, peso 9); o
   tratamento dos restos 0 e 1 não está na portaria e foi conferido contra o
   `validate-docbr` e o `brutils`. Códigos antigos, de 9 dígitos, precisam dos
   zeros à esquerda (`zfill(11)`). `00000000000` é recusado.
-- Módulo `brdocs.cnh` para o número de registro da CNH (11 dígitos):
+- Módulo `pybrdocs.cnh` para o número de registro da CNH (11 dígitos):
   `is_valid`, `validate`, `format` (os 11 dígitos juntos, porque não há
   máscara oficial) e `generate`. A Resolução Contran 886/2021 define o
   tamanho e o módulo 11, mas não os pesos; o cálculo segue o `validate-docbr`,
   inclusive o "desconto" do 2º dígito verificador, que não tem fonte oficial.
   Números com todos os dígitos iguais são recusados.
-- Módulo `brdocs.cns` para o Cartão Nacional de Saúde (15 dígitos):
+- Módulo `pybrdocs.cns` para o Cartão Nacional de Saúde (15 dígitos):
   `is_valid`, `validate`, `format` (`000 0000 0000 0000`) e `generate`.
   Aceita o CNS definitivo (começa com 1 ou 2, baseado no PIS) e o provisório
   (7, 8 ou 9). O cálculo vem do documento da ANS "Algoritmos Aplicativo de
   carga SIB-XML"; a regra do primeiro dígito e a máscara não têm fonte oficial
   e seguem o `validate-docbr`.
-- Módulo `brdocs.titulo_eleitor` para o número de inscrição do título de
+- Módulo `pybrdocs.titulo_eleitor` para o número de inscrição do título de
   eleitor (12 dígitos): `is_valid`, `validate`, `format` (`0000 0000 0000`) e
   `generate`. A Resolução TSE 23.659/2021 define as partes (8 sequenciais, 2 da
   UF, de 01 a 28, e 2 dígitos verificadores pelo módulo 11), mas não os pesos.
   O cálculo segue o `brutils`, inclusive a exceção de SP e MG (resto 0 vira
   DV 1), que não tem fonte oficial e que o `validate-docbr` não aplica.
-- Módulo `brdocs.certidao` para a matrícula de 32 dígitos das certidões do
+- Módulo `pybrdocs.certidao` para a matrícula de 32 dígitos das certidões do
   Registro Civil (nascimento, casamento, óbito e as demais): `is_valid`,
   `validate`, `format` (`000000.00.00.0000.0.00000.000.0000000-00`) e
   `generate`. A estrutura é a do Provimento CNJ 149/2023, Art. 473 (o código
   do serviço deve ser 55 e o tipo do livro, de 1 a 7). O cálculo dos dígitos
   verificadores não tem fonte oficial: segue o `validate-docbr` e não foi
   conferido com uma segunda biblioteca nem com uma certidão real.
-- Módulo `brdocs.boleto` para o boleto de cobrança: `is_valid`, `validate` e
+- Módulo `pybrdocs.boleto` para o boleto de cobrança: `is_valid`, `validate` e
   `format` para a linha digitável (47 dígitos, com máscara) e o código de
   barras (44 dígitos). Só confere tamanho e dígitos verificadores (módulo 10
   nos três primeiros campos e módulo 11 no dígito geral), não o valor, o
@@ -172,14 +176,14 @@ formato.
   associados: as regras vêm da especificação de cobrança da Caixa, que diz
   segui-lo. Não tem `generate`, e os boletos de arrecadação (que começam com 8)
   não são suportados.
-- Módulo `brdocs.pix_aleatoria` para a chave Pix aleatória (UUID do DICT):
+- Módulo `pybrdocs.pix_aleatoria` para a chave Pix aleatória (UUID do DICT):
   `is_valid`, `validate`, `format` (`8-4-4-4-12`, minúsculas) e `generate`
   (UUID versão 4). Segue o formato do Manual Operacional do DICT do Banco
   Central; aceita qualquer versão de UUID e qualquer caixa, porque o manual não
   exige versão nem caixa. Só confere o formato, não se a chave existe. As
   outras chaves Pix (CPF, CNPJ, telefone e e-mail) não entram: CPF e CNPJ já
   têm módulo, e telefone e e-mail não têm regra única.
-- Módulo `brdocs.inscricao_estadual` para a inscrição estadual de **SP, MG,
+- Módulo `pybrdocs.inscricao_estadual` para a inscrição estadual de **SP, MG,
   RJ, PR e RS** (as outras UFs entram aos poucos): `is_valid`, `validate`,
   `format` e `generate`, todas com a UF obrigatória e só por nome
   (`is_valid(valor, uf="SP")`), e `SUPPORTED_UFS`. Uma UF sem regra lança
@@ -189,7 +193,7 @@ formato.
   múltipla de 10 (aqui, dígito 0). Só inscrições numéricas: a de produtor
   rural de SP não é suportada. Este é o único documento que não cumpre o
   protocolo `Document` (ver o ADR 0014).
-- Inscrição estadual de **BA, SC, GO, PE e CE** em `brdocs.inscricao_estadual`.
+- Inscrição estadual de **BA, SC, GO, PE e CE** em `pybrdocs.inscricao_estadual`.
   A BA aceita 8 ou 9 dígitos, e PE aceita o e-Fisco (9 dígitos) e o formato
   antigo CACEPE (14); `generate` gera no formato atual (9 dígitos nas duas). Em
   GO, `is_valid` também confere o prefixo, e `validate` lança `InvalidFormat`
@@ -198,26 +202,26 @@ formato.
   o Sintegra e o roteiro da secretaria divergem nos prefixos e na exceção do
   resto 1, e aqui valem os dois juntos (ADR 0015); no CACEPE de PE, a regra de
   subtrair 10 quando o dígito passa de 9 vem do programa de exemplo do Sintegra.
-- Inscrição estadual de **PA, MA, AM, ES e MT** em `brdocs.inscricao_estadual`.
+- Inscrição estadual de **PA, MA, AM, ES e MT** em `pybrdocs.inscricao_estadual`.
   PA e MA também conferem o prefixo (PA: 15 ou 75 a 79; MA: 12). O MT exige os
   11 dígitos (complete com zeros à esquerda as inscrições antigas mais curtas),
   e o `format` do MA devolve os dígitos sem pontuação, como no exemplo do
   roteiro. Lacunas das fontes: o roteiro do AM não traz exemplo.
 - Inscrição estadual de **MS, DF, PB, RN, AL e PI** em
-  `brdocs.inscricao_estadual`. O RN aceita 9 ou 10 dígitos (`generate` gera
+  `pybrdocs.inscricao_estadual`. O RN aceita 9 ou 10 dígitos (`generate` gera
   com 10). MS (28 ou 50), RN (20) e AL (24 e o tipo de empresa no 3º dígito: 0,
   3, 5, 7 ou 8) conferem o prefixo. AL e PI formatam sem pontuação, como nos
   exemplos dos roteiros. Lacunas das fontes: o roteiro do DF no Sintegra é só
   imagem, então os pesos e a máscara vêm de um site independente (Buscador
   NCM), como no RJ; o do MS não traz exemplo nem máscara.
 - Inscrição estadual de **SE, RO, TO, AC, AP e RR** em
-  `brdocs.inscricao_estadual`, que passa a cobrir as 27 UFs. RO aceita o
+  `pybrdocs.inscricao_estadual`, que passa a cobrir as 27 UFs. RO aceita o
   formato atual (14 dígitos) e o antigo (9); TO, o atual (9) e o antigo (11,
   com o tipo de empresa conferido); `generate` gera o atual. AC (01), AP (03) e
   RR (24) conferem o prefixo. Lacunas das fontes: o formato atual do TO vem da
   página da Sefaz-TO (o Sintegra só traz o antigo), e o roteiro de RR não diz
   com todas as letras que o prefixo 24 é obrigatório.
-- Módulo `brdocs.nome` para nomes fictícios em dados de teste:
+- Módulo `pybrdocs.nome` para nomes fictícios em dados de teste:
   `first_name(sex=None)`, `last_name(particles=True)` e
   `full_name(first_names=1, surnames=2, sex=None, particles=True)`, todos só
   por nome e com `rng` para resultados reproduzíveis. Escolha de 1 a 200 nomes
@@ -227,7 +231,7 @@ formato.
   ("dos Santos") foram postos de memória, porque o IBGE os ignora. Nome não é
   documento: o módulo não valida nem formata (ver o ADR 0018).
 
-- Módulo `brdocs.uf`, o primeiro dado de referência (não é um documento):
+- Módulo `pybrdocs.uf`, o primeiro dado de referência (não é um documento):
   as 27 UFs com sigla, nome, código do IBGE e região (`uf.get`, que aceita
   sigla, nome com ou sem acento ou código), as UFs que fazem divisa com cada
   uma (`uf.neighbors`), `uf.is_valid` para siglas e a tupla
@@ -237,12 +241,12 @@ formato.
 ### Alterado
 
 - O nome de instalação no PyPI é `pybrdocs` (`pip install pybrdocs`), porque o
-  PyPI recusou `brdocs` por ser parecido com o projeto `br-docs`. O `import`
-  continua `brdocs`. O repositório e o site também passaram a se chamar
+  PyPI recusou `pybrdocs` por ser parecido com o projeto `br-docs`. O `import`
+  continua `pybrdocs`. O repositório e o site também passaram a se chamar
   `pybrdocs`. Como nenhuma versão foi publicada antes, ninguém precisa
   migrar.
-- `import brdocs` não carrega mais todos os módulos: cada um é importado no
-  primeiro uso (`brdocs.cpf`, `from brdocs import cpf`), o que poupa tempo e
+- `import pybrdocs` não carrega mais todos os módulos: cada um é importado no
+  primeiro uso (`pybrdocs.cpf`, `from pybrdocs import cpf`), o que poupa tempo e
   memória de quem usa poucos documentos. O uso não muda (ADR 0021).
 - `format` (e a checagem de entrada) agora lança `InvalidLength` ou
   `InvalidFormat`, subclasses de `ValueError`. Quem captura `ValueError`
@@ -260,7 +264,7 @@ formato.
 - **QUEBRA:** suporte ao Python 3.9, que deixou de receber correções de
   segurança em outubro de 2025. A versão mínima passa a ser o Python 3.10.
   **Como migrar:** use Python 3.10 ou mais novo. Como nenhuma versão foi
-  publicada no PyPI, ninguém instalou o `brdocs` no 3.9 ainda.
+  publicada no PyPI, ninguém instalou o `pybrdocs` no 3.9 ainda.
 
 ### Corrigido
 
@@ -274,7 +278,7 @@ formato.
 
 ### Adicionado
 
-- Módulo `brdocs.types` com os protocolos `Document` e `GeneratableDocument`:
+- Módulo `pybrdocs.types` com os protocolos `Document` e `GeneratableDocument`:
   o contrato que todo documento cumpre, útil para escrever código genérico e
   tipado (`def normalizar(doc: Document, valor: str)`).
 - Docstrings com exemplos executáveis em todas as funções públicas.

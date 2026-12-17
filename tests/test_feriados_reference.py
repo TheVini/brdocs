@@ -10,8 +10,8 @@ from datetime import date
 
 import pytest
 
-from brdocs import feriados
-from brdocs.feriados import FIRST_YEAR, LAST_YEAR, easter, holidays
+from pybrdocs import feriados
+from pybrdocs.feriados import FIRST_YEAR, LAST_YEAR, easter, holidays
 
 reference = pytest.importorskip("holidays")
 dateutil_easter = pytest.importorskip("dateutil.easter").easter
@@ -57,7 +57,7 @@ STATE_SINCE = {
     ("RJ", 4, 23): 2008,
 }
 
-# O que a holidays lista e o brdocs não modela de propósito, por UF.
+# O que a holidays lista e o pybrdocs não modela de propósito, por UF.
 # CE 19/3 (São José): ponto facultativo pelo Decreto 31.168/2013, art. 1º.
 # CE 15/8 (Assunção): sem lei estadual conferida, então não entra.
 # RN 7/8: não consta do Decreto 34.300/2025 (feriados estaduais do RN).

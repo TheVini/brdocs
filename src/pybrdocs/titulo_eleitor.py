@@ -21,7 +21,7 @@ dá DV 1; o ``validate-docbr`` segue só a resolução e dá DV 0. Aqui vale a
 exceção, mas ela **não tem fonte oficial**. Ver o ``README_DETAILED.md``.
 
 Examples:
-    >>> from brdocs import titulo_eleitor
+    >>> from pybrdocs import titulo_eleitor
     >>> titulo_eleitor.is_valid("6908 4709 2828")
     True
     >>> titulo_eleitor.format("690847092828")
@@ -125,7 +125,7 @@ def validate(value: str) -> str:
         >>> validate("690847092829")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidChecksum: Título de eleitor com dígito verificador incorreto.
+        pybrdocs.exceptions.InvalidChecksum: Título de eleitor com dígito verificador incorreto.
     """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     digits = _digits(value)
     if not _uf_is_known(digits):
@@ -197,8 +197,8 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         ValueError: Se a entrada não tiver exatamente 12 dígitos, tiver
             caracteres além de dígitos, espaços, ``.``, ``-`` e ``/``, ou
             mais de 64 caracteres. Na prática é uma subclasse
-            (:class:`~brdocs.exceptions.InvalidLength` ou
-            :class:`~brdocs.exceptions.InvalidFormat`).
+            (:class:`~pybrdocs.exceptions.InvalidLength` ou
+            :class:`~pybrdocs.exceptions.InvalidFormat`).
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso. O tamanho da entrada
@@ -211,7 +211,7 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         >>> format("123")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidLength: Título de eleitor deve ter 12 dígitos, mas a entrada tem 3.
+        pybrdocs.exceptions.InvalidLength: Título de eleitor deve ter 12 dígitos, mas a entrada tem 3.
     """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     digits = _digits(value)
     return f"{digits[:4]} {digits[4:8]} {digits[8:]}"

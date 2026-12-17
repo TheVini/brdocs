@@ -22,10 +22,10 @@ Dois pontos pedem decisão:
 
 ## Decisão
 
-- Um módulo, `brdocs.telefone`, com `is_valid`, `validate`, `format`,
+- Um módulo, `pybrdocs.telefone`, com `is_valid`, `validate`, `format`,
   `generate` e `to_e164`. Cumpre `Document` e `GeneratableDocument` e entra em
   `DOCUMENTS` e `GENERATABLE`.
-- Só números do **Brasil**: DDD de `brdocs.ddd`, mais celular de 9 dígitos
+- Só números do **Brasil**: DDD de `pybrdocs.ddd`, mais celular de 9 dígitos
   (começa com 9) ou fixo de 8 (começa de 2 a 6; era 2 a 5 até a conferência com a Resolução 749/2022, art. 11). `+55` é opcional; outro código
   de país é inválido. Sem `+`, o `55` só é código de país com 12 ou 13
   dígitos, o que não se confunde com o DDD 55 (RS).

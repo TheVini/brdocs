@@ -6,8 +6,8 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-import brdocs
-from brdocs import (
+import pybrdocs
+from pybrdocs import (
     boleto,
     cep,
     certidao,
@@ -21,8 +21,8 @@ from brdocs import (
     renavam,
     titulo_eleitor,
 )
-from brdocs._utils import MAX_INPUT_LENGTH
-from brdocs.exceptions import (
+from pybrdocs._utils import MAX_INPUT_LENGTH
+from pybrdocs.exceptions import (
     InvalidChecksum,
     InvalidFormat,
     InvalidLength,
@@ -273,4 +273,4 @@ def test_generated_numbers_validate(doc, seed):
 
 
 def test_exceptions_module_is_exported():
-    assert brdocs.exceptions.ValidationError is ValidationError
+    assert pybrdocs.exceptions.ValidationError is ValidationError

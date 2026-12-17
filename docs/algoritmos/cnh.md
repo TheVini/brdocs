@@ -1,6 +1,6 @@
 # CNH
 
-O `brdocs` valida o **número de registro** da CNH: o Registro Nacional do
+O `pybrdocs` valida o **número de registro** da CNH: o Registro Nacional do
 condutor, que o acompanha a vida toda. Ele tem **11 dígitos**: 9 de base e 2
 dígitos verificadores (DV). O número do espelho e o do formulário RENACH são
 outros números e não são validados aqui.
@@ -56,7 +56,7 @@ DV, dando a volta em 11 (0 − 2 vira 9). Exemplo com a base fictícia
 190 % 11 = 3, e 3 − 2 = 1. Resultado: **79542205801**.
 
 ```python
-from brdocs import cnh
+from pybrdocs import cnh
 
 cnh.is_valid("79542205801")  # True (com o desconto)
 cnh.is_valid("79542205803")  # False (sem o desconto, como no brutils)

@@ -11,7 +11,7 @@ Ver docs/adr/0010-complexidade-big-o.md e docs/adr/0008-entrada-estrita.md.
 
 import pytest
 
-from brdocs import (
+from pybrdocs import (
     boleto,
     cep,
     certidao,
@@ -26,7 +26,7 @@ from brdocs import (
     telefone,
     titulo_eleitor,
 )
-from brdocs._utils import MAX_INPUT_LENGTH
+from pybrdocs._utils import MAX_INPUT_LENGTH
 
 # Documento -> nome da varredura linear que ele importa de ``_utils``.
 SCANNERS = [

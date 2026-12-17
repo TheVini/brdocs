@@ -8,7 +8,7 @@ removem tudo que não é dígito quebram com o novo formato.
 
 import re
 
-from brdocs import cnpj
+from pybrdocs import cnpj
 
 EXEMPLO_OFICIAL = "12.ABC.345/01DE-35"  # exemplo da própria Receita
 
@@ -20,7 +20,7 @@ def validador_antigo(valor: str) -> bool:
 
 
 print("Antes (só dígitos):", validador_antigo(EXEMPLO_OFICIAL))  # False
-print("Depois (brdocs):   ", cnpj.is_valid(EXEMPLO_OFICIAL))  # True
+print("Depois (pybrdocs):   ", cnpj.is_valid(EXEMPLO_OFICIAL))  # True
 
 # Como o DV é calculado: cada caractere vale ord(c) - 48.
 for caractere in "12ABC34501DE":

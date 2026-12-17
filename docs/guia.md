@@ -4,7 +4,7 @@ Todo documento é um módulo com a mesma API: `is_valid`, `format` e, quando
 faz sentido, `generate`.
 
 ```python
-from brdocs import (
+from pybrdocs import (
     boleto,
     cep,
     certidao,
@@ -65,7 +65,7 @@ inscricao_estadual.is_valid("110.042.490.114", uf="SP")  # True
 O módulo `uf` traz a tabela das 27 UFs, embutida e sem rede (ADR 0017):
 
 ```python
-from brdocs import uf
+from pybrdocs import uf
 
 uf.get(
     "Sao Paulo"
@@ -134,8 +134,8 @@ use `validate`: ele devolve o número sem máscara, pronto para guardar, ou lan�
 uma exceção que explica o problema.
 
 ```python
-from brdocs import cpf
-from brdocs.exceptions import InvalidChecksum, InvalidFormat, InvalidLength
+from pybrdocs import cpf
+from pybrdocs.exceptions import InvalidChecksum, InvalidFormat, InvalidLength
 
 try:
     guardar = cpf.validate("158.813.998-04")
@@ -153,7 +153,7 @@ except InvalidFormat:
 | `InvalidFormat` | Caractere não permitido, dígitos todos iguais, `00000-000` ou letra nos dígitos verificadores do CNPJ. |
 | `InvalidChecksum` | O formato está certo, mas os dígitos verificadores não conferem. |
 
-Todas herdam de `brdocs.exceptions.ValidationError`, que é um `ValueError`:
+Todas herdam de `pybrdocs.exceptions.ValidationError`, que é um `ValueError`:
 `except ValueError` continua pegando todas. Como em `format`, o valor recebido
 nunca aparece na mensagem, e uma entrada que não seja `str` lança `TypeError`.
 `validate` e `is_valid` sempre concordam: `validate` lança se e somente se
@@ -189,14 +189,14 @@ placa.generate(masked=True, mercosul=False)  # ex.: 'DKQ-8139'
 
 ### Nomes fictícios
 
-Para montar uma pessoa de teste completa, `brdocs.nome` sorteia nomes entre os
+Para montar uma pessoa de teste completa, `pybrdocs.nome` sorteia nomes entre os
 mais comuns do Censo 2022 do IBGE. Escolha quantos nomes e sobrenomes quiser
 (de 1 a 200 cada), o sexo e se quer partículas como "dos Santos":
 
 ```python
 import random
 
-from brdocs import cpf, nome
+from pybrdocs import cpf, nome
 
 rng = random.Random(2026)
 pessoa = {
@@ -228,12 +228,12 @@ devolvem a placa sem hífen; use `placa.format` para mostrar.
 
 ## Código genérico e tipado
 
-Todo documento cumpre o contrato `brdocs.types.Document` (e
+Todo documento cumpre o contrato `pybrdocs.types.Document` (e
 `GeneratableDocument`, se gerar números), então dá para escrever funções que
 aceitam qualquer documento, com checagem de tipos:
 
 ```python
-from brdocs.types import Document
+from pybrdocs.types import Document
 
 
 def normalizar(doc: Document, valor: str) -> str | None:
@@ -249,7 +249,7 @@ normalizar(cnpj, "123")  # None
 CPF, CNPJ, CEP e RENAVAM podem começar com zero (o RENAVAM antigo, de 9
 dígitos, ganha dois zeros à esquerda ao virar 11). Planilhas e bibliotecas como o pandas
 leem uma coluna de números como inteiros, e o zero some: o CPF
-`07981933102` vira `7981933102`, com 10 dígitos. O `brdocs` recusa esse valor
+`07981933102` vira `7981933102`, com 10 dígitos. O `pybrdocs` recusa esse valor
 (`is_valid` devolve `False`, e `validate` lança `InvalidLength`) de propósito:
 ele não pode saber se faltou um zero ou se o usuário errou o número.
 
@@ -261,7 +261,7 @@ Se você só tem o número e sabe que os zeros se perderam, complete com zeros e
 **valide em seguida**; os dígitos verificadores pegam quase todos os erros:
 
 ```python
-from brdocs import cnpj, cpf
+from pybrdocs import cnpj, cpf
 
 cpf.is_valid(7981933102)  # False: não é str (e o zero já sumiu)
 cpf.is_valid(str(7981933102).zfill(11))  # True: '07981933102'
@@ -279,7 +279,7 @@ O módulo `telefone` valida números do Brasil (ADR 0022). Aceita `(`, `)` e
 `+` na entrada, o que os outros módulos não fazem.
 
 ```python
-from brdocs import telefone
+from pybrdocs import telefone
 
 telefone.is_valid("(11) 99999-9999")  # True, celular
 telefone.is_valid("+55 11 3333-4444")  # True, fixo, com o código do país
@@ -301,7 +301,7 @@ O módulo `ddi` não é um documento: é uma tabela de consulta (ADR 0017). Tem
 `is_valid`, `validate` e `countries`, mas não `format` nem `generate`.
 
 ```python
-from brdocs import ddi
+from pybrdocs import ddi
 
 ddi.is_valid("55")  # True
 ddi.is_valid("+55")  # False: sem o "+" (entrada estrita, ADR 0008)
@@ -322,7 +322,7 @@ O módulo `ddd` não é um documento: é uma tabela de consulta (ADR 0017). Tem
 `is_valid`, `validate` e `ufs`, mas não `format` nem `generate`.
 
 ```python
-from brdocs import ddd
+from pybrdocs import ddd
 
 ddd.is_valid("11")  # True
 ddd.is_valid("(11)")  # False: parênteses não são aceitos (entrada estrita)
@@ -344,7 +344,7 @@ abreviação. Aceita o número, o nome ou a abreviação, nos dois idiomas, sem
 diferenciar maiúsculas e com ou sem acento.
 
 ```python
-from brdocs import meses
+from pybrdocs import meses
 
 meses.name("March")  # 'março'
 meses.name("marco", lang="en")  # 'March'
@@ -381,14 +381,14 @@ conferido numa cópia publicada por uma universidade, mas parte do inglês
 
 ## Feriados nacionais e estaduais
 
-`brdocs.feriados` não é documento: calcula os feriados nacionais de qualquer
+`pybrdocs.feriados` não é documento: calcula os feriados nacionais de qualquer
 ano de 2003 a 9999, por regra (lei e Páscoa), sem tabela e sem rede. Com
 `uf=`, soma os da UF (por ora AC, AM, BA, CE, DF, ES, MA, MG, MS, PA, PB, PI, RJ, RN, RO, RS, SE e SP).
 
 ```python
 from datetime import date
 
-from brdocs import feriados
+from pybrdocs import feriados
 
 feriados.is_holiday(date(2026, 11, 20))  # True, desde 2024
 paixao = feriados.holidays(2026)[1]
@@ -404,13 +404,13 @@ entram ([detalhes](algoritmos/feriados.md)).
 
 ## Dias úteis
 
-`brdocs.dias_uteis` anda e conta dias úteis: de segunda a sexta, fora dos
-feriados de `brdocs.feriados` (ADR 0023). Aceita `uf=`, como `feriados`.
+`pybrdocs.dias_uteis` anda e conta dias úteis: de segunda a sexta, fora dos
+feriados de `pybrdocs.feriados` (ADR 0023). Aceita `uf=`, como `feriados`.
 
 ```python
 from datetime import date, timedelta
 
-from brdocs import dias_uteis, feriados
+from pybrdocs import dias_uteis, feriados
 
 dias_uteis.is_business_day(date(2026, 4, 3))  # False: Sexta-feira da Paixão
 dias_uteis.next_business_day(date(2026, 4, 2))  # datetime.date(2026, 4, 6)

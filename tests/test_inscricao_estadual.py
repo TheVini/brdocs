@@ -18,9 +18,9 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from brdocs import inscricao_estadual as ie
-from brdocs._utils import MAX_INPUT_LENGTH
-from brdocs.exceptions import InvalidChecksum, InvalidFormat, InvalidLength
+from pybrdocs import inscricao_estadual as ie
+from pybrdocs._utils import MAX_INPUT_LENGTH
+from pybrdocs.exceptions import InvalidChecksum, InvalidFormat, InvalidLength
 
 # UF -> (inscrição do exemplo oficial, com máscara; os dígitos)
 EXAMPLES = {

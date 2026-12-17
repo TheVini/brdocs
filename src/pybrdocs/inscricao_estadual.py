@@ -2,7 +2,7 @@
 
 Cada UF tem a sua regra de tamanho, máscara e dígito verificador (DV), então
 todas as funções recebem a UF no parâmetro obrigatório ``uf`` (só por nome). Por
-isso este módulo **não cumpre** o protocolo ``brdocs.types.Document`` (ADR
+isso este módulo **não cumpre** o protocolo ``pybrdocs.types.Document`` (ADR
 0014). UFs suportadas: ``SUPPORTED_UFS``. Uma UF fora dela lança
 ``ValueError``. Só inscrições numéricas: a de produtor rural de SP (começa com
 ``P``) não é suportada.
@@ -63,7 +63,7 @@ Pontos sem fonte oficial completa (ver o ``README_DETAILED.md``):
   do TO usam espaços.
 
 Examples:
-    >>> from brdocs import inscricao_estadual as ie
+    >>> from pybrdocs import inscricao_estadual as ie
     >>> ie.is_valid("110.042.490.114", uf="SP")
     True
     >>> ie.format("062307904 0081", uf="MG")
@@ -423,7 +423,7 @@ def validate(value: str, *, uf: str) -> str:
         >>> validate("110.042.490.115", uf="SP")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidChecksum: Inscrição estadual de SP com dígito verificador incorreto.
+        pybrdocs.exceptions.InvalidChecksum: Inscrição estadual de SP com dígito verificador incorreto.
     """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     code = _uf(uf)
     digits = _digits(value, code)
@@ -515,8 +515,8 @@ def format(value: str, *, uf: str) -> str:  # noqa: A001 - nome escolhido para a
             entrada não tiver o número de dígitos da UF, tiver caracteres
             além de dígitos, espaços, ``.``, ``-`` e ``/``, ou mais de 64
             caracteres. Na prática é uma subclasse
-            (:class:`~brdocs.exceptions.InvalidLength` ou
-            :class:`~brdocs.exceptions.InvalidFormat`).
+            (:class:`~pybrdocs.exceptions.InvalidLength` ou
+            :class:`~pybrdocs.exceptions.InvalidFormat`).
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso. O tamanho da entrada
@@ -533,7 +533,7 @@ def format(value: str, *, uf: str) -> str:  # noqa: A001 - nome escolhido para a
         >>> format("123", uf="SP")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidLength: Inscrição estadual de SP deve ter 12 dígitos, mas a entrada tem 3.
+        pybrdocs.exceptions.InvalidLength: Inscrição estadual de SP deve ter 12 dígitos, mas a entrada tem 3.
     """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     code = _uf(uf)
     return _mask(_digits(value, code), code)

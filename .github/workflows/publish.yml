@@ -31,7 +31,7 @@ jobs:
       - run: pip install build twine
       - run: python -m build
       - run: twine check --strict dist/*
-      # A tag precisa bater com a versão do pacote (src/brdocs/__init__.py).
+      # A tag precisa bater com a versão do pacote (src/pybrdocs/__init__.py).
       - name: Conferir tag e versão
         env:
           TAG: ${{ github.ref_name }}

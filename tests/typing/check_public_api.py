@@ -11,7 +11,7 @@ from __future__ import annotations
 import random
 from datetime import date
 
-from brdocs import (
+from pybrdocs import (
     boleto,
     cep,
     certidao,
@@ -34,8 +34,8 @@ from brdocs import (
     titulo_eleitor,
     uf,
 )
-from brdocs.exceptions import InvalidChecksum, ValidationError
-from brdocs.types import Document, GeneratableDocument
+from pybrdocs.exceptions import InvalidChecksum, ValidationError
+from pybrdocs.types import Document, GeneratableDocument
 
 # Os módulos cumprem os protocolos estaticamente.
 documents: list[Document] = [

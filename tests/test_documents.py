@@ -9,7 +9,7 @@ import random
 
 import pytest
 
-from brdocs import (
+from pybrdocs import (
     boleto,
     cep,
     certidao,

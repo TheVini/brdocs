@@ -47,7 +47,7 @@ Benchmarks (opcional): `pip install -e ".[bench]"` e `pytest benchmarks --no-cov
 ## Regras do projeto
 
 1. **Zero dependências em tempo de execução.** Ferramentas só no extra `[dev]`.
-2. **API pequena e igual para todo documento:** um módulo em `src/brdocs/` com
+2. **API pequena e igual para todo documento:** um módulo em `src/pybrdocs/` com
    `is_valid`, `format` e, se fizer sentido, `generate`.
    - `is_valid` retorna `bool` e **nunca** lança exceção.
    - `format` lança `ValueError` com mensagem útil (sem repetir o valor
@@ -67,7 +67,7 @@ Benchmarks (opcional): `pip install -e ".[bench]"` e `pytest benchmarks --no-cov
 7. **Nunca quebre o código de quem já usa a biblioteca.** Siga o
    [`VERSIONAMENTO.md`](https://github.com/TheVini/pybrdocs/blob/main/VERSIONAMENTO.md): parâmetros novos são opcionais e só
    por nome; renomear ou remover passa antes por `DeprecationWarning`
-   (`@deprecated` e `@renamed_parameter` em `brdocs._deprecation`).
+   (`@deprecated` e `@renamed_parameter` em `pybrdocs._deprecation`).
 8. Registre a mudança em `CHANGELOG.md`, na seção "Não lançado", na
    categoria certa. Mudança incompatível começa com **QUEBRA:** e diz como
    migrar.

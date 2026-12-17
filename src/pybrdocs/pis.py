@@ -12,7 +12,7 @@ resultado em milhares de números. Sem fonte oficial, como o CPF e o CEP; ver o
 ``README_DETAILED.md``.
 
 Examples:
-    >>> from brdocs import pis
+    >>> from pybrdocs import pis
     >>> pis.is_valid("158.81399.86-6")
     True
     >>> pis.format("15881399866")
@@ -85,7 +85,7 @@ def validate(value: str) -> str:
         >>> validate("158.81399.86-7")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidChecksum: PIS com dígito verificador incorreto.
+        pybrdocs.exceptions.InvalidChecksum: PIS com dígito verificador incorreto.
     """
     digits = _digits(value)
     if digits == digits[0] * _LENGTH:
@@ -168,7 +168,7 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         >>> format("123")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidLength: PIS deve ter 11 dígitos, mas a entrada tem 3.
+        pybrdocs.exceptions.InvalidLength: PIS deve ter 11 dígitos, mas a entrada tem 3.
     """
     digits = _digits(value)
     return f"{digits[:3]}.{digits[3:8]}.{digits[8:10]}-{digits[10:]}"

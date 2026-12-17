@@ -54,7 +54,7 @@ segundo DV é 11 − 6 = **5**.
 Resultado: **12.ABC.345/01DE-35**.
 
 ```python
-from brdocs import cnpj
+from pybrdocs import cnpj
 
 cnpj.is_valid("12.ABC.345/01DE-35")  # True
 ```

@@ -14,7 +14,7 @@ diferentes em sistemas diferentes.
 
 ## Decisão
 
-- Um módulo, `brdocs.placa`, valida os dois padrões. `format` põe hífen na
+- Um módulo, `pybrdocs.placa`, valida os dois padrões. `format` põe hífen na
   antiga e deixa a Mercosul sem separador, como na resolução; não converte.
 - O módulo ganha duas funções além da API comum (ADR 0003 e 0012):
   `to_mercosul` e `to_old`, porque a conversão tem regra oficial e é o

@@ -7,7 +7,7 @@ aceita o código do país ``+55``. O que vale, em resumo:
   (``(11) 99999-9999``).
 - **Fixo:** DDD mais 8 dígitos, o primeiro de ``2`` a ``6``
   (``(11) 3333-4444``).
-- **DDD:** um dos 67 códigos de :mod:`brdocs.ddd`.
+- **DDD:** um dos 67 códigos de :mod:`pybrdocs.ddd`.
 
 Fica de fora, de propósito: telefones de outros países (só ``+55``), o zero de
 discagem e a operadora (``0 15 11 ...``), números não geográficos (``0800``,
@@ -26,11 +26,11 @@ SCM); o art. 12 destina os de 9 dígitos que começam em 7, 8 e 9 ao celular
 (SMP). Este módulo aceita **só o 9** no celular de propósito: 7 e 8 estão
 reservados na norma, mas não são emitidos, e aceitá-los deixaria passar número
 que não existe. O texto lido é o da versão compilada no site da Anatel; o que
-mudou depois não foi conferido. A tabela de DDDs é a de :mod:`brdocs.ddd`
+mudou depois não foi conferido. A tabela de DDDs é a de :mod:`pybrdocs.ddd`
 (conferida com o PGCN da mesma resolução). Ver ``docs/algoritmos/telefone.md``.
 
 Examples:
-    >>> from brdocs import telefone
+    >>> from pybrdocs import telefone
     >>> telefone.is_valid("(11) 99999-9999")
     True
     >>> telefone.format("+55 11 3333 4444")
@@ -57,7 +57,7 @@ _LANDLINE_FIRST = "23456"
 _MOBILE_FIRST = "9"
 
 # DDDs usados no Brasil, em ordem, para o sorteio de generate. A tabela é a de
-# brdocs.ddd (fonte única); 89 consultas O(1) na importação.
+# pybrdocs.ddd (fonte única); 89 consultas O(1) na importação.
 _DDD_CODES = tuple(f"{n}" for n in range(11, 100) if _ddd_is_valid(f"{n}"))
 
 # Só caracteres de máscara de telefone (ADR 0008 mais "(", ")" e "+", ADR
@@ -151,7 +151,7 @@ def validate(value: str) -> str:
         >>> validate("(11) 7333-4444")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidFormat: Número de 8 dígitos deve ser de telefone fixo (começar com 2 a 6).
+        pybrdocs.exceptions.InvalidFormat: Número de 8 dígitos deve ser de telefone fixo (começar com 2 a 6).
     """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     code, number = _national_parts(value)
     return code + number
@@ -202,8 +202,8 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
     Raises:
         TypeError: Se ``value`` não for ``str``.
         ValueError: Se o telefone for inválido (na prática,
-            :class:`~brdocs.exceptions.InvalidFormat` ou
-            :class:`~brdocs.exceptions.InvalidLength`).
+            :class:`~pybrdocs.exceptions.InvalidFormat` ou
+            :class:`~pybrdocs.exceptions.InvalidLength`).
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso, como :func:`validate`.
