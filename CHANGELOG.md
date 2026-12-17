@@ -136,6 +136,13 @@ formato.
   11 dígitos (complete com zeros à esquerda as inscrições antigas mais curtas),
   e o `format` do MA devolve os dígitos sem pontuação, como no exemplo do
   roteiro. Lacunas das fontes: o roteiro do AM não traz exemplo.
+- Inscrição estadual de **MS, DF, PB, RN, AL e PI** em
+  `brdocs.inscricao_estadual`. O RN aceita 9 ou 10 dígitos (`generate` gera
+  com 10). MS (28 ou 50), RN (20) e AL (24 e o tipo de empresa no 3º dígito: 0,
+  3, 5, 7 ou 8) conferem o prefixo. AL e PI formatam sem pontuação, como nos
+  exemplos dos roteiros. Lacunas das fontes: o roteiro do DF no Sintegra é só
+  imagem, então os pesos e a máscara vêm de um site independente (Buscador
+  NCM), como no RJ; o do MS não traz exemplo nem máscara.
 - Módulo `brdocs.nome` para nomes fictícios em dados de teste:
   `first_name(sex=None)`, `last_name(particles=True)` e
   `full_name(first_names=1, surnames=2, sex=None, particles=True)`, todos só

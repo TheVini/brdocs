@@ -171,9 +171,7 @@ isso nenhum teste pode matá-los:
   máscara, então `masked` não muda o resultado).
 - Em `inscricao_estadual`: `zip(..., strict=True)` trocado por
   `strict=False` ou sem `strict` em `_weighted` (os pesos têm sempre o tamanho
-  da base); em `generate`, `size - len(prefix)` trocado por
-  `size + len(prefix)` (os `_fill_*` só leem as primeiras posições e devolvem
-  o tamanho da UF, então dígitos a mais são descartados); e, em `_fill_go`, o
+  da base); e, em `_fill_go`, o
   limite `10119997` trocado por `10119998` (10119998 tem resto 3, então a
   exceção do resto 1 nunca se aplica a ele).
 - Em `cnh`: `zip(..., strict=True)` trocado por `strict=False` ou sem `strict`
