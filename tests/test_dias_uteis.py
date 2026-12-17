@@ -220,3 +220,162 @@ def test_overflow_message():
     with pytest.raises(ValueError) as info:
         add_business_days(date(9999, 12, 30), 5)
     assert str(info.value) == "O resultado sai do intervalo de datas suportado."
+
+
+# --- optional_days: pontos facultativos (ADR 0027) ---------------------------
+
+# (segunda de Carnaval, terça de Carnaval, Corpus Christi), conferidos com a
+# Páscoa de cada ano (2026 é o da Portaria MGI 11.460/2025; 9999 conferido com
+# python-dateutil).
+OPTIONAL = [
+    (2003, date(2003, 3, 3), date(2003, 3, 4), date(2003, 6, 19)),
+    (2024, date(2024, 2, 12), date(2024, 2, 13), date(2024, 5, 30)),
+    (2025, date(2025, 3, 3), date(2025, 3, 4), date(2025, 6, 19)),
+    (2026, date(2026, 2, 16), date(2026, 2, 17), date(2026, 6, 4)),
+    (2027, date(2027, 2, 8), date(2027, 2, 9), date(2027, 5, 27)),
+    (9999, date(9999, 2, 8), date(9999, 2, 9), date(9999, 5, 27)),
+]
+
+
+@pytest.mark.parametrize(("year", "monday", "tuesday", "corpus"), OPTIONAL)
+def test_optional_days_by_year(year, monday, tuesday, corpus):
+    assert easter_minus(year, 48) == monday
+    assert easter_minus(year, 47) == tuesday
+    assert easter_minus(year, -60) == corpus
+    for day in (monday, tuesday, corpus):
+        assert is_business_day(day)  # padrão: continuam úteis
+        assert not is_business_day(day, optional_days=True)
+        assert is_business_day(day, optional_days=False)
+    # A quarta-feira de Cinzas e a quinta-feira antes do Carnaval seguem úteis.
+    ash = tuesday + timedelta(days=1)
+    assert is_business_day(ash, optional_days=True)
+    assert is_business_day(monday - timedelta(days=3), optional_days=True)
+
+
+def easter_minus(year: int, days: int) -> date:
+    return feriados.easter(year) - timedelta(days=days)
+
+
+def test_default_is_unchanged():
+    day = date(2026, 6, 4)
+    assert is_business_day(day) == is_business_day(day, optional_days=False)
+    assert next_business_day(date(2026, 2, 13)) == date(2026, 2, 16)
+    assert add_business_days(date(2026, 6, 3), 1) == date(2026, 6, 4)
+    assert count_business_days(date(2026, 2, 1), date(2026, 3, 1)) == 20
+
+
+def test_optional_days_next_add_and_count():
+    assert next_business_day(date(2026, 2, 13), optional_days=True) == date(2026, 2, 18)
+    assert next_business_day(date(2026, 6, 3), optional_days=True) == date(2026, 6, 5)
+    assert add_business_days(date(2026, 2, 18), -1, optional_days=True) == date(
+        2026, 2, 13
+    )
+    assert add_business_days(date(2026, 6, 5), -1, optional_days=True) == date(
+        2026, 6, 3
+    )
+    assert add_business_days(date(2026, 2, 13), 0, optional_days=True) == date(
+        2026, 2, 13
+    )
+    assert (
+        count_business_days(date(2026, 2, 1), date(2026, 3, 1), optional_days=True)
+        == 18
+    )
+    assert (
+        count_business_days(date(2026, 6, 1), date(2026, 7, 1), optional_days=True)
+        == 21
+    )
+    assert count_business_days(date(2026, 6, 1), date(2026, 7, 1)) == 22
+
+
+def test_optional_days_with_uf_does_not_double_count():
+    # RJ já tem a terça de Carnaval como feriado (Lei 5.243/2008): a união não
+    # tira o mesmo dia duas vezes.
+    assert not is_business_day(date(2026, 2, 17), uf="RJ")
+    assert not is_business_day(date(2026, 2, 17), uf="RJ", optional_days=True)
+    assert count_business_days(date(2026, 2, 1), date(2026, 3, 1), uf="RJ") == 19
+    assert (
+        count_business_days(
+            date(2026, 2, 1), date(2026, 3, 1), uf="RJ", optional_days=True
+        )
+        == 18
+    )
+    # A segunda de Carnaval e o Corpus Christi só saem com a opção.
+    assert is_business_day(date(2026, 2, 16), uf="RJ")
+    assert not is_business_day(date(2026, 2, 16), uf="RJ", optional_days=True)
+    # Com SP, os pontos facultativos somam aos feriados estaduais (9 de julho).
+    assert (
+        count_business_days(
+            date(2026, 6, 1), date(2026, 8, 1), uf="SP", optional_days=True
+        )
+        == count_business_days(date(2026, 6, 1), date(2026, 8, 1), uf="SP") - 1
+    )
+    assert next_business_day(date(2026, 2, 13), uf="RJ", optional_days=True) == date(
+        2026, 2, 18
+    )
+
+
+@settings(max_examples=60, deadline=None)
+@given(
+    start=days_2026_2040,
+    length=st.integers(min_value=0, max_value=800),
+    uf=ufs,
+)
+def test_optional_count_matches_naive_loop(start, length, uf):
+    end = start + timedelta(days=length)
+
+    def naive(day):
+        return naive_is_business_day(day, uf) and day not in optional_dates(day.year)
+
+    expected = sum(naive(start + timedelta(days=i)) for i in range(length))
+    assert count_business_days(start, end, uf=uf, optional_days=True) == expected
+    assert is_business_day(start, uf=uf, optional_days=True) == naive(start)
+
+
+def optional_dates(year: int) -> set[date]:
+    return {
+        easter_minus(year, 48),
+        easter_minus(year, 47),
+        easter_minus(year, -60),
+    }
+
+
+@settings(max_examples=60, deadline=None)
+@given(day=days_2026_2040, days=st.integers(min_value=1, max_value=300), uf=ufs)
+def test_optional_add_lands_on_a_business_day_and_matches_count(day, days, uf):
+    result = add_business_days(day, days, uf=uf, optional_days=True)
+    assert is_business_day(result, uf=uf, optional_days=True)
+    # Contar de depois da partida até o dia de chegada, incluído, dá `days`.
+    counted = count_business_days(
+        day + timedelta(days=1),
+        result + timedelta(days=1),
+        uf=uf,
+        optional_days=True,
+    )
+    assert counted == days
+
+
+def test_optional_days_must_be_bool():
+    day = date(2026, 4, 2)
+    for bad in (1, 0, "sim", None):
+        with pytest.raises(TypeError, match="optional_days"):
+            is_business_day(day, optional_days=bad)  # type: ignore[arg-type]
+        with pytest.raises(TypeError, match="optional_days"):
+            next_business_day(day, optional_days=bad)  # type: ignore[arg-type]
+        with pytest.raises(TypeError, match="optional_days"):
+            add_business_days(day, 1, optional_days=bad)  # type: ignore[arg-type]
+        with pytest.raises(TypeError, match="optional_days"):
+            count_business_days(day, day, optional_days=bad)  # type: ignore[arg-type]
+
+
+def test_optional_days_is_keyword_only():
+    with pytest.raises(TypeError):
+        is_business_day(date(2026, 4, 2), None, True)  # type: ignore[misc]
+
+
+def test_optional_days_keep_range_and_uf_errors():
+    with pytest.raises(ValueError, match="2003"):
+        is_business_day(date(2002, 3, 4), optional_days=True)
+    with pytest.raises(ValueError, match="UF"):
+        is_business_day(date(2026, 2, 16), uf="GO", optional_days=True)
+    with pytest.raises(ValueError):
+        count_business_days(date(2002, 12, 1), date(2003, 2, 1), optional_days=True)

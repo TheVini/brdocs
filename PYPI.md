@@ -25,7 +25,7 @@ cep.format("01001000")  # '01001-000'
   veículo (antiga e Mercosul), RENAVAM, CNH, CNS, título de eleitor, certidão,
   boleto, chave Pix aleatória, inscrição estadual (as 27 UFs) e telefone.
 - **Dados de referência**: UFs, DDD, DDI, meses, feriados nacionais e de
-  algumas UFs, e dias úteis. Tudo embutido, sem rede.
+  algumas UFs, e dias úteis (com Carnaval e Corpus Christi opcionais). Tudo embutido, sem rede.
 - **Nomes fictícios** (`pybrdocs.nome`) para dados de teste. Não é documento.
 
 Também: tipada (`py.typed`, `mypy --strict`), Python 3.10 ou mais novo, sem

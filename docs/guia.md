@@ -458,9 +458,9 @@ entram ([detalhes](algoritmos/feriados.md)).
 feriados de `pybrdocs.feriados` (ADR 0023). Aceita `uf=`, como `feriados`.
 
 ```python
-from datetime import date, timedelta
+from datetime import date
 
-from pybrdocs import dias_uteis, feriados
+from pybrdocs import dias_uteis
 
 dias_uteis.is_business_day(date(2026, 4, 3))  # False: Sexta-feira da Paixão
 dias_uteis.next_business_day(date(2026, 4, 2))  # datetime.date(2026, 4, 6)
@@ -473,13 +473,22 @@ dias_uteis.is_business_day(date(2026, 7, 9), uf="SP")  # False: 9 de julho
 `count_business_days` conta de `start` até `end`, sem contar `end`, como
 `range`. `add_business_days` anda de -10.000 a 10.000 dias úteis.
 
-Carnaval e Corpus Christi não entram, porque não são feriados por lei federal.
-Se o seu caso os trata como dia sem expediente, some-os a partir da Páscoa:
+Carnaval e Corpus Christi não entram por padrão, porque não são feriados por
+lei federal, e sim pontos facultativos. Se o seu caso os trata como dia sem
+expediente (bancos, por exemplo), passe `optional_days=True`, só por nome, a
+qualquer uma das quatro funções:
 
 ```python
-carnaval = feriados.easter(2026) - timedelta(days=47)  # terça-feira
-corpus_christi = feriados.easter(2026) + timedelta(days=60)
+dias_uteis.is_business_day(date(2026, 6, 4))  # True: Corpus Christi
+dias_uteis.is_business_day(date(2026, 6, 4), optional_days=True)  # False
+dias_uteis.next_business_day(date(2026, 2, 13), optional_days=True)
+# datetime.date(2026, 2, 18): segunda e terça de Carnaval ficam de fora
 ```
+
+A segunda e a terça de Carnaval e o Corpus Christi saem da conta; a
+Quarta-feira de Cinzas continua útil (o ponto facultativo vale só até as 14
+horas). Com `uf="RJ"` a terça de Carnaval, que já é feriado estadual, não é
+contada duas vezes ([ADR 0027](https://github.com/TheVini/pybrdocs/blob/main/docs/adr/0027-dias-uteis-pontos-facultativos.md)).
 
 ## Limitações
 

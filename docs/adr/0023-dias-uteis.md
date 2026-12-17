@@ -1,6 +1,6 @@
 # 0023. Dias úteis em módulo próprio, só com feriados legais
 
-- **Status:** Aceito
+- **Status:** Aceito (a frase sobre dias extras foi alterada pelo [0027](0027-dias-uteis-pontos-facultativos.md))
 - **Data:** 2026-12-17
 
 ## Contexto
@@ -22,7 +22,8 @@ UFs já modeladas.
   em `feriados`; quem precisa deles os soma por fora a partir de
   `feriados.easter` (menos 47 dias para a terça de Carnaval, mais 60 para
   Corpus Christi), o que o guia mostra. Sem parâmetro de dias extras, para
-  manter a API pequena.
+  manter a API pequena (o ADR 0027 depois acrescentou `optional_days=True`,
+  que os trata como não úteis; o padrão segue sendo este).
 - Quatro funções, todas com `uf` só por nome: `is_business_day`,
   `next_business_day`, `add_business_days` (andar `days` dias úteis, para trás
   se negativo; o dia de partida não conta) e `count_business_days` (de `start`

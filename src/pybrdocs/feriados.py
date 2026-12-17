@@ -32,7 +32,8 @@ em versões minor; uma UF sem regra lança ``ValueError``).
 Ficam de fora os **pontos facultativos** (Carnaval, Quarta-feira de Cinzas,
 Corpus Christi, Dia do Servidor Público, vésperas de Natal e Ano Novo): a
 Portaria MGI os lista, mas eles não são feriados por lei federal. Feriados
-municipais também ficam de fora.
+municipais também ficam de fora. Para tratar Carnaval e Corpus Christi como
+dias sem expediente, veja ``optional_days`` em :mod:`pybrdocs.dias_uteis`.
 
 Examples:
     >>> from datetime import date
