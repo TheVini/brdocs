@@ -20,6 +20,12 @@ formato.
 
 ### Adicionado
 
+- `feriados`: `uf="AC"` (20/1, 23/1, 8/3, 15/6, 5/9 e 17/11, nas datas fixas
+  das leis; o adiamento da Lei 2.126/2009 **não** é modelado), `uf="RN"` (3 de
+  outubro, desde 2007) e `uf="RO"` (4 de janeiro). Os textos das leis não
+  foram conferidos: os feriados vêm dos decretos anuais de cada estado. PR, RJ,
+  RR, SC, TO, AL, AP, GO, MT e PE ainda não entram. Vale também para
+  `dias_uteis`.
 - `feriados`: `uf="DF"` (30 de novembro, Dia do Evangélico, Lei distrital
   963/1995) e `uf="MS"` (11 de outubro, Criação do Estado). Os textos das leis
   não foram conferidos: a do DF só por nota do TJDFT, e a do MS só pelo

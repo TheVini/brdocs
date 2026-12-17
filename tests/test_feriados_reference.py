@@ -53,15 +53,25 @@ STATE_SINCE = {
     ("PB", 8, 5): 2016,
     ("CE", 3, 25): 2012,
     ("AM", 11, 20): 2010,
+    ("RN", 10, 3): 2007,
 }
 
 # O que a holidays lista e o brdocs não modela de propósito, por UF.
 # CE 19/3 (São José): ponto facultativo pelo Decreto 31.168/2013, art. 1º.
 # CE 15/8 (Assunção): sem lei estadual conferida, então não entra.
-STATE_OMITTED = {"CE": {(3, 19), (8, 15)}}
+# RN 7/8: não consta do Decreto 34.300/2025 (feriados estaduais do RN).
+# RO 18/6 (Dia do Evangélico): no Decreto 31.210/2026 é só municipal.
+STATE_OMITTED = {"CE": {(3, 19), (8, 15)}, "RN": {(8, 7)}, "RO": {(6, 18)}}
+
+# AC fica fora desta conferência: a holidays aplica a Lei 2.126/2009 (adia o
+# feriado de meio de semana) de um jeito que o módulo, só com datas fixas,
+# não reproduz. O Acre tem testes próprios em test_feriados.py.
+NOT_COMPARABLE = {"AC"}
 
 
-@pytest.mark.parametrize("uf", feriados.SUPPORTED_UFS)
+@pytest.mark.parametrize(
+    "uf", [u for u in feriados.SUPPORTED_UFS if u not in NOT_COMPARABLE]
+)
 def test_states_match_holidays_library(uf):
     for year in range(FIRST_YEAR, 2101):
         ours = {h.date for h in holidays(year, uf=uf)}

@@ -148,6 +148,14 @@ def test_module_docstring_mentions_future_years():
         ("BA", date(2026, 7, 2), "Independência da Bahia"),
         ("CE", date(2026, 3, 25), "Data Magna do Ceará"),
         ("ES", date(2026, 4, 13), "Nossa Senhora da Penha"),
+        ("RN", date(2026, 10, 3), "Mártires de Cunhaú e Uruaçu"),
+        ("RO", date(2026, 1, 4), "Instalação do Estado de Rondônia"),
+        ("AC", date(2026, 3, 8), "Dia Internacional da Mulher"),
+        ("AC", date(2026, 6, 15), "Aniversário do Acre"),
+        ("AC", date(2026, 9, 5), "Dia da Amazônia"),
+        ("AC", date(2026, 11, 17), "Tratado de Petrópolis"),
+        ("AC", date(2026, 1, 23), "Dia do Evangélico"),
+        ("AC", date(2026, 1, 20), "Dia do Católico"),
         ("DF", date(2026, 11, 30), "Dia do Evangélico"),
         ("MS", date(2026, 10, 11), "Criação do Estado de Mato Grosso do Sul"),
         ("MA", date(2026, 7, 28), "Adesão do Maranhão à Independência do Brasil"),
@@ -163,8 +171,10 @@ def test_module_docstring_mentions_future_years():
 def test_state_holiday(uf, day, name):
     assert Holiday(day, name) in holidays(2026, uf=uf)
     assert is_holiday(day, uf=uf)
-    # AM tem dois feriados estaduais por ano (o 20/11 também); os outros, um.
-    assert len(holidays(2026, uf=uf)) == (12 if uf == "AM" else 11)
+    # AM tem dois feriados estaduais por ano (o 20/11 também) e o AC, seis; os
+    # outros, um.
+    extra = {"AM": 2, "AC": 6}.get(uf, 1)
+    assert len(holidays(2026, uf=uf)) == 10 + extra
     other = "SP" if uf != "SP" else "BA"
     if uf != "MG":  # o 21/4 de MG também é nacional
         assert not is_holiday(day)
@@ -257,7 +267,8 @@ def test_unsupported_uf_raises(uf):
     with pytest.raises(
         ValueError,
         match=(
-            "UFs suportadas são AM, BA, CE, DF, ES, MA, MG, MS, PA, PB, PI, RS, SE, SP"
+            "UFs suportadas são AC, AM, BA, CE, DF, ES, MA, MG, MS, PA, PB, PI, "
+            "RN, RO, RS, SE, SP"
         ),
     ):
         holidays(2026, uf=uf)
@@ -278,8 +289,19 @@ def test_uf_is_keyword_only():
         holidays(2026, "SP")  # type: ignore[misc]
 
 
+def test_acre_first_years():
+    # Datas fixas por lei; o adiamento da Lei 2.126/2009 não é modelado.
+    assert not is_holiday(date(2016, 1, 20), uf="AC")
+    assert is_holiday(date(2017, 1, 20), uf="AC")
+    assert not is_holiday(date(2004, 1, 23), uf="AC")
+    assert is_holiday(date(2005, 1, 23), uf="AC")
+    assert not is_holiday(date(2003, 9, 5), uf="AC")
+    assert is_holiday(date(2004, 9, 5), uf="AC")
+
+
 def test_supported_ufs_is_sorted_tuple():
     assert feriados.SUPPORTED_UFS == (
+        "AC",
         "AM",
         "BA",
         "CE",
@@ -291,6 +313,8 @@ def test_supported_ufs_is_sorted_tuple():
         "PA",
         "PB",
         "PI",
+        "RN",
+        "RO",
         "RS",
         "SE",
         "SP",
