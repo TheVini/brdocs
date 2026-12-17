@@ -52,3 +52,32 @@ original digitado pelo usuário.
 - Actions fixadas por hash de commit, `persist-credentials: false` e
   permissões mínimas (`contents: read`).
 - Dependabot com espera de 7 dias antes de propor versões novas.
+
+## Para quem usa em empresas (registros de artefatos)
+
+Empresas costumam colocar um registro interno (Artifactory, Nexus e similares)
+na frente do PyPI e só liberam pacotes que passam por uma revisão. Os critérios
+variam e **cada empresa decide os seus**; estes são os pontos comuns e o que o
+`pybrdocs` oferece para cada um:
+
+| Ponto comum | Situação |
+| --- | --- |
+| Licença clara e permissiva | MIT, em `LICENSE` e no metadado (`License-Expression: MIT`, `License-File`). |
+| Poucas dependências | Zero dependências de execução (ADR 0002). |
+| Sem vulnerabilidades conhecidas | `pip-audit` no CI para as ferramentas de desenvolvimento; o pacote não depende de nada. Relatos: seção acima. |
+| Sinais de manutenção | `CHANGELOG.md`, esta política, canal privado de relato e [política de versionamento](https://github.com/TheVini/pybrdocs/blob/main/VERSIONAMENTO.md). |
+| Origem confiável | Publicação por Trusted Publishing (OIDC), sem token salvo; o PyPI guarda atestados (*attestations*) de cada arquivo, que dá para conferir com a ferramenta de verificação do PyPI. |
+| Versões fixas e hashes | Fixe a versão e use `pip install --require-hashes -r requirements.txt` com os `sha256` da página de arquivos do PyPI (não há dependências, então a lista tem uma linha). |
+| SBOM | Cada release gera um SBOM CycloneDX no CI (artefato do workflow de publicação), fora do pacote. Como não há dependências, ele lista só o `pybrdocs`. |
+| Idade e uso mínimos | Só o tempo resolve; o projeto está na série `0.x` (alfa). |
+
+Exemplo de `requirements.txt` (troque pelos hashes da versão que você usa):
+
+```text
+pybrdocs==X.Y.Z \
+    --hash=sha256:<hash do wheel> \
+    --hash=sha256:<hash do sdist>
+```
+
+**Privacidade:** não envie dados pessoais reais em issues, relatos ou testes.
+Use números gerados pela biblioteca (`generate`, com semente fixa).
