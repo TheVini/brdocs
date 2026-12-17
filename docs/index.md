@@ -50,7 +50,7 @@ código do IBGE, região e UFs vizinhas), com dados do IBGE (ver
   [guia](guia.md#meses-portugues-e-ingles)).
 
 Além dos documentos, `pybrdocs.feriados` calcula os **feriados nacionais** (e os
-estaduais de AC, AM, BA, CE, DF, ES, MA, MG, MS, PA, PB, PI, RJ, RN, RO, RS, SE e SP) de 2003 a 9999 por regra, sem tabela (ver [como funciona](algoritmos/feriados.md)).
+estaduais de AC, AM, BA, CE, DF, ES, MA, MG, MS, PA, PB, PE, PI, RJ, RN, RO, RS, SE e SP) de 2003 a 9999 por regra, sem tabela (ver [como funciona](algoritmos/feriados.md)).
 
 ## Por que usar
 

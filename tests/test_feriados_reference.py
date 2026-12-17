@@ -69,6 +69,11 @@ STATE_OMITTED = {"CE": {(3, 19), (8, 15)}, "RN": {(8, 7)}, "RO": {(6, 18)}}
 # não reproduz. O Acre tem testes próprios em test_feriados.py.
 NOT_COMPARABLE = {"AC"}
 
+# A holidays põe o 1º domingo de março em PE antes de 2018 (Lei 13.386/2007,
+# revogada, nunca feriado civil); a lei vigente (16.241/2017, art. 49) vale
+# desde 2018: UF -> primeiro ano com feriado estadual.
+STATE_FROM_YEAR = {"PE": 2018}
+
 
 @pytest.mark.parametrize(
     "uf", [u for u in feriados.SUPPORTED_UFS if u not in NOT_COMPARABLE]
@@ -81,6 +86,8 @@ def test_states_match_holidays_library(uf):
         # Só o que é estadual passa pelos filtros; os nacionais ficam sempre
         # (o 25/3 de 2005 é Sexta-feira da Paixão e fica, mesmo antes de 2012).
         state -= national
+        if year < STATE_FROM_YEAR.get(uf, FIRST_YEAR):
+            state = set()
         state = {d for d in state if (d.month, d.day) not in STATE_OMITTED.get(uf, ())}
         state = {
             d

@@ -171,6 +171,7 @@ def test_module_docstring_mentions_future_years():
         ("MG", date(2026, 4, 21), "Data Magna de Minas Gerais"),
         ("PA", date(2026, 8, 15), "Adesão do Grão-Pará à Independência do Brasil"),
         ("PB", date(2026, 8, 5), "Data Magna da Paraíba"),
+        ("PE", date(2026, 3, 6), "Data Magna de Pernambuco"),
         ("PI", date(2026, 10, 19), "Dia do Piauí"),
         ("RS", date(2026, 9, 20), "Revolução Farroupilha"),
         ("SE", date(2026, 7, 8), "Independência de Sergipe"),
@@ -189,6 +190,16 @@ def test_state_holiday(uf, day, name):
         # o 21/4 de MG e o 20/11 do RJ também são nacionais
         assert not is_holiday(day)
         assert not is_holiday(day, uf=other)
+
+
+def test_pernambuco_starts_in_2018():
+    # Lei 16.241/2017, art. 49 (e a Lei 16.059, de 8/6/2017): o 6/3 de 2017 já
+    # tinha passado, então o primeiro feriado é o de 2018. O 1º domingo de março
+    # da Lei 13.386/2007 nunca foi feriado civil.
+    assert not is_holiday(date(2017, 3, 6), uf="PE")
+    assert not is_holiday(date(2017, 3, 5), uf="PE")
+    assert not is_holiday(date(2010, 3, 7), uf="PE")
+    assert is_holiday(date(2018, 3, 6), uf="PE")
 
 
 def test_paraiba_starts_in_2016():
@@ -277,8 +288,8 @@ def test_unsupported_uf_raises(uf):
     with pytest.raises(
         ValueError,
         match=(
-            "UFs suportadas são AC, AM, BA, CE, DF, ES, MA, MG, MS, PA, PB, PI, "
-            "RJ, RN, RO, RS, SE, SP"
+            "UFs suportadas são AC, AM, BA, CE, DF, ES, MA, MG, MS, PA, PB, PE, "
+            "PI, RJ, RN, RO, RS, SE, SP"
         ),
     ):
         holidays(2026, uf=uf)
@@ -330,6 +341,7 @@ def test_supported_ufs_is_sorted_tuple():
         "MS",
         "PA",
         "PB",
+        "PE",
         "PI",
         "RJ",
         "RN",

@@ -192,6 +192,15 @@ _STATE: dict[str, tuple[tuple[int, int, str, int], ...]] = {
     # Evangélico) aparece nele só como feriado de alguns municípios.
     "RO": ((1, 4, "Instalação do Estado de Rondônia", FIRST_YEAR),),
     "PA": ((8, 15, "Adesão do Grão-Pará à Independência do Brasil", FIRST_YEAR),),
+    # Pernambuco: art. 49 da Lei estadual 16.241, de 14/12/2017 (texto anotado
+    # da Alepe): "Dia 6 de março: Data Magna do Estado de Pernambuco e feriado
+    # civil no âmbito do Estado de Pernambuco", com remissão ao art. 1º, II, da
+    # Lei 9.093/1995. Antes, a Lei 16.059, de 8/6/2017 (já revogada), instituiu
+    # o 6/3; e a Lei 13.386/2007 (1º domingo de março, revogada pela 16.059)
+    # nunca foi feriado civil. O 6/3 de 2017 já tinha passado, então o primeiro
+    # feriado é o de 2018 (a biblioteca holidays e a imprensa de 2018 também).
+    # O início em 2018 é inferência nossa, não uma frase da lei.
+    "PE": ((3, 6, "Data Magna de Pernambuco", 2018),),
     # Lei estadual 10.601/2015 da Paraíba (Diário Oficial de 17/12/2015), art.
     # 1º: "Fica instituído, como feriado civil, o dia 5 (cinco) de agosto,
     # data magna do Estado da Paraíba". Em vigor desde a publicação, então o
