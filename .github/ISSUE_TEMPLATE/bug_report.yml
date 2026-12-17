@@ -25,7 +25,7 @@ body:
     id: version
     attributes:
       label: Versões
-      description: "Saída de: python -c \"import brdocs, sys; print(brdocs.__version__, sys.version)\""
+      description: "Saída de: python -c \"import pybrdocs, sys; print(pybrdocs.__version__, sys.version)\""
     validations:
       required: true
   - type: input

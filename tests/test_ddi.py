@@ -8,9 +8,9 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from brdocs import ddi
-from brdocs._utils import MAX_INPUT_LENGTH
-from brdocs.exceptions import InvalidFormat, InvalidLength
+from pybrdocs import ddi
+from pybrdocs._utils import MAX_INPUT_LENGTH
+from pybrdocs.exceptions import InvalidFormat, InvalidLength
 
 # Códigos de serviços globais da lista da UIT (sem país): recusados.
 GLOBAL_SERVICES = ["800", "808", "870", "878", "881", "882", "883", "888", "979"]

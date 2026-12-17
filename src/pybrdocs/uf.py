@@ -2,7 +2,7 @@
 
 Não é um documento: é a tabela de referência das 26 UFs e do Distrito
 Federal, embutida no pacote (sem rede, ADR 0017). Por isso o módulo não cumpre
-o protocolo ``brdocs.types.Document``.
+o protocolo ``pybrdocs.types.Document``.
 
 Fontes oficiais (conferidas em 2026-12-16):
 
@@ -19,7 +19,7 @@ Toda UF tem pelo menos um vizinho: não há UF formada só por ilhas. O DF faz
 divisa só com GO e MG; AP só com PA; RS só com SC.
 
 Examples:
-    >>> from brdocs import uf
+    >>> from pybrdocs import uf
     >>> uf.get("sp").name
     'São Paulo'
     >>> uf.get("Sao Paulo").ibge_code
@@ -50,7 +50,7 @@ class UF(NamedTuple):
         region: Nome da grande região do IBGE (``"Sudeste"``).
 
     Examples:
-        >>> from brdocs import uf
+        >>> from pybrdocs import uf
         >>> uf.get("RJ")
         UF(abbreviation='RJ', name='Rio de Janeiro', ibge_code=33, region='Sudeste')
     """
@@ -191,7 +191,7 @@ def get(value: str | int) -> UF:
         dicionário de tamanho fixo (81 chaves).
 
     Examples:
-        >>> from brdocs import uf
+        >>> from pybrdocs import uf
         >>> uf.get("df").name
         'Distrito Federal'
         >>> uf.get("ESPIRITO SANTO").abbreviation
@@ -239,7 +239,7 @@ def is_valid(value: object) -> bool:
         busca é numa tupla de 27 itens.
 
     Examples:
-        >>> from brdocs import uf
+        >>> from pybrdocs import uf
         >>> uf.is_valid("sp")
         True
         >>> uf.is_valid("São Paulo")
@@ -274,7 +274,7 @@ def neighbors(value: str | int) -> tuple[str, ...]:
         pronta (no máximo 8 siglas, as da Bahia).
 
     Examples:
-        >>> from brdocs import uf
+        >>> from pybrdocs import uf
         >>> uf.neighbors("SP")
         ('MG', 'MS', 'PR', 'RJ')
         >>> uf.neighbors("Rio Grande do Sul")

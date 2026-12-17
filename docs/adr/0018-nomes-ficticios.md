@@ -5,14 +5,14 @@
 
 ## Contexto
 
-O `brdocs` foi pensado para documentos (ver `docs/arquitetura.md`): validar,
+O `pybrdocs` foi pensado para documentos (ver `docs/arquitetura.md`): validar,
 formatar e gerar números com regra oficial. Quem usa o `generate` monta
 pessoas e empresas fictícias para testes e, junto do CPF, quase sempre
 precisa de um nome. Nome não é documento: não tem dígito verificador, nem
 formato oficial, então não há o que validar. Em 2026-12-16 o Vinicius pediu um
 gerador de nomes, sobrenomes e nomes completos "baseado em nomes comuns no
 Brasil", com qualquer quantidade de sobrenomes, e escolheu mantê-lo dentro do
-`brdocs` (em vez de um pacote separado ou de um exemplo). No mesmo dia ele
+`pybrdocs` (em vez de um pacote separado ou de um exemplo). No mesmo dia ele
 decidiu ampliar o escopo da biblioteca para dados de referência brasileiros,
 decisão registrada no ADR 0017 (em PR próprio). Este ADR trata só das
 escolhas do módulo de nomes.
@@ -27,7 +27,7 @@ explícita para esses dados (ver "Consequências").
 
 ## Decisão
 
-- Um módulo, `brdocs.nome`, só com geração: `first_name`, `last_name` e
+- Um módulo, `pybrdocs.nome`, só com geração: `first_name`, `last_name` e
   `full_name`, todos com parâmetros **só por nome** e `rng` como no ADR 0007.
   Ele **não cumpre** o protocolo `Document`, não tem `is_valid`, `format` nem
   `validate`, e fica fora de `DOCUMENTS` em `tests/test_api.py`.
@@ -50,7 +50,7 @@ explícita para esses dados (ver "Consequências").
 
 ## Consequências
 
-- O `brdocs` passa a ter um módulo que não é documento. Para nomes, o limite
+- O `pybrdocs` passa a ter um módulo que não é documento. Para nomes, o limite
   fica claro: só **geração de dados fictícios**; validar nomes, separar nome e
   sobrenome ou dizer o sexo de um nome continuam fora do escopo.
 - O pacote cresce cerca de 8 KB.

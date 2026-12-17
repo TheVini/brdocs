@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-import brdocs
+import pybrdocs
 
 CHANGELOG = (Path(__file__).parent.parent / "CHANGELOG.md").read_text(encoding="utf-8")
 VERSION_HEADER = re.compile(r"^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})$", re.M)
@@ -44,7 +44,7 @@ def test_has_unreleased_section_first():
 def test_current_version_has_an_entry():
     # Lembra quem lança de mover as entradas de "Não lançado" para a versão.
     versions = [".".join(map(str, v)) for v, _ in _versions()]
-    assert brdocs.__version__ in versions
+    assert pybrdocs.__version__ in versions
 
 
 def test_versions_are_in_descending_order():

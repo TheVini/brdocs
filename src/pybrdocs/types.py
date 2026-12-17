@@ -10,8 +10,8 @@ coisas:
 3. Documentar o contrato em um lugar só.
 
 Examples:
-    >>> from brdocs import cnpj, cpf
-    >>> from brdocs.types import Document
+    >>> from pybrdocs import cnpj, cpf
+    >>> from pybrdocs.types import Document
     >>> def normalize(doc: Document, value: str) -> str | None:
     ...     return doc.format(value) if doc.is_valid(value) else None
     >>> normalize(cpf, "15881399803")
@@ -40,7 +40,7 @@ class Document(Protocol):
     - Ambas aceitam a entrada com ou sem pontuação e com espaços.
 
     Examples:
-        >>> from brdocs import cep
+        >>> from pybrdocs import cep
         >>> isinstance(cep, Document)
         True
     """
@@ -62,7 +62,7 @@ class GeneratableDocument(Document, Protocol):
     ``rng`` com a mesma semente sempre gera o mesmo número.
 
     Examples:
-        >>> from brdocs import cep, cpf
+        >>> from pybrdocs import cep, cpf
         >>> isinstance(cpf, GeneratableDocument)
         True
         >>> isinstance(cep, GeneratableDocument)

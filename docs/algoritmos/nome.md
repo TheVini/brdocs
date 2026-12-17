@@ -1,13 +1,13 @@
 # Nomes fictícios
 
-`brdocs.nome` gera nomes, sobrenomes e nomes completos para dados de teste.
+`pybrdocs.nome` gera nomes, sobrenomes e nomes completos para dados de teste.
 Nome **não é documento**: não tem dígito verificador nem formato oficial, então
 o módulo só gera e não valida (ver o [ADR 0018](../adr/0018-nomes-ficticios.md)).
 
 ```python
 import random
 
-from brdocs import nome
+from pybrdocs import nome
 
 nome.first_name()  # ex.: 'Leandro'
 nome.first_name(sex="F")  # ex.: 'Eliane'
@@ -43,7 +43,7 @@ Como o IBGE conta (segundo a
 - as partículas (da, das, de, do, dos...) ficam de fora;
 - acentos e cedilha são ignorados ("joao" e "joão" são o mesmo nome).
 
-## O que é decisão do `brdocs`
+## O que é decisão do `pybrdocs`
 
 !!! warning "Escrito de memória, sem fonte oficial"
     - **Acentos.** O IBGE devolve os nomes sem acento. Pusemos a grafia mais

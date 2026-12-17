@@ -18,8 +18,8 @@ acrescente aqui com o link.
 
 import pytest
 
-from brdocs import boleto, cnh, cnpj, pix_aleatoria, placa, titulo_eleitor
-from brdocs.cnpj import _FIRST_WEIGHTS, _SECOND_WEIGHTS, _check_digit, _value
+from pybrdocs import boleto, cnh, cnpj, pix_aleatoria, placa, titulo_eleitor
+from pybrdocs.cnpj import _FIRST_WEIGHTS, _SECOND_WEIGHTS, _check_digit, _value
 
 # Serpro, tabela de conversão do exemplo: valor = ASCII - 48.
 SERPRO_CHAR_VALUES = {

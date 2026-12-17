@@ -5,7 +5,7 @@
 
 ## Contexto
 
-Quem usa `brdocs.feriados` costuma querer o próximo dia útil e a contagem de
+Quem usa `pybrdocs.feriados` costuma querer o próximo dia útil e a contagem de
 dias úteis (prazos, vencimentos). O ADR 0020 deixou o módulo de feriados só
 com feriados e fora dele os pontos facultativos (Carnaval, Corpus Christi),
 que bancos e muitos órgãos tratam como dias sem expediente. Qualquer função de
@@ -15,7 +15,7 @@ UFs já modeladas.
 
 ## Decisão
 
-- Um módulo novo, `brdocs.dias_uteis`, que importa de `brdocs.feriados`. O
+- Um módulo novo, `pybrdocs.dias_uteis`, que importa de `pybrdocs.feriados`. O
   `feriados` não muda e continua só com feriados (ADR 0020).
 - Dia útil é de segunda a sexta e fora de `feriados.holidays` (nacionais e,
   com `uf=`, os da UF). Carnaval, Cinzas e Corpus Christi **não** entram, como

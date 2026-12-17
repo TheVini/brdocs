@@ -4,9 +4,9 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from brdocs import meses
-from brdocs._utils import MAX_INPUT_LENGTH
-from brdocs.exceptions import InvalidFormat, InvalidLength
+from pybrdocs import meses
+from pybrdocs._utils import MAX_INPUT_LENGTH
+from pybrdocs.exceptions import InvalidFormat, InvalidLength
 
 # Tabela completa, mês a mês: número, nome pt, nome en, 3 letras pt e en,
 # ABNT pt e en (NBR 6023:2025, Anexo A; parte do inglês de memória).

@@ -8,7 +8,7 @@
 Cada UF tem a sua regra de tamanho, máscara e dígito verificador para a
 inscrição estadual (IE). O mesmo número pode ser válido numa UF e inválido em
 outra, então `is_valid(value)` sozinho não responde nada. Os outros documentos
-cumprem o contrato `brdocs.types.Document` (ADR 0003), em que `is_valid` e
+cumprem o contrato `pybrdocs.types.Document` (ADR 0003), em que `is_valid` e
 `format` recebem só o valor. As regras vêm dos roteiros de crítica do
 Sintegra (`sintegra.gov.br/Cad_Estados/cad_UF.html`), escritos pelas próprias
 secretarias de fazenda; alguns têm lacunas ou erros de digitação, que o código
@@ -17,7 +17,7 @@ PR e RS, e somar as outras UFs depois, em lotes.
 
 ## Decisão
 
-- Um módulo, `brdocs.inscricao_estadual`, com `is_valid`, `validate`, `format` e
+- Um módulo, `pybrdocs.inscricao_estadual`, com `is_valid`, `validate`, `format` e
   `generate`, todas com a UF em um parâmetro **só por nome e obrigatório**:
   `is_valid(value, *, uf="SP")`. Não há UF padrão, porque um padrão faria
   números válidos de outra UF parecerem inválidos.

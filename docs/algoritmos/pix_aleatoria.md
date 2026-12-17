@@ -12,7 +12,7 @@ formato especificado na RFC4122". O
 (versão 2.10.0, seção 2.5.1) traz o exemplo
 `123e4567-e12b-12d1-a456-426655440000`.
 
-!!! note "O que o `brdocs` aceita"
+!!! note "O que o `pybrdocs` aceita"
     O manual **não exige a versão 4** do UUID (o exemplo dele é versão 1) e não
     diz se as letras são minúsculas ou maiúsculas. Por isso `is_valid` aceita
     qualquer UUID bem formado, em qualquer caixa, com ou sem hífens. `format`
@@ -26,7 +26,7 @@ formato especificado na RFC4122". O
     única.
 
 ```python
-from brdocs import pix_aleatoria
+from pybrdocs import pix_aleatoria
 
 pix_aleatoria.is_valid("123E4567-E12B-12D1-A456-426655440000")  # True
 pix_aleatoria.format("123E4567E12B12D1A456426655440000")

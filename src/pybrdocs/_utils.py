@@ -127,7 +127,7 @@ def check_input(value: object, name: str, *, letters: bool = False) -> str:
         >>> check_input("CPF: 158.813.998-03", "CPF")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidFormat: CPF contém caracteres não permitidos; use só dígitos, espaços, '.', '-' e '/'.
+        pybrdocs.exceptions.InvalidFormat: CPF contém caracteres não permitidos; use só dígitos, espaços, '.', '-' e '/'.
     """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     text = ensure_str(value, name)
     if len(text) > MAX_INPUT_LENGTH:

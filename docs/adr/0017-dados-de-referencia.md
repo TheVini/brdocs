@@ -5,7 +5,7 @@
 
 ## Contexto
 
-O objetivo do `brdocs` (ver `docs/arquitetura.md`) é validar, formatar e gerar
+O objetivo do `pybrdocs` (ver `docs/arquitetura.md`) é validar, formatar e gerar
 **documentos**. Em 2026-12-16 o Vinicius pediu tabelas que não são documentos,
 mas que quem valida documentos usa junto: as UFs (sigla, nome, código do IBGE,
 região e UFs vizinhas), DDD e DDI de telefone, feriados federais e estaduais,
@@ -21,7 +21,7 @@ base externa) e consulta de CEP (exige rede; é não-objetivo).
 
 ## Decisão
 
-- O `brdocs` passa a ter **dados de referência**: tabelas pequenas e estáveis,
+- O `pybrdocs` passa a ter **dados de referência**: tabelas pequenas e estáveis,
   embutidas no código como constantes Python (tuplas e dicionários), sem
   arquivo de dados, sem I/O e sem rede. Zero dependências continua valendo
   (ADR 0002).
@@ -35,7 +35,7 @@ base externa) e consulta de CEP (exige rede; é não-objetivo).
 - Um registro com vários campos é um `typing.NamedTuple` (imutável, tipado e
   desempacotável), não uma classe com comportamento.
 - Cada tabela cita a fonte oficial e a data da conferência no docstring do
-  módulo e no site. A **única** lista de UFs é a de `brdocs.uf`; os outros
+  módulo e no site. A **única** lista de UFs é a de `pybrdocs.uf`; os outros
   módulos importam dela em vez de repetir siglas.
 - Os dados mudam quando a fonte oficial muda. Corrigir um dado errado é
   **Corrigido** no CHANGELOG (versão patch); um item novo é minor; remover ou
@@ -44,7 +44,7 @@ base externa) e consulta de CEP (exige rede; é não-objetivo).
 ## Consequências
 
 - Quem precisa de UFs, DDDs ou feriados não instala outro pacote, e os módulos
-  do `brdocs` passam a compartilhar a mesma tabela de UFs.
+  do `pybrdocs` passam a compartilhar a mesma tabela de UFs.
 - O pacote cresce um pouco a cada tabela; tabelas grandes (municípios) pedem
   um ADR próprio que avalie o tamanho do wheel.
 - Os dados envelhecem: cada tabela precisa ser reconferida contra a fonte em

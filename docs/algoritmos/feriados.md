@@ -1,13 +1,13 @@
 # Feriados nacionais e estaduais
 
-O módulo `brdocs.feriados` calcula os feriados nacionais (e, com `uf=`, os
+O módulo `pybrdocs.feriados` calcula os feriados nacionais (e, com `uf=`, os
 estaduais) de **qualquer ano de 2003 a 9999**, sem tabela de datas: os de data fixa vêm da lei, e a
 Sexta-feira Santa sai do cálculo da Páscoa.
 
 ```python
 from datetime import date
 
-from brdocs import feriados
+from pybrdocs import feriados
 
 feriados.is_holiday(date(2026, 4, 3))  # True (Paixão de Cristo)
 feriados.easter(2026)  # datetime.date(2026, 4, 5)
@@ -41,7 +41,7 @@ que lista os feriados nacionais de 2026. Os nomes são os da Portaria.
     reconstitui essa história: anos antes de 2003 lançam `ValueError`.
 
 !!! warning "Anos futuros assumem a lei de hoje"
-    Se uma lei nova criar ou mudar um feriado, uma versão nova do `brdocs`
+    Se uma lei nova criar ou mudar um feriado, uma versão nova do `pybrdocs`
     muda a resposta para os anos afetados (versão minor, com nota no
     CHANGELOG; ver o [ADR 0020](../adr/0020-feriados-por-regra.md)). Foi o que
     aconteceu com o 20 de novembro, que virou feriado nacional em 2024.

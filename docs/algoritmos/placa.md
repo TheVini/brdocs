@@ -15,7 +15,7 @@ consultar o Senatran ou um Detran (fora do escopo, veja os não-objetivos em
 [Arquitetura](../arquitetura.md)).
 
 ```python
-from brdocs import placa
+from pybrdocs import placa
 
 placa.is_valid("ABC-1234")  # True, antiga
 placa.is_valid("ABC1C34")  # True, Mercosul

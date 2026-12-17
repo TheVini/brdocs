@@ -17,7 +17,7 @@ um número. O `python-stdnum` oferece isso com `validate` e exceções
 - Cada documento ganha `validate(value: str) -> str`: devolve a forma
   compacta (só dígitos; no CNPJ, caracteres em maiúsculas) ou lança uma
   exceção. `TypeError` para não-`str`, como em `format`.
-- Novo módulo `brdocs.exceptions`, com `ValidationError(ValueError)` e as
+- Novo módulo `pybrdocs.exceptions`, com `ValidationError(ValueError)` e as
   subclasses `InvalidFormat`, `InvalidLength` e `InvalidChecksum`. Como todas
   são `ValueError`, quem já captura `ValueError` continua funcionando.
 - `format` e a checagem de entrada (ADR 0008) passam a lançar essas
@@ -29,7 +29,7 @@ um número. O `python-stdnum` oferece isso com `validate` e exceções
   ADR 0008) e com o código que já tem testes de mutação. Os dois caminhos
   fazem as mesmas checagens, e `tests/test_validate.py` confere com
   hypothesis que `validate` lança se e somente se `is_valid` é `False`.
-- `validate` **não** entra no protocolo `brdocs.types.Document`: acrescentar
+- `validate` **não** entra no protocolo `pybrdocs.types.Document`: acrescentar
   um método ao protocolo quebraria quem já o implementa. Pode entrar numa major.
 
 ## Consequências

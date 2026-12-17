@@ -7,7 +7,7 @@ foram emitidos para ninguém: use só em testes (LGPD).
 
 import random
 
-from brdocs import cnpj, cpf, nome
+from pybrdocs import cnpj, cpf, nome
 
 rng = random.Random(42)
 

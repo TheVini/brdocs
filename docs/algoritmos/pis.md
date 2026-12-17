@@ -2,13 +2,13 @@
 
 PIS, PASEP, NIS e NIT são nomes do **mesmo número**: 11 dígitos, sendo 10 de
 base e 1 dígito verificador (DV), calculado pelo **módulo 11**. Por isso o
-`brdocs` tem um só módulo, `pis`, que vale para os quatro.
+`pybrdocs` tem um só módulo, `pis`, que vale para os quatro.
 
 !!! warning "Sem fonte oficial"
     Não encontrei uma especificação oficial publicada (Caixa, Dataprev, INSS
     ou eSocial) com o cálculo do DV. A regra abaixo foi escrita de memória e
     conferida contra duas bibliotecas independentes (`validate-docbr` e
-    `brutils`), que concordam com a `brdocs` em centenas de milhares de
+    `brutils`), que concordam com a `pybrdocs` em centenas de milhares de
     números gerados. Se você tiver o documento oficial, abra uma issue.
 
 ## Calcular o DV
@@ -34,7 +34,7 @@ do projeto, sem fonte oficial: o `validate-docbr` também os recusa, o `brutils`
 aceita `000.00000.00-0`.
 
 ```python
-from brdocs import pis
+from pybrdocs import pis
 
 pis.is_valid("158.81399.86-6")  # True
 pis.is_valid("000.00000.00-0")  # False

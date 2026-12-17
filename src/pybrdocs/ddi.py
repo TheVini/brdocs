@@ -36,7 +36,7 @@ divisão em territórios (Guernsey, Jersey, Ilha de Man...) vem do
 foram conferidas.
 
 Examples:
-    >>> from brdocs import ddi
+    >>> from pybrdocs import ddi
     >>> ddi.countries("55")
     ('Brasil',)
     >>> ddi.countries("7")
@@ -361,7 +361,7 @@ def validate(value: str) -> str:
         >>> validate("800")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidFormat: DDI inválido: não é código de um país.
+        pybrdocs.exceptions.InvalidFormat: DDI inválido: não é código de um país.
     """
     digits = only_digits(check_input(value, "DDI"))
     if not 1 <= len(digits) <= _MAX_LENGTH:
@@ -418,8 +418,8 @@ def countries(value: str) -> tuple[str, ...]:
         TypeError: Se ``value`` não for ``str``.
         ValueError: Se não for o código de um país, pelos mesmos motivos de
             :func:`validate` (é uma subclasse:
-            :class:`~brdocs.exceptions.InvalidLength` ou
-            :class:`~brdocs.exceptions.InvalidFormat`).
+            :class:`~pybrdocs.exceptions.InvalidLength` ou
+            :class:`~pybrdocs.exceptions.InvalidFormat`).
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso, como em

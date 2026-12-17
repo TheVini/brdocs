@@ -3,11 +3,11 @@
 Precisa de ``pip install great-expectations pandas``. Sem eles o script só
 avisa e sai, para que o CI rode sem dependências extras.
 
-Padrão: o brdocs marca cada linha como válida ou não, e a expectativa exige
+Padrão: o pybrdocs marca cada linha como válida ou não, e a expectativa exige
 que a coluna marcada só tenha ``True``. Assim a regra oficial (dígitos
-verificadores) fica no brdocs, sem expectativa customizada.
+verificadores) fica no pybrdocs, sem expectativa customizada.
 
-Complexidade: O(1) por linha no brdocs; o total é O(n) em n linhas.
+Complexidade: O(1) por linha no pybrdocs; o total é O(n) em n linhas.
 """
 
 import sys
@@ -20,7 +20,7 @@ except ImportError:
     print("great-expectations/pandas não estão instalados; pulando este exemplo.")
     sys.exit(0)
 
-from brdocs import cpf
+from pybrdocs import cpf
 
 df = pd.DataFrame(
     {"cliente": ["A", "B", "C"], "cpf": ["15881399803", "698.797.309-17", "123"]}

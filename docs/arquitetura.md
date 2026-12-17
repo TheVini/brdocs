@@ -1,4 +1,4 @@
-# Arquitetura e intenção do brdocs
+# Arquitetura e intenção do pybrdocs
 
 Este documento diz **o que o projeto é, o que ele não é e por quê**. Leia
 antes de propor uma mudança grande. As decisões estão registradas, uma por
@@ -19,7 +19,7 @@ cada regra ligada à sua fonte oficial.
    sempre dá a mesma saída.
 3. **API pequena e igual para todo documento.** Quem aprendeu `cpf` já sabe usar
    `cnpj`. Toda API nova precisa de um bom motivo, porque remover custa caro.
-4. **Zero dependências em tempo de execução.** Instalar o `brdocs` nunca pode
+4. **Zero dependências em tempo de execução.** Instalar o `pybrdocs` nunca pode
    trazer outro pacote.
 5. **Privacidade por padrão (LGPD).** A biblioteca não guarda, não registra e
    não envia dados, e as mensagens de erro não repetem o valor recebido.
@@ -31,14 +31,14 @@ cada regra ligada à sua fonte oficial.
 O que o projeto **não** fará, para que o escopo não cresça sem controle:
 
 - **Consultar serviços externos** (Receita, Correios, APIs de CEP). Isso exige
-  rede, chaves e tratamento de falhas; cabe em outro pacote que use o `brdocs`.
+  rede, chaves e tratamento de falhas; cabe em outro pacote que use o `pybrdocs`.
 - **Dizer se um documento existe ou está ativo.** Só se ele é bem formado.
 - **Integrações específicas** (Django, Pydantic, pandas, PySpark, Great Expectations) como parte do pacote.
   Elas ficam em `examples/`. Um extra opcional só será criado se houver
   demanda real e o código não puder ficar no lado do usuário.
 - **Gerar números para uso real.** `generate` serve só para testes.
 - **Tratar nomes de pessoas** (validar, separar nome e sobrenome, dizer o
-  sexo). `brdocs.nome` só gera nomes fictícios para testes (ADR 0018).
+  sexo). `pybrdocs.nome` só gera nomes fictícios para testes (ADR 0018).
 - **Bases grandes ou que mudam o tempo todo**, como ruas, cruzamentos e
   CEPs. Tabelas pequenas e estáveis (UFs, DDD, feriados) entram como dados
   de referência embutidos (ADR 0017).
@@ -48,7 +48,7 @@ O que o projeto **não** fará, para que o escopo não cresça sem controle:
 ## Estrutura
 
 ```
-src/brdocs/
+src/pybrdocs/
 ├── __init__.py      # API pública (módulos importados sob demanda, ADR 0021): os módulos cpf, cnpj, cep, pis, placa, renavam, cnh, cns, titulo_eleitor, certidao, boleto, pix_aleatoria, inscricao_estadual, telefone, meses, uf, types
 ├── types.py         # contrato (Protocol) que todo documento cumpre
 ├── cpf.py           # um módulo por documento
@@ -90,12 +90,12 @@ entrada (str com ou sem máscara)
 
 **Por que módulos, e não classes?** Um documento não tem estado; `cpf.is_valid(x)`
 é mais simples que `CPF(x).is_valid()` e não cria objetos à toa. O contrato
-comum é garantido por `brdocs.types.Document` (um `Protocol`), checado pelo mypy,
+comum é garantido por `pybrdocs.types.Document` (um `Protocol`), checado pelo mypy,
 pelo pyright e por `tests/test_api.py`. Ver [ADR 0003](adr/0003-modulo-por-documento.md).
 
 ## Como adicionar um documento
 
-1. Crie `src/brdocs/<doc>.py` com `__all__`, `is_valid`, `format` e, se fizer
+1. Crie `src/pybrdocs/<doc>.py` com `__all__`, `is_valid`, `format` e, se fizer
    sentido, `generate(masked=False, rng=None)`.
 2. Cite a fonte oficial no docstring do módulo e no comentário do cálculo.
 3. Exporte em `__init__.py` e acrescente em `tests/test_api.py`

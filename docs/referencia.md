@@ -3,44 +3,44 @@
 Gerada automaticamente das docstrings do código. Só o que aparece aqui é API
 pública (ver a [política de versionamento](projeto/versionamento.md)).
 
-::: brdocs.cpf
+::: pybrdocs.cpf
 
-::: brdocs.cnpj
+::: pybrdocs.cnpj
 
-::: brdocs.cep
+::: pybrdocs.cep
 
-::: brdocs.pis
+::: pybrdocs.pis
 
-::: brdocs.placa
+::: pybrdocs.placa
 
-::: brdocs.renavam
+::: pybrdocs.renavam
 
-::: brdocs.cnh
+::: pybrdocs.cnh
 
-::: brdocs.cns
-::: brdocs.titulo_eleitor
+::: pybrdocs.cns
+::: pybrdocs.titulo_eleitor
 
-::: brdocs.certidao
+::: pybrdocs.certidao
 
-::: brdocs.boleto
+::: pybrdocs.boleto
 
-::: brdocs.pix_aleatoria
+::: pybrdocs.pix_aleatoria
 
-::: brdocs.inscricao_estadual
+::: pybrdocs.inscricao_estadual
 
-::: brdocs.telefone
+::: pybrdocs.telefone
 
-::: brdocs.ddi
-::: brdocs.ddd
-::: brdocs.meses
+::: pybrdocs.ddi
+::: pybrdocs.ddd
+::: pybrdocs.meses
 
-::: brdocs.nome
+::: pybrdocs.nome
 
-::: brdocs.uf
-::: brdocs.feriados
+::: pybrdocs.uf
+::: pybrdocs.feriados
 
-::: brdocs.dias_uteis
+::: pybrdocs.dias_uteis
 
-::: brdocs.types
+::: pybrdocs.types
 
-::: brdocs.exceptions
+::: pybrdocs.exceptions

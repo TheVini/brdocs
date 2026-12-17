@@ -13,7 +13,7 @@ Fontes oficiais:
       https://serpro.gov.br/menu/noticias/videos/calculodvcnpjalfanaumerico.pdf
 
 Examples:
-    >>> from brdocs import cnpj
+    >>> from pybrdocs import cnpj
     >>> cnpj.is_valid("12.ABC.345/01DE-35")  # exemplo oficial da Receita
     True
     >>> cnpj.is_valid("88.447.294/0557-13")
@@ -23,7 +23,6 @@ Examples:
 from __future__ import annotations
 
 import random
-import warnings
 
 from ._utils import check_input, is_well_formed, only_alnum
 from .exceptions import InvalidChecksum, InvalidFormat, InvalidLength
@@ -100,7 +99,7 @@ def validate(value: str) -> str:
         >>> validate("12.ABC.345/01DE-36")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidChecksum: CNPJ com dígito verificador incorreto.
+        pybrdocs.exceptions.InvalidChecksum: CNPJ com dígito verificador incorreto.
     """
     chars = _compact(value)
     if not chars[_BASE_LENGTH:].isdigit():
@@ -182,10 +181,9 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
     confere os dígitos verificadores. Use :func:`is_valid` antes se precisar
     dessa garantia.
 
-    Descontinuado desde a 0.3.0: se os 2 últimos caracteres (os dígitos
-    verificadores) não forem números, a função emite ``DeprecationWarning``,
-    porque o resultado nunca pode ser um CNPJ. A partir da 0.4.0 ela lançará
-    ``ValueError`` nesse caso.
+    Desde a 0.4.0, se os 2 últimos caracteres (os dígitos verificadores) não
+    forem números, a função lança ``InvalidFormat``, porque o resultado nunca
+    pode ser um CNPJ (antes, na 0.3.x, só emitia ``DeprecationWarning``).
 
     Args:
         value: CNPJ numérico ou alfanumérico, com ou sem máscara.
@@ -196,10 +194,11 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
     Raises:
         TypeError: Se ``value`` não for ``str``.
         ValueError: Se a entrada não tiver exatamente 14 letras ou dígitos,
-            tiver outros caracteres além de espaços, ``.``, ``-`` e ``/``, ou
-            mais de 64 caracteres. Na prática é uma subclasse
-            (:class:`~brdocs.exceptions.InvalidLength` ou
-            :class:`~brdocs.exceptions.InvalidFormat`).
+            tiver outros caracteres além de espaços, ``.``, ``-`` e ``/``,
+            mais de 64 caracteres ou letras nos 2 últimos caracteres (os
+            dígitos verificadores). Na prática é uma subclasse
+            (:class:`~pybrdocs.exceptions.InvalidLength` ou
+            :class:`~pybrdocs.exceptions.InvalidFormat`).
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso. O tamanho da entrada
@@ -213,20 +212,17 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         >>> format("123")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidLength: CNPJ deve ter 14 caracteres, mas a entrada tem 3.
+        pybrdocs.exceptions.InvalidLength: CNPJ deve ter 14 caracteres, mas a entrada tem 3.
     """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     c = _compact(value)
     # Receita e Serpro: os 2 dígitos verificadores são sempre numéricos. Com
     # letra neles, o texto formatado pareceria um CNPJ, mas nunca é um.
-    # Descontinuação antes de lançar erro, como manda o VERSIONAMENTO.md.
-    # Inspirado no validate-docbr #37/#69 (máscara que devolve lixo).
+    # Inspirado no validate-docbr #37/#69 (máscara que devolve lixo). Descontinuado
+    # na 0.3.0 e removido na 0.4.0, como anunciado (VERSIONAMENTO.md).
     if not c[_BASE_LENGTH:].isdigit():
-        warnings.warn(
-            "format() com letras nos 2 últimos caracteres (dígitos "
-            "verificadores) está descontinuado desde a 0.3.0 e passará a "
-            "lançar ValueError na 0.4.0. Use is_valid() antes de formatar.",
-            DeprecationWarning,
-            stacklevel=2,
+        raise InvalidFormat(
+            "CNPJ inválido: os 2 últimos caracteres (dígitos verificadores) "
+            "devem ser números."
         )
     return f"{c[:2]}.{c[2:5]}.{c[5:8]}/{c[8:12]}-{c[12:]}"
 

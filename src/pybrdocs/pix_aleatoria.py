@@ -20,7 +20,7 @@ caixa, e devolve sempre minúsculas, como pede a RFC 4122 (seção 3). O
 diz se a chave existe, a quem pertence nem se está ativa (isso é com o DICT).
 
 Examples:
-    >>> from brdocs import pix_aleatoria
+    >>> from pybrdocs import pix_aleatoria
     >>> pix_aleatoria.is_valid("123e4567-e12b-12d1-a456-426655440000")
     True
     >>> pix_aleatoria.format("123E4567E12B12D1A456426655440000")
@@ -89,7 +89,7 @@ def validate(value: str) -> str:
         >>> validate("123e4567-e12b-12d1-a456-42665544000g")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidFormat: Chave Pix aleatória inválida: só dígitos hexadecimais (0 a 9, a a f).
+        pybrdocs.exceptions.InvalidFormat: Chave Pix aleatória inválida: só dígitos hexadecimais (0 a 9, a a f).
     """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     chars = _compact(value)
     if not _is_hex(chars):
@@ -153,8 +153,8 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         ValueError: Se a entrada não tiver 32 dígitos hexadecimais, tiver
             caracteres além de letras, dígitos, espaços, ``.``, ``-`` e ``/``,
             ou mais de 64 caracteres. Na prática é uma subclasse
-            (:class:`~brdocs.exceptions.InvalidLength` ou
-            :class:`~brdocs.exceptions.InvalidFormat`).
+            (:class:`~pybrdocs.exceptions.InvalidLength` ou
+            :class:`~pybrdocs.exceptions.InvalidFormat`).
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso. O tamanho da entrada
@@ -167,7 +167,7 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         >>> format("123")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidLength: Chave Pix aleatória deve ter 32 dígitos hexadecimais, mas a entrada tem 3 caracteres.
+        pybrdocs.exceptions.InvalidLength: Chave Pix aleatória deve ter 32 dígitos hexadecimais, mas a entrada tem 3 caracteres.
     """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     chars = validate(value)
     return f"{chars[:8]}-{chars[8:12]}-{chars[12:16]}-{chars[16:20]}-{chars[20:]}"

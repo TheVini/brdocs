@@ -1,14 +1,14 @@
-"""Testes do módulo de dados de referência ``brdocs.uf`` (ADR 0017).
+"""Testes do módulo de dados de referência ``pybrdocs.uf`` (ADR 0017).
 
 Os valores esperados vêm do IBGE (API de localidades e malha territorial,
-conferidas em 2026-12-16); ver o docstring de ``brdocs.uf``.
+conferidas em 2026-12-16); ver o docstring de ``pybrdocs.uf``.
 """
 
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from brdocs import uf
+from pybrdocs import uf
 
 # Laços sobre 27 UFs: custo desprezível.
 

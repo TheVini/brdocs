@@ -1,10 +1,10 @@
 # UFs e vizinhos
 
-O módulo `brdocs.uf` não valida um documento: é a tabela de referência das 26
+O módulo `pybrdocs.uf` não valida um documento: é a tabela de referência das 26
 UFs e do Distrito Federal (ADR 0017), embutida no pacote, sem acesso à rede.
 
 ```python
-from brdocs import uf
+from pybrdocs import uf
 
 uf.get("sp")  # UF(abbreviation='SP', name='São Paulo', ibge_code=35, region='Sudeste')
 uf.get("Sao Paulo").name  # 'São Paulo' (busca sem acento e sem diferenciar maiúsculas)
@@ -43,7 +43,7 @@ Alguns casos que costumam gerar dúvida:
 - **BA** é a UF com mais vizinhos (8).
 - Nenhuma UF é só ilha: todas têm pelo menos um vizinho.
 - Áreas em litígio (por exemplo, entre PI e CE) não mudam quem é vizinho de
-  quem; o `brdocs` usa a divisa da malha oficial vigente.
+  quem; o `pybrdocs` usa a divisa da malha oficial vigente.
 
 !!! note "Municípios e ruas"
     Municípios e vizinhança entre municípios ficam para uma decisão futura.

@@ -7,7 +7,7 @@ por ``open("arquivo.csv", encoding="utf-8")``.
 import csv
 import io
 
-from brdocs import cnpj
+from pybrdocs import cnpj
 
 # Dados fictícios: misturam máscaras, espaços, minúsculas e erros.
 PLANILHA = """fornecedor,cnpj

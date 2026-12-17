@@ -8,7 +8,7 @@ formato: 8 dígitos, diferente de `00000-000` (nenhuma faixa de CEP começa em
 zero).
 
 ```python
-from brdocs import cep
+from pybrdocs import cep
 
 cep.is_valid("01001-000")  # True
 cep.is_valid("99999-999")  # True: o formato está certo, mas pode não existir
@@ -16,5 +16,5 @@ cep.is_valid("99999-999")  # True: o formato está certo, mas pode não existir
 
 !!! note "Saber se o CEP existe"
     Confirmar que um CEP existe exige consultar a base dos Correios ou uma
-    API. Isso está fora do escopo do `brdocs`, que não faz acesso à rede
+    API. Isso está fora do escopo do `pybrdocs`, que não faz acesso à rede
     (veja os não-objetivos em [Arquitetura](../arquitetura.md)).

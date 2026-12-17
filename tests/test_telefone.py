@@ -11,9 +11,9 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from brdocs import ddd, telefone
-from brdocs._utils import MAX_INPUT_LENGTH
-from brdocs.exceptions import InvalidFormat, InvalidLength
+from pybrdocs import ddd, telefone
+from pybrdocs._utils import MAX_INPUT_LENGTH
+from pybrdocs.exceptions import InvalidFormat, InvalidLength
 
 MOBILE = "11999999999"
 LANDLINE = "1133334444"

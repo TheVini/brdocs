@@ -27,7 +27,7 @@ Daqui em diante, a seção 5 do `VERSIONAMENTO.md` vale sem exceções.
 - O CI testa do 3.10 ao 3.14 em Linux, Windows e macOS, sem runners antigos.
 - `X | None` funciona sem `from __future__ import annotations`. As
   importações existentes continuam válidas e não precisam ser removidas.
-- Quem ainda usa Python 3.9 não consegue instalar o `brdocs`.
+- Quem ainda usa Python 3.9 não consegue instalar o `pybrdocs`.
 - O próprio Python 3.10 também chegou ao fim da vida em 1º de outubro de 2026
   ([PEP 619](https://peps.python.org/pep-0619/)), mas o `actions/setup-python`
   ainda o oferece em todos os runners. A seção 5 do `VERSIONAMENTO.md` permite

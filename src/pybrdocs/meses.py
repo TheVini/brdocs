@@ -1,8 +1,8 @@
 """Meses do ano: de/para entre português e inglês, número e abreviação.
 
 Não é um documento, e sim um dado de referência (ver o ADR 0017, que ampliou
-o escopo do ``brdocs`` para dados de referência brasileiros). Por isso o
-módulo não segue o protocolo :class:`~brdocs.types.Document`: não há
+o escopo do ``pybrdocs`` para dados de referência brasileiros). Por isso o
+módulo não segue o protocolo :class:`~pybrdocs.types.Document`: não há
 ``format`` nem ``generate``, só a consulta.
 
 Toda função aceita o mês como número (``3`` ou ``"03"``), nome completo
@@ -24,7 +24,7 @@ Fontes:
   o equivalente em português), sem norma oficial.
 
 Examples:
-    >>> from brdocs import meses
+    >>> from pybrdocs import meses
     >>> meses.name("March")
     'março'
     >>> meses.name("marco", lang="en")
@@ -207,7 +207,7 @@ def number(value: str | int) -> int:
         >>> number(13)
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidFormat: Mês deve estar entre 1 e 12.
+        pybrdocs.exceptions.InvalidFormat: Mês deve estar entre 1 e 12.
     """
     # bool é subclasse de int, mas True como "janeiro" seria um erro escondido.
     if isinstance(value, int) and not isinstance(value, bool):
@@ -282,8 +282,8 @@ def name(value: str | int, *, lang: Language = "pt") -> str:
     Raises:
         TypeError: Se ``value`` não for ``str`` nem ``int``.
         ValueError: Se o mês não for reconhecido (na prática
-            :class:`~brdocs.exceptions.InvalidFormat` ou
-            :class:`~brdocs.exceptions.InvalidLength`) ou se ``lang`` não for
+            :class:`~pybrdocs.exceptions.InvalidFormat` ou
+            :class:`~pybrdocs.exceptions.InvalidLength`) ou se ``lang`` não for
             ``"pt"`` nem ``"en"``.
 
     Note:
@@ -322,8 +322,8 @@ def abbreviation(value: str | int, *, lang: Language = "pt", abnt: bool = False)
     Raises:
         TypeError: Se ``value`` não for ``str`` nem ``int``.
         ValueError: Se o mês não for reconhecido (na prática
-            :class:`~brdocs.exceptions.InvalidFormat` ou
-            :class:`~brdocs.exceptions.InvalidLength`) ou se ``lang`` não for
+            :class:`~pybrdocs.exceptions.InvalidFormat` ou
+            :class:`~pybrdocs.exceptions.InvalidLength`) ou se ``lang`` não for
             ``"pt"`` nem ``"en"``.
 
     Note:

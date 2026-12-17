@@ -1,4 +1,4 @@
-# brdocs
+# pybrdocs
 
 [![CI](https://github.com/TheVini/pybrdocs/actions/workflows/ci.yml/badge.svg)](https://github.com/TheVini/pybrdocs/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/pybrdocs)](https://pypi.org/project/pybrdocs/)
@@ -17,11 +17,11 @@ novo formato **alfanumérico**, que a Receita emite desde julho de 2026),
 📖 **Documentação completa:** <https://thevini.github.io/pybrdocs/>
 
 ```bash
-pip install pybrdocs  # o import continua sendo `brdocs`
+pip install pybrdocs
 ```
 
 ```python
-from brdocs import cep, cnpj, cpf
+from pybrdocs import cep, cnpj, cpf
 
 cpf.is_valid("158.813.998-03")  # True
 cpf.format("15881399803")  # '158.813.998-03'
@@ -47,8 +47,8 @@ cep.format("01001000")  # '01001-000'
 | Certidão (matrícula de 32 dígitos) | ✅ | ✅<br>`000000.00.00`<br>`.0000.0.00000`<br>`.000.0000000-00` | ✅ | Vale para nascimento, casamento, óbito e as demais certidões. A estrutura é do Provimento CNJ 149/2023, Art. 473 (código do serviço 55 e tipo do livro de 1 a 7 são conferidos). O cálculo dos dígitos verificadores **não tem fonte oficial**: segue o `validate-docbr`, a única implementação que achei, e **não foi conferido** com uma segunda biblioteca nem com uma certidão real. |
 | Boleto de cobrança | ✅ | ✅ (linha digitável com máscara) | | Linha digitável (47 dígitos) e código de barras (44). Só confere tamanho e dígitos verificadores, não o valor, o vencimento nem se o boleto existe. A Febraban só publica o padrão para associados: as regras vêm da especificação da Caixa, que diz segui-lo. Arrecadação (contas de consumo, começa com 8) não é suportada. |
 | Chave Pix aleatória | ✅ (só formato) | ✅ (UUID com hífens, minúsculas) | ✅ | UUID do DICT (formato do Manual Operacional do DICT, RFC 4122). Aceita qualquer versão de UUID e qualquer caixa. Só esta chave: CPF e CNPJ têm módulo próprio, e telefone e e-mail não têm regra única. Não confirma se a chave existe. |
-| Telefone | ✅ (só formato) | ✅ `(11) 99999-9999` (`to_e164` dá `+5511999999999`) | ✅ `mobile=False` para fixo | Só números do Brasil: DDD de `brdocs.ddd`, celular de 9 dígitos (começa em 9) e fixo de 8 (começa de 2 a 6); `+55` opcional. Aceita `(`, `)` e `+`, só aqui (ADR 0022). Não cobre outros países, `0800`, `4004` nem códigos curtos. Regras conferidas com a Resolução 749/2022 da Anatel; o celular aceita só o 9, embora a norma reserve também 7 e 8. Não confirma se a linha existe. |
-| Nomes fictícios (`brdocs.nome`) | | | ✅ `full_name`, `first_name`, `last_name` | Não é documento: só gera nomes para dados de teste, com quantos nomes e sobrenomes quiser (`full_name(first_names=2, surnames=3)`). Sorteio entre os 200 nomes femininos, 200 masculinos e 200 sobrenomes mais comuns do Censo 2022 do IBGE. Acentos e partículas ("dos Santos") **foram postos de memória**. |
+| Telefone | ✅ (só formato) | ✅ `(11) 99999-9999` (`to_e164` dá `+5511999999999`) | ✅ `mobile=False` para fixo | Só números do Brasil: DDD de `pybrdocs.ddd`, celular de 9 dígitos (começa em 9) e fixo de 8 (começa de 2 a 6); `+55` opcional. Aceita `(`, `)` e `+`, só aqui (ADR 0022). Não cobre outros países, `0800`, `4004` nem códigos curtos. Regras conferidas com a Resolução 749/2022 da Anatel; o celular aceita só o 9, embora a norma reserve também 7 e 8. Não confirma se a linha existe. |
+| Nomes fictícios (`pybrdocs.nome`) | | | ✅ `full_name`, `first_name`, `last_name` | Não é documento: só gera nomes para dados de teste, com quantos nomes e sobrenomes quiser (`full_name(first_names=2, surnames=3)`). Sorteio entre os 200 nomes femininos, 200 masculinos e 200 sobrenomes mais comuns do Censo 2022 do IBGE. Acentos e partículas ("dos Santos") **foram postos de memória**. |
 | Inscrição estadual | ✅ | ✅ (máscara da UF) | ✅ | **todas as 27 UFs**; a UF é obrigatória e só por nome (`is_valid(valor, uf="SP")`), e uma UF sem regra lança `ValueError`. BA aceita 8 ou 9 dígitos, RN 9 ou 10, PE o e-Fisco (9) e o antigo CACEPE (14), e RO e TO também o formato antigo. Regras dos roteiros do Sintegra (e, em GO, da secretaria), com lacunas sinalizadas (RJ e DF sem roteiro oficial legível; MG, SP, BA, GO, PE, AM, MA, MT, MS, PB, RN, TO, RR e AP com lacunas). Só inscrições numéricas (sem a de produtor rural de SP). |
 
 ## UFs (dado de referência)
@@ -58,7 +58,7 @@ IBGE (códigos e regiões da API de localidades; vizinhos calculados da malha
 territorial oficial, conferidos em 2026-12-16):
 
 ```python
-from brdocs import uf
+from pybrdocs import uf
 
 uf.get(
     "Sao Paulo"
@@ -80,7 +80,7 @@ estão fora do escopo.
 código existe:
 
 ```python
-from brdocs import ddi
+from pybrdocs import ddi
 
 ddi.countries("55")  # ('Brasil',)
 ddi.countries("7")  # ('Rússia', 'Cazaquistão'): código compartilhado
@@ -97,7 +97,7 @@ Os nomes em português vêm do Unicode CLDR e a divisão em territórios do
 conferem se o código existe no plano da Anatel (67 códigos):
 
 ```python
-from brdocs import ddd
+from pybrdocs import ddd
 
 ddd.ufs("11")  # ('SP',)
 ddd.ufs("61")  # ('DF', 'GO'): Brasília e o entorno goiano
@@ -118,7 +118,7 @@ abreviação. Aceita o número, o nome ou a abreviação, nos dois idiomas, sem
 diferenciar maiúsculas e com ou sem acento.
 
 ```python
-from brdocs import meses
+from pybrdocs import meses
 
 meses.name("March")  # 'março'
 meses.name("marco", lang="en")  # 'March'
@@ -154,13 +154,13 @@ conferido numa cópia publicada por uma universidade, mas parte do inglês
 
 ### Feriados nacionais e estaduais
 
-`brdocs.feriados` não é documento: calcula por regra (a lei e a Páscoa) os
+`pybrdocs.feriados` não é documento: calcula por regra (a lei e a Páscoa) os
 feriados nacionais de qualquer ano de **2003 a 9999**, sem tabela e sem rede.
 
 ```python
 from datetime import date
 
-from brdocs import feriados
+from pybrdocs import feriados
 
 feriados.is_holiday(date(2026, 4, 3))  # True (Paixão de Cristo)
 feriados.holidays(2026)  # 10 feriados, cada um Holiday(date, name)
@@ -184,21 +184,21 @@ Municipais ficam de fora.
   caracteres.
 - **`validate(value)`** devolve o número sem máscara ou lança uma exceção que
   diz o motivo (`InvalidLength`, `InvalidFormat` ou `InvalidChecksum`, de
-  `brdocs.exceptions`, todas `ValueError`). Útil para mensagens melhores em
+  `pybrdocs.exceptions`, todas `ValueError`). Útil para mensagens melhores em
   formulários.
 - **`format(value)`** devolve a máscara padrão. Lança `ValueError` se o
   tamanho estiver errado e `TypeError` se não receber `str`. Só confere o
   tamanho: valide antes com `is_valid` se precisar. No CNPJ, letras nos 2
-  últimos caracteres (os dígitos verificadores) emitem `DeprecationWarning` e
-  passarão a lançar `ValueError` na 0.4.0.
+  últimos caracteres (os dígitos verificadores) lançam `InvalidFormat`
+  (`ValueError`) desde a 0.4.0.
 - **`generate(masked=False, rng=None)`** cria números válidos para testes.
   Passe `rng=random.Random(42)` para resultados reproduzíveis.
 
-Todo documento segue o mesmo contrato, `brdocs.types.Document`, então dá para
+Todo documento segue o mesmo contrato, `pybrdocs.types.Document`, então dá para
 escrever código genérico e tipado:
 
 ```python
-from brdocs.types import Document
+from pybrdocs.types import Document
 
 
 def normalizar(doc: Document, valor: str) -> str | None:
@@ -227,7 +227,7 @@ pandas, PySpark, Great Expectations e Pydantic, e o antes e depois do CNPJ alfan
 - **Zero à esquerda**: um CPF, CNPJ ou CEP lido como número (planilha, pandas)
   perde o zero e é recusado de propósito. Leia a coluna como texto; o
   [guia](https://thevini.github.io/pybrdocs/guia/) mostra como recuperar com `zfill`.
-- **Nomes**: `brdocs.nome` só gera; não valida nomes. O sorteio é uniforme
+- **Nomes**: `pybrdocs.nome` só gera; não valida nomes. O sorteio é uniforme
   (não segue a frequência real) e qualquer nome comum pode coincidir com o de
   uma pessoa real. Use só em testes.
 - **Feriados**: nacionais e os estaduais de AC, AM, BA, CE, DF, ES, MA, MG, MS, PA, PB, PI, RJ, RN, RO, RS, SE e SP, de 2003 a 9999. Anos futuros seguem a lei
@@ -274,10 +274,10 @@ Detalhes em [`docs/arquitetura.md`](docs/arquitetura.md).
 
 ## Versões e compatibilidade
 
-O `brdocs` segue o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
+O `pybrdocs` segue o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 Nenhuma função some ou muda de comportamento sem antes emitir um
 `DeprecationWarning` por um período, dizendo o que usar no lugar. Enquanto a
-versão for `0.x`, fixe a minor (`pybrdocs>=0.3,<0.4`). As regras completas
+versão for `0.x`, fixe a minor (`pybrdocs>=0.4,<0.5`). As regras completas
 estão em [`VERSIONAMENTO.md`](VERSIONAMENTO.md), e o que mudou em cada versão,
 no [`CHANGELOG.md`](CHANGELOG.md).
 

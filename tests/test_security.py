@@ -9,7 +9,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from brdocs import (
+from pybrdocs import (
     boleto,
     cep,
     certidao,
@@ -25,7 +25,7 @@ from brdocs import (
     telefone,
     titulo_eleitor,
 )
-from brdocs._utils import MAX_INPUT_LENGTH
+from pybrdocs._utils import MAX_INPUT_LENGTH
 
 VALID = {
     cpf: "158.813.998-03",

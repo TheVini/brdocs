@@ -8,11 +8,11 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from brdocs import ddd, uf
-from brdocs._utils import MAX_INPUT_LENGTH
-from brdocs.exceptions import InvalidFormat, InvalidLength
+from pybrdocs import ddd, uf
+from pybrdocs._utils import MAX_INPUT_LENGTH
+from pybrdocs.exceptions import InvalidFormat, InvalidLength
 
-# Os 67 DDDs do plano da Anatel (ver docstring de brdocs.ddd).
+# Os 67 DDDs do plano da Anatel (ver docstring de pybrdocs.ddd).
 ALL_CODES = [
     *(str(n) for n in range(11, 20)),  # SP
     "21", "22", "24", "27", "28",
@@ -91,7 +91,7 @@ def test_every_uf_has_a_code_and_tuples_are_sorted():
         result = ddd.ufs(code)
         assert list(result) == sorted(set(result))
         seen.update(result)
-    # Toda sigla devolvida existe em brdocs.uf, e toda UF tem ao menos um DDD.
+    # Toda sigla devolvida existe em pybrdocs.uf, e toda UF tem ao menos um DDD.
     assert seen == UFS
 
 

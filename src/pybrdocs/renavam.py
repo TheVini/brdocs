@@ -22,7 +22,7 @@ zeros à esquerda (``codigo.zfill(11)``). Zeros à esquerda não mudam a soma
 ponderada, então o DV continua o mesmo.
 
 Examples:
-    >>> from brdocs import renavam
+    >>> from pybrdocs import renavam
     >>> renavam.is_valid("52601815907")
     True
     >>> renavam.format(" 5260181590-7 ")
@@ -98,7 +98,7 @@ def validate(value: str) -> str:
         >>> validate("52601815908")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidChecksum: RENAVAM com dígito verificador incorreto.
+        pybrdocs.exceptions.InvalidChecksum: RENAVAM com dígito verificador incorreto.
     """
     digits = _digits(value)
     if digits == digits[0] * _LENGTH:
@@ -174,8 +174,8 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         ValueError: Se a entrada não tiver exatamente 11 dígitos, tiver
             caracteres além de dígitos, espaços, ``.``, ``-`` e ``/``, ou
             mais de 64 caracteres. Na prática é uma subclasse
-            (:class:`~brdocs.exceptions.InvalidLength` ou
-            :class:`~brdocs.exceptions.InvalidFormat`).
+            (:class:`~pybrdocs.exceptions.InvalidLength` ou
+            :class:`~pybrdocs.exceptions.InvalidFormat`).
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso. O tamanho da entrada
@@ -188,7 +188,7 @@ def format(value: str) -> str:  # noqa: A001 - nome escolhido para a API.
         >>> format("123")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidLength: RENAVAM deve ter 11 dígitos, mas a entrada tem 3. Código antigo, de 9 dígitos? Complete com zeros à esquerda.
+        pybrdocs.exceptions.InvalidLength: RENAVAM deve ter 11 dígitos, mas a entrada tem 3. Código antigo, de 9 dígitos? Complete com zeros à esquerda.
     """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     return _digits(value)
 

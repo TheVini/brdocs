@@ -9,8 +9,15 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from brdocs import feriados
-from brdocs.feriados import FIRST_YEAR, LAST_YEAR, Holiday, easter, holidays, is_holiday
+from pybrdocs import feriados
+from pybrdocs.feriados import (
+    FIRST_YEAR,
+    LAST_YEAR,
+    Holiday,
+    easter,
+    holidays,
+    is_holiday,
+)
 
 years = st.integers(min_value=FIRST_YEAR, max_value=LAST_YEAR)
 

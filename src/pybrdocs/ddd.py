@@ -29,7 +29,7 @@ A lista de municípios de cada DDD fica de fora de propósito: são mais de
 revisa o plano. Ver ADR 0017 (dados de referência).
 
 Examples:
-    >>> from brdocs import ddd
+    >>> from pybrdocs import ddd
     >>> ddd.is_valid("11")
     True
     >>> ddd.ufs("61")
@@ -150,7 +150,7 @@ def validate(value: str) -> str:
         >>> validate("20")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidFormat: DDD inválido: o código não é usado no Brasil.
+        pybrdocs.exceptions.InvalidFormat: DDD inválido: o código não é usado no Brasil.
     """
     digits = only_digits(check_input(value, "DDD"))
     if len(digits) != _LENGTH:
@@ -206,8 +206,8 @@ def ufs(value: str) -> tuple[str, ...]:
         TypeError: Se ``value`` não for ``str``.
         ValueError: Se não for um DDD usado no Brasil, pelos mesmos motivos de
             :func:`validate` (é uma subclasse:
-            :class:`~brdocs.exceptions.InvalidLength` ou
-            :class:`~brdocs.exceptions.InvalidFormat`).
+            :class:`~pybrdocs.exceptions.InvalidLength` ou
+            :class:`~pybrdocs.exceptions.InvalidFormat`).
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso, como em

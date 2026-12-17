@@ -6,8 +6,8 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from brdocs import dias_uteis, feriados
-from brdocs.dias_uteis import (
+from pybrdocs import dias_uteis, feriados
+from pybrdocs.dias_uteis import (
     add_business_days,
     count_business_days,
     is_business_day,

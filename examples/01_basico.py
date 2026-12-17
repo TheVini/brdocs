@@ -3,7 +3,7 @@
 Rode com: python examples/01_basico.py
 """
 
-from brdocs import cep, cnpj, cpf
+from pybrdocs import cep, cnpj, cpf
 
 # Validação aceita com ou sem máscara e nunca lança exceção.
 print(cpf.is_valid("158.813.998-03"))  # True

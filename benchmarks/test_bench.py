@@ -16,8 +16,8 @@ from collections.abc import Callable
 
 import pytest
 
-from brdocs import cep, cnpj, cpf
-from brdocs._utils import MAX_INPUT_LENGTH
+from pybrdocs import cep, cnpj, cpf
+from pybrdocs._utils import MAX_INPUT_LENGTH
 
 rng = random.Random(0)
 N = 1_000

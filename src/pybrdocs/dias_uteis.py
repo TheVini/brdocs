@@ -1,22 +1,22 @@
 """Dias úteis: segunda a sexta que não são feriado.
 
 Um dia é **útil** se não cai em sábado nem domingo e não é um dos feriados de
-:mod:`brdocs.feriados` (nacionais e, com ``uf=``, os da UF). A definição é só
+:mod:`pybrdocs.feriados` (nacionais e, com ``uf=``, os da UF). A definição é só
 essa: Carnaval, Quarta-feira de Cinzas e Corpus Christi são pontos
 facultativos e **não** contam como feriado, embora bancos e muitos órgãos não
 funcionem neles. Quem precisa deles pode somá-los por fora: o domingo de
-Páscoa de :func:`brdocs.feriados.easter` menos 47 dias é a terça-feira de
+Páscoa de :func:`pybrdocs.feriados.easter` menos 47 dias é a terça-feira de
 Carnaval, e mais 60 dias é Corpus Christi. Feriados municipais também ficam de
 fora, e a lei de feriados pode mudar (ver ADR 0020 e ADR 0023).
 
-Os anos aceitos são os de :mod:`brdocs.feriados` (2003 a 9999); fora deles as
+Os anos aceitos são os de :mod:`pybrdocs.feriados` (2003 a 9999); fora deles as
 funções lançam ``ValueError``, em vez de tratar todo dia útil como feriado ou
 o contrário. Uma UF sem feriados estaduais modelados também lança
 ``ValueError``.
 
 Examples:
     >>> from datetime import date
-    >>> from brdocs import dias_uteis
+    >>> from pybrdocs import dias_uteis
     >>> dias_uteis.is_business_day(date(2026, 4, 3))  # Sexta-feira da Paixão
     False
     >>> dias_uteis.next_business_day(date(2026, 4, 2))
@@ -88,7 +88,7 @@ def is_business_day(day: date, *, uf: str | None = None) -> bool:
             feriados modelados.
 
     Note:
-        Complexidade: tempo e espaço O(1), a de :func:`brdocs.feriados.is_holiday`
+        Complexidade: tempo e espaço O(1), a de :func:`pybrdocs.feriados.is_holiday`
         (lista de no máximo uns dez feriados).
 
     Examples:
@@ -133,7 +133,7 @@ def add_business_days(day: date, days: int, *, uf: str | None = None) -> date:
     Note:
         Complexidade: tempo O(n) e espaço O(1), com n = ``abs(days)``, limitado
         a 10.000. O laço anda um dia por vez, e cada dia custa O(1) (a consulta
-        a :func:`brdocs.feriados.is_holiday`, só nos dias de semana). Há cerca
+        a :func:`pybrdocs.feriados.is_holiday`, só nos dias de semana). Há cerca
         de 1,4 dia corrido por dia útil.
 
     Examples:
@@ -218,7 +218,7 @@ def count_business_days(start: date, end: date, *, uf: str | None = None) -> int
         Complexidade: tempo O(y) e espaço O(1), com y = número de anos do
         intervalo (no máximo 7.997). Os dias de semana saem de aritmética com
         semanas inteiras (sem laço sobre os dias), e os feriados que caem em
-        dia de semana saem de uma chamada a :func:`brdocs.feriados.holidays`
+        dia de semana saem de uma chamada a :func:`pybrdocs.feriados.holidays`
         por ano, de custo O(1).
 
     Examples:

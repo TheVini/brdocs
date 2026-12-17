@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-import brdocs
+import pybrdocs
 
 ROOT = Path(__file__).parent.parent
 DOCS = ROOT / "docs"
@@ -23,10 +23,10 @@ def test_every_example_is_in_the_site(script):
     assert f'--8<-- "examples/{script.name}"' in page
 
 
-@pytest.mark.parametrize("module", [m for m in brdocs.__all__ if m != "__version__"])
+@pytest.mark.parametrize("module", [m for m in pybrdocs.__all__ if m != "__version__"])
 def test_every_public_module_is_in_the_api_reference(module):
     page = (DOCS / "referencia.md").read_text(encoding="utf-8")
-    assert f"::: brdocs.{module}" in page
+    assert f"::: pybrdocs.{module}" in page
 
 
 @pytest.mark.parametrize("page", sorted((DOCS / "projeto").glob("*.md")))

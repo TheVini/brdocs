@@ -8,8 +8,8 @@ precisa de sim ou não, ``is_valid`` basta (ADR 0004 e ADR 0012).
 As mensagens nunca repetem o valor recebido (LGPD, ADR 0006).
 
 Examples:
-    >>> from brdocs import cpf
-    >>> from brdocs.exceptions import InvalidChecksum
+    >>> from pybrdocs import cpf
+    >>> from pybrdocs.exceptions import InvalidChecksum
     >>> try:
     ...     cpf.validate("158.813.998-04")
     ... except InvalidChecksum as erro:
@@ -29,7 +29,7 @@ class ValidationError(ValueError):
         Complexidade: criar ou lançar a exceção é O(1) em tempo e espaço.
 
     Examples:
-        >>> from brdocs import cnpj
+        >>> from pybrdocs import cnpj
         >>> try:
         ...     cnpj.validate("123")
         ... except ValidationError as erro:
@@ -48,7 +48,7 @@ class InvalidFormat(ValidationError):
         Complexidade: criar ou lançar a exceção é O(1) em tempo e espaço.
 
     Examples:
-        >>> from brdocs import cpf
+        >>> from pybrdocs import cpf
         >>> try:
         ...     cpf.validate("111.111.111-11")
         ... except InvalidFormat as erro:
@@ -64,7 +64,7 @@ class InvalidLength(ValidationError):
         Complexidade: criar ou lançar a exceção é O(1) em tempo e espaço.
 
     Examples:
-        >>> from brdocs import cep
+        >>> from pybrdocs import cep
         >>> try:
         ...     cep.validate("0100")
         ... except InvalidLength as erro:
@@ -80,7 +80,7 @@ class InvalidChecksum(ValidationError):
         Complexidade: criar ou lançar a exceção é O(1) em tempo e espaço.
 
     Examples:
-        >>> from brdocs import cnpj
+        >>> from pybrdocs import cnpj
         >>> try:
         ...     cnpj.validate("12.ABC.345/01DE-36")
         ... except InvalidChecksum as erro:

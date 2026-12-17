@@ -6,7 +6,7 @@
 ## Contexto
 
 O autor pediu que todo desenvolvimento, inclusive o gerado por IA, passe por
-uma análise de complexidade algorítmica com notação Big O. O `brdocs` valida
+uma análise de complexidade algorítmica com notação Big O. O `pybrdocs` valida
 entradas vindas de formulários, então um laço ou uma regex que cresça mais que
 o necessário vira vetor de negação de serviço (ver ADR 0008, em que uma entrada
 de 100 MB levava cerca de 1 s).

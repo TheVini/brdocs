@@ -9,16 +9,16 @@ import sys
 from importlib import metadata, resources
 from pathlib import Path
 
-import brdocs
+import pybrdocs
 
 
 def test_py_typed_is_shipped():
     # Sem py.typed, mypy e pyright ignoram os tipos da biblioteca (PEP 561).
-    assert resources.files("brdocs").joinpath("py.typed").is_file()
+    assert resources.files("pybrdocs").joinpath("py.typed").is_file()
 
 
 def test_version_matches_metadata():
-    assert metadata.version("pybrdocs") == brdocs.__version__
+    assert metadata.version("pybrdocs") == pybrdocs.__version__
 
 
 def test_no_runtime_dependencies():
@@ -45,4 +45,4 @@ def test_pypi_description_has_no_relative_links():
 def test_pypi_description_mentions_install_and_import():
     text = (Path(__file__).parent.parent / "PYPI.md").read_text(encoding="utf-8")
     assert "pip install pybrdocs" in text
-    assert "from brdocs import" in text
+    assert "from pybrdocs import" in text
