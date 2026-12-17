@@ -57,7 +57,7 @@ que lista os feriados nacionais de 2026. Os nomes são os da Portaria.
 Com `uf="SP"`, `holidays` e `is_holiday` somam os feriados da UF aos
 nacionais. A [Lei 9.093/1995](https://www.planalto.gov.br/ccivil_03/leis/l9093.htm),
 art. 1º, II, diz que o feriado civil estadual é "a data magna do Estado
-fixada em lei estadual". UFs suportadas por ora: **AC, AM, BA, CE, DF, ES, MA, MG, MS, PA, PB, PI, RN, RO, RS, SE e SP**
+fixada em lei estadual". UFs suportadas por ora: **AC, AM, BA, CE, DF, ES, MA, MG, MS, PA, PB, PI, RJ, RN, RO, RS, SE e SP**
 (`feriados.SUPPORTED_UFS`); as outras entram aos poucos. Uma UF sem regra
 lança `ValueError`, como na inscrição estadual, para não devolver só os
 nacionais em silêncio.
@@ -88,6 +88,9 @@ feriados.holidays(2026, uf="PE")  # ValueError: UF ainda sem regra
 | PA | 15/8 | Adesão do Grão-Pará à Independência do Brasil | [Lei estadual 37/1947](https://bancodeleis.alepa.pa.gov.br/arquivos/lei37_1947_31943.pdf), art. 1º; ainda listado no Decreto 4.464/2025 |
 | PB | 5/8 | Data Magna da Paraíba | Lei estadual 10.601/2015 (Diário Oficial de 17/12/2015), art. 1º; vale desde **2016** |
 | PI | 19/10 | Dia do Piauí | Lei estadual 176/1937, art. 1º, citada pelo Decreto 23.520/2025; o texto original **não** foi baixado |
+| RJ | 20/11 | Dia Nacional da Consciência Negra | Lei estadual 4.007/2002, citada em [notícia do STF](https://noticias.stf.jus.br/?p=16819); nacional também desde 2024, e então aparece duas vezes |
+| RJ | 23/4 | Dia de São Jorge | Lei estadual 5.198/2008, que o STF manteve em 2023; vale desde **2008** |
+| RJ | terça-feira de Carnaval (47 dias antes da Páscoa) | Carnaval | Lei estadual 5.243/2008, citada em [notícia do STF](https://noticias.stf.jus.br/?p=17713) (ADI 4131, cujo resultado não achei); vale desde **2009** |
 | RN | 3/10 | Mártires de Cunhaú e Uruaçu | Decreto 34.300/2025 do RN ([LegisWeb](https://www.legisweb.com.br/legislacao/?id=472130)) o lista como feriado estadual; a lei **não** foi achada; vale desde **2007**, como na `holidays`. O 7/8 que a `holidays` traz não consta do decreto e não entra |
 | RO | 4/1 | Instalação do Estado de Rondônia | Decreto 31.210/2026 de RO o lista como feriado estadual; a lei **não** foi achada. O 18/6 (Dia do Evangélico) aparece nele só como feriado de alguns municípios e não entra |
 | RS | 20/9 | Revolução Farroupilha | Constituição do Rio Grande do Sul, art. 6º, parágrafo único (Emenda 11/1995) |

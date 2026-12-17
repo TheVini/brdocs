@@ -148,6 +148,8 @@ def test_module_docstring_mentions_future_years():
         ("BA", date(2026, 7, 2), "Independência da Bahia"),
         ("CE", date(2026, 3, 25), "Data Magna do Ceará"),
         ("ES", date(2026, 4, 13), "Nossa Senhora da Penha"),
+        ("RJ", date(2026, 4, 23), "Dia de São Jorge"),
+        ("RJ", date(2026, 11, 20), "Dia Nacional da Consciência Negra"),
         ("RN", date(2026, 10, 3), "Mártires de Cunhaú e Uruaçu"),
         ("RO", date(2026, 1, 4), "Instalação do Estado de Rondônia"),
         ("AC", date(2026, 3, 8), "Dia Internacional da Mulher"),
@@ -173,10 +175,11 @@ def test_state_holiday(uf, day, name):
     assert is_holiday(day, uf=uf)
     # AM tem dois feriados estaduais por ano (o 20/11 também) e o AC, seis; os
     # outros, um.
-    extra = {"AM": 2, "AC": 6}.get(uf, 1)
+    extra = {"AM": 2, "AC": 6, "RJ": 3}.get(uf, 1)
     assert len(holidays(2026, uf=uf)) == 10 + extra
     other = "SP" if uf != "SP" else "BA"
-    if uf != "MG":  # o 21/4 de MG também é nacional
+    if (uf, day) not in {("MG", date(2026, 4, 21)), ("RJ", date(2026, 11, 20))}:
+        # o 21/4 de MG e o 20/11 do RJ também são nacionais
         assert not is_holiday(day)
         assert not is_holiday(day, uf=other)
 
@@ -262,13 +265,13 @@ def test_uf_is_normalized(uf):
     assert is_holiday(date(2026, 7, 9), uf=uf)
 
 
-@pytest.mark.parametrize("uf", ["XX", "", "São Paulo", "RJ"])
+@pytest.mark.parametrize("uf", ["XX", "", "São Paulo", "PR"])
 def test_unsupported_uf_raises(uf):
     with pytest.raises(
         ValueError,
         match=(
             "UFs suportadas são AC, AM, BA, CE, DF, ES, MA, MG, MS, PA, PB, PI, "
-            "RN, RO, RS, SE, SP"
+            "RJ, RN, RO, RS, SE, SP"
         ),
     ):
         holidays(2026, uf=uf)
@@ -299,6 +302,14 @@ def test_acre_first_years():
     assert is_holiday(date(2004, 9, 5), uf="AC")
 
 
+def test_rio_carnival_is_tuesday_before_lent():
+    # Lei 5.243/2008 (RJ): terça de Carnaval, 47 dias antes da Páscoa.
+    assert Holiday(date(2026, 2, 17), "Carnaval") in holidays(2026, uf="RJ")
+    assert Holiday(date(2009, 2, 24), "Carnaval") in holidays(2009, uf="RJ")
+    assert all(h.name != "Carnaval" for h in holidays(2008, uf="RJ"))
+    assert all(h.name != "Carnaval" for h in holidays(2026, uf="SP"))
+
+
 def test_supported_ufs_is_sorted_tuple():
     assert feriados.SUPPORTED_UFS == (
         "AC",
@@ -313,6 +324,7 @@ def test_supported_ufs_is_sorted_tuple():
         "PA",
         "PB",
         "PI",
+        "RJ",
         "RN",
         "RO",
         "RS",

@@ -20,6 +20,11 @@ formato.
 
 ### Adicionado
 
+- `feriados`: `uf="RJ"` (20 de novembro, Lei 4.007/2002; 23 de abril, Lei
+  5.198/2008, desde 2008; e a terça-feira de Carnaval, Lei 5.243/2008, desde
+  2009). Os números das leis vêm de notícias do STF; os textos não foram
+  conferidos. PR, RR, SC, TO, AL, AP, GO, MT e PE ainda não entram. Vale
+  também para `dias_uteis`.
 - `feriados`: `uf="AC"` (20/1, 23/1, 8/3, 15/6, 5/9 e 17/11, nas datas fixas
   das leis; o adiamento da Lei 2.126/2009 **não** é modelado), `uf="RN"` (3 de
   outubro, desde 2007) e `uf="RO"` (4 de janeiro). Os textos das leis não
