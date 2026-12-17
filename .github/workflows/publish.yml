@@ -6,7 +6,7 @@ name: Publicar no PyPI
 #
 # ANTES DE PUBLICAR (uma vez):
 #  1. No PyPI, cadastre o publicador pendente (pending publisher): projeto
-#     `brdocs`, dono `TheVini`, repositório `brdocs`, workflow `publish.yml`,
+#     `pybrdocs`, dono `TheVini`, repositório `brdocs`, workflow `publish.yml`,
 #     environment `pypi`.
 #  2. No GitHub, crie o environment `pypi` (Settings > Environments) e, se
 #     quiser, exija sua aprovação manual antes de publicar.
@@ -54,7 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/p/brdocs
+      url: https://pypi.org/p/pybrdocs
     # Permissão só deste job: provar a origem ao PyPI (OIDC).
     permissions:
       id-token: write

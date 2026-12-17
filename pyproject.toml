@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "brdocs"
+name = "pybrdocs"
 dynamic = ["version"]
 description = "Validação, formatação e geração de documentos brasileiros (CPF, CNPJ alfanumérico, CEP). Sem dependências."
 readme = "README.md"

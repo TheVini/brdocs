@@ -16,16 +16,16 @@ def test_py_typed_is_shipped():
 
 
 def test_version_matches_metadata():
-    assert metadata.version("brdocs") == brdocs.__version__
+    assert metadata.version("pybrdocs") == brdocs.__version__
 
 
 def test_no_runtime_dependencies():
-    assert not metadata.requires("brdocs") or all(
-        "extra ==" in req for req in metadata.requires("brdocs")
+    assert not metadata.requires("pybrdocs") or all(
+        "extra ==" in req for req in metadata.requires("pybrdocs")
     )
 
 
 def test_minimum_python_declared():
-    requires_python = metadata.metadata("brdocs")["Requires-Python"]
+    requires_python = metadata.metadata("pybrdocs")["Requires-Python"]
     assert requires_python == ">=3.10"
     assert sys.version_info >= (3, 10)

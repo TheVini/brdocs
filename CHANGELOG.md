@@ -227,6 +227,10 @@ formato.
 
 ### Alterado
 
+- O nome de instalação no PyPI é `pybrdocs` (`pip install pybrdocs`), porque o
+  PyPI recusou `brdocs` por ser parecido com o projeto `br-docs`. O `import`
+  continua `brdocs`. Como nenhuma versão foi publicada antes, ninguém precisa
+  migrar.
 - `import brdocs` não carrega mais todos os módulos: cada um é importado no
   primeiro uso (`brdocs.cpf`, `from brdocs import cpf`), o que poupa tempo e
   memória de quem usa poucos documentos. O uso não muda (ADR 0021).

@@ -1,7 +1,7 @@
 # brdocs
 
 [![CI](https://github.com/TheVini/brdocs/actions/workflows/ci.yml/badge.svg)](https://github.com/TheVini/brdocs/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/brdocs)](https://pypi.org/project/brdocs/)
+[![PyPI](https://img.shields.io/pypi/v/pybrdocs)](https://pypi.org/project/pybrdocs/)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Dependências](https://img.shields.io/badge/depend%C3%AAncias-zero-brightgreen)
 ![Tipado](https://img.shields.io/badge/tipos-mypy%20strict-blue)
@@ -17,7 +17,7 @@ novo formato **alfanumérico**, que a Receita emite desde julho de 2026),
 📖 **Documentação completa:** <https://thevini.github.io/brdocs/>
 
 ```bash
-pip install brdocs
+pip install pybrdocs  # o import continua sendo `brdocs`
 ```
 
 ```python
@@ -275,7 +275,7 @@ Detalhes em [`docs/arquitetura.md`](docs/arquitetura.md).
 O `brdocs` segue o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 Nenhuma função some ou muda de comportamento sem antes emitir um
 `DeprecationWarning` por um período, dizendo o que usar no lugar. Enquanto a
-versão for `0.x`, fixe a minor (`brdocs>=0.3,<0.4`). As regras completas
+versão for `0.x`, fixe a minor (`pybrdocs>=0.3,<0.4`). As regras completas
 estão em [`VERSIONAMENTO.md`](VERSIONAMENTO.md), e o que mudou em cada versão,
 no [`CHANGELOG.md`](CHANGELOG.md).
 

@@ -7,7 +7,7 @@ Mercosul), **RENAVAM**, **CNH**, **CNS**, **título de eleitor**, **certidão** 
 tipada e testada.
 
 ```bash
-pip install brdocs
+pip install pybrdocs
 ```
 
 ```python
