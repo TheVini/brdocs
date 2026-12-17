@@ -57,6 +57,15 @@ def _as_date(day: object) -> date:
     return day.date() if isinstance(day, datetime) else day
 
 
+def _check_days(days: object) -> int:
+    # bool é subclasse de int, mas True como quantidade é quase certamente erro.
+    if not isinstance(days, int) or isinstance(days, bool):
+        raise TypeError("days deve ser int.")
+    if abs(days) > _MAX_DAYS:
+        raise ValueError(f"days pode ir no máximo até {_MAX_DAYS} dias úteis.")
+    return days
+
+
 def _is_weekday(day: date) -> bool:
     return day.weekday() < _WEEKEND_FIRST
 
@@ -136,12 +145,7 @@ def add_business_days(day: date, days: int, *, uf: str | None = None) -> date:
         datetime.date(2026, 4, 4)
     """
     start = _as_date(day)
-    # Como em _as_date: a checagem existe para quem passa outro tipo.
-    raw: object = days
-    if not isinstance(raw, int) or isinstance(raw, bool):
-        raise TypeError("days deve ser int.")
-    if abs(days) > _MAX_DAYS:
-        raise ValueError(f"days pode ir no máximo até {_MAX_DAYS} dias úteis.")
+    days = _check_days(days)
     # Valida o dia de partida (ano e UF) mesmo com days == 0.
     is_holiday(start, uf=uf)
     step = timedelta(days=1 if days > 0 else -1)
