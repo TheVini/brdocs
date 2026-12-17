@@ -54,6 +54,7 @@ STATE_SINCE = {
     ("CE", 3, 25): 2012,
     ("AM", 11, 20): 2010,
     ("RN", 10, 3): 2007,
+    ("RJ", 4, 23): 2008,
 }
 
 # O que a holidays lista e o brdocs não modela de propósito, por UF.

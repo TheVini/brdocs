@@ -174,6 +174,17 @@ _STATE: dict[str, tuple[tuple[int, int, str, int], ...]] = {
     # "Dia dos Santos Mártires de Cunhaú e Uruaçu", como feriado estadual. Não
     # achei a lei; vale desde 2007, primeiro ano em que a `holidays` o lista.
     # O 7/8 (Dia do RN), que a `holidays` traz, não consta desse decreto.
+    # Rio de Janeiro: três leis estaduais, citadas nas notícias do STF sobre as
+    # ADIs 4091, 4092 e 4131 (textos das leis não baixados). Lei 4.007/2002:
+    # 20/11, Dia Nacional da Consciência Negra (desde 2024 também é nacional e
+    # então aparece duas vezes). Lei 5.198/2008: 23/4, São Jorge; o STF a
+    # manteve em 2023 (voto do relator, Min. Alexandre de Moraes). A terça de
+    # Carnaval é a Lei 5.243/2008 (em _STATE_EASTER); não achei o resultado da
+    # ADI 4131 contra ela.
+    "RJ": (
+        (4, 23, "Dia de São Jorge", 2008),
+        (11, 20, "Dia Nacional da Consciência Negra", FIRST_YEAR),
+    ),
     "RN": ((10, 3, "Mártires de Cunhaú e Uruaçu", 2007),),
     # RO: o Decreto 31.210/2026 lista o 4 de janeiro, "Instalação do Estado de
     # Rondônia", como feriado estadual. Não achei a lei. O 18/6 (Dia do
@@ -211,6 +222,10 @@ _STATE_EASTER: dict[str, tuple[tuple[int, str, int], ...]] = {
     # da Prefeitura de Aracruz; o texto integral da lei não foi baixado). A lei
     # saiu depois da Páscoa de 2019, então o primeiro é o de 2020.
     "ES": ((8, "Nossa Senhora da Penha", 2020),),
+    # Lei 5.243/2008 do RJ: a terça-feira de Carnaval, 47 dias antes da
+    # Páscoa, é feriado estadual. Vale desde 2009, o primeiro Carnaval depois
+    # da lei (o de 2008 foi em 5/2), como na `holidays`.
+    "RJ": ((-47, "Carnaval", 2009),),
 }
 
 # Mudanças de data num ano só, por lei ou decreto: (UF, ano, mês, dia
