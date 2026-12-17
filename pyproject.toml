@@ -68,7 +68,7 @@ packages = ["src/pybrdocs"]
 # Arquivos só do repositório (CI, instruções para IAs, documentação interna)
 # não precisam ir no pacote publicado no PyPI.
 [tool.hatch.build.targets.sdist]
-exclude = ["/.github", "/.pre-commit-config.yaml", "/CLAUDE.md", "/docs"]
+exclude = ["/.github", "/.pre-commit-config.yaml", "/CLAUDE.md", "/docs", "/tools", "/mover_para_.github"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "src"]

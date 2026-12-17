@@ -77,6 +77,9 @@ src/pybrdocs/
 ├── _cli.py          # linha de comando: validar, formatar, gerar e dias úteis (ADR 0025, 0026, 0028 e 0029, interno)
 ├── _utils.py        # normalização de entrada (interno)
 └── _deprecation.py  # aviso de descontinuação (interno)
+
+tools/
+└── conferir_dados.py  # avisa se DDI/DDD ficaram desatualizados; fora do pacote (ADR 0031)
 ```
 
 Cada função pública segue o mesmo fluxo:

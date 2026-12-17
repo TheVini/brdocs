@@ -1,0 +1,47 @@
+name: Conferir DDI e DDD (mensal)
+
+# Compara as tabelas de DDI e DDD com o libphonenumber e abre uma issue se
+# houver diferença (ADR 0031). Não substitui a conferência oficial à mão.
+on:
+  schedule:
+    - cron: "0 9 1 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  conferir:
+    name: Conferir tabelas
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+      # Código 1 = diferenças (abre issue); 2 = fonte ilegível (falha o job).
+      - name: Rodar a conferência
+        id: conferir
+        run: |
+          set +e
+          python tools/conferir_dados.py > relatorio.md
+          echo "codigo=$?" >> "$GITHUB_OUTPUT"
+          cat relatorio.md
+      - name: Abrir issue se houver diferença
+        if: steps.conferir.outputs.codigo == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          titulo="Tabelas de DDI/DDD podem estar desatualizadas"
+          if [ -z "$(gh issue list --state open --search "$titulo in:title" --json number --jq '.[0].number')" ]; then
+            gh issue create --title "$titulo" --body-file relatorio.md
+          fi
+      - name: Falhar se a fonte não pôde ser lida
+        if: steps.conferir.outputs.codigo == '2'
+        run: exit 1
