@@ -148,6 +148,8 @@ def test_module_docstring_mentions_future_years():
         ("BA", date(2026, 7, 2), "Independência da Bahia"),
         ("CE", date(2026, 3, 25), "Data Magna do Ceará"),
         ("ES", date(2026, 4, 13), "Nossa Senhora da Penha"),
+        ("DF", date(2026, 11, 30), "Dia do Evangélico"),
+        ("MS", date(2026, 10, 11), "Criação do Estado de Mato Grosso do Sul"),
         ("MA", date(2026, 7, 28), "Adesão do Maranhão à Independência do Brasil"),
         ("MG", date(2026, 4, 21), "Data Magna de Minas Gerais"),
         ("PA", date(2026, 8, 15), "Adesão do Grão-Pará à Independência do Brasil"),
@@ -254,7 +256,9 @@ def test_uf_is_normalized(uf):
 def test_unsupported_uf_raises(uf):
     with pytest.raises(
         ValueError,
-        match="UFs suportadas são AM, BA, CE, ES, MA, MG, PA, PB, PI, RS, SE, SP",
+        match=(
+            "UFs suportadas são AM, BA, CE, DF, ES, MA, MG, MS, PA, PB, PI, RS, SE, SP"
+        ),
     ):
         holidays(2026, uf=uf)
     with pytest.raises(ValueError, match="UF sem feriados"):
@@ -279,9 +283,11 @@ def test_supported_ufs_is_sorted_tuple():
         "AM",
         "BA",
         "CE",
+        "DF",
         "ES",
         "MA",
         "MG",
+        "MS",
         "PA",
         "PB",
         "PI",
