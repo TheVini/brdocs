@@ -102,6 +102,7 @@ from brdocs import ddd
 
 ddd.ufs("11")  # ('SP',)
 ddd.ufs("61")  # ('DF', 'GO'): Brasília e o entorno goiano
+ddd.ufs("42")  # ('PR', 'SC'): Porto União (SC) usa o DDD paranaense
 ddd.is_valid("20")  # False, código não usado
 ```
 

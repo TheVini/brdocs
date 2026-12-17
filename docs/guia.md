@@ -329,6 +329,7 @@ ddd.is_valid("(11)")  # False: parênteses não são aceitos (entrada estrita)
 ddd.validate(" 21 ")  # '21'
 ddd.ufs("11")  # ('SP',)
 ddd.ufs("61")  # ('DF', 'GO')
+ddd.ufs("42")  # ('PR', 'SC'): Porto União (SC) usa o DDD paranaense
 ddd.ufs("20")  # InvalidFormat: o código não é usado no Brasil
 ```
 
