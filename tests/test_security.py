@@ -17,6 +17,7 @@ from brdocs import (
     cnpj,
     cns,
     cpf,
+    meses,
     pis,
     pix_aleatoria,
     placa,
@@ -216,3 +217,20 @@ def test_too_long_message():
     assert str(exc.value) == (
         "CPF longo demais: a entrada pode ter no máximo 64 caracteres."
     )
+
+
+@pytest.mark.parametrize("wrapper", WRAPPERS)
+def test_meses_rejects_month_wrapped_in_other_characters(wrapper):
+    # meses não é documento, mas recebe texto de usuário do mesmo jeito.
+    assert meses.is_valid("março") is True
+    value = wrapper.format("março")
+    assert meses.is_valid(value) is False
+    with pytest.raises(ValueError) as exc:
+        meses.name(value)
+    assert "março" not in str(exc.value)
+
+
+def test_meses_huge_input_is_rejected_fast():
+    start = time.perf_counter()
+    assert meses.is_valid("jan" * 10_000_000) is False
+    assert time.perf_counter() - start < 0.1

@@ -7,7 +7,8 @@ arquivo, em [`adr/`](adr/).
 ## Objetivo
 
 Ser a forma mais **confiável** e **previsível** de validar, formatar e gerar
-documentos brasileiros em Python: pequena, sem dependências, tipada e com
+documentos brasileiros em Python, com as tabelas de referência que andam junto
+com eles (UFs, por exemplo; ADR 0017): pequena, sem dependências, tipada e com
 cada regra ligada à sua fonte oficial.
 
 ## Princípios (em ordem de prioridade)
@@ -38,6 +39,9 @@ O que o projeto **não** fará, para que o escopo não cresça sem controle:
 - **Gerar números para uso real.** `generate` serve só para testes.
 - **Tratar nomes de pessoas** (validar, separar nome e sobrenome, dizer o
   sexo). `brdocs.nome` só gera nomes fictícios para testes (ADR 0018).
+- **Bases grandes ou que mudam o tempo todo**, como ruas, cruzamentos e
+  CEPs. Tabelas pequenas e estáveis (UFs, DDD, feriados) entram como dados
+  de referência embutidos (ADR 0017).
 - **Mascarar ou anonimizar** (ex.: `***.813.998-**`). Pode virar um módulo
   próprio no futuro, mas não é validação.
 
@@ -45,7 +49,7 @@ O que o projeto **não** fará, para que o escopo não cresça sem controle:
 
 ```
 src/brdocs/
-├── __init__.py      # API pública: os módulos cpf, cnpj, cep, pis, placa, renavam, cnh, cns, titulo_eleitor, certidao, boleto, pix_aleatoria, inscricao_estadual, types
+├── __init__.py      # API pública: os módulos cpf, cnpj, cep, pis, placa, renavam, cnh, cns, titulo_eleitor, certidao, boleto, pix_aleatoria, inscricao_estadual, meses, uf, types
 ├── types.py         # contrato (Protocol) que todo documento cumpre
 ├── cpf.py           # um módulo por documento
 ├── cnpj.py
@@ -54,14 +58,18 @@ src/brdocs/
 ├── placa.py
 ├── renavam.py
 ├── cnh.py
+├── feriados.py     # não é documento: feriados nacionais por regra (ADR 0020)
 ├── cns.py
 ├── titulo_eleitor.py
 ├── certidao.py
 ├── boleto.py
 ├── pix_aleatoria.py
 ├── inscricao_estadual.py
+├── ddd.py           # tabela de consulta (DDD -> UFs), não documento
+├── meses.py        # dado de referência, não documento (ADR 0017)
 ├── nome.py          # nomes fictícios: só gera, não é documento (ADR 0018)
 ├── _name_data.py    # listas do IBGE usadas por nome.py (interno)
+├── uf.py            # dado de referência: UFs e vizinhos (ADR 0017)
 ├── _utils.py        # normalização de entrada (interno)
 └── _deprecation.py  # aviso de descontinuação (interno)
 ```
@@ -109,8 +117,12 @@ docstring (ver ADR 0010). Resumo, no pior caso, com n = tamanho da entrada:
 | `certidao.generate` | O(1) | O(1) | 7 sorteios (serventia, acervo, ano, livro, livro, folha e termo), sem nova tentativa: toda base sorteada é válida. |
 | `pix_aleatoria.generate` | O(1) | O(1) | Um sorteio de 128 bits, sem nova tentativa: todo UUID é uma chave válida. |
 | `inscricao_estadual.generate` | O(1) | O(1) | Um sorteio de prefixo (nas UFs que exigem) e até 14 sorteios de dígito, sem nova tentativa: os dígitos verificadores são recalculados sobre qualquer base. |
+| `ddd.is_valid`, `ddd.validate`, `ddd.ufs` | O(1) | O(1) | Mesma recusa antecipada pelo tamanho; a busca num dicionário de 67 entradas é O(1). |
 | `nome.first_name`, `nome.last_name` | O(1) | O(1) | Um ou dois sorteios em listas de tamanho fixo (200). |
 | `nome.full_name` | O(k) | O(k) | k = nomes + sobrenomes, limitado a 400; `random.sample` copia no máximo uma lista de 200. |
+| `meses.number`, `name`, `abbreviation`, `is_valid` | O(1) | O(1) | O tamanho é checado (≤ 64) antes de copiar a entrada; a busca é num dicionário fixo de cerca de 70 chaves. |
+| `uf.get`, `uf.is_valid`, `uf.neighbors` | O(1) | O(1) | Entrada acima de 64 caracteres é recusada por `len`; a normalização percorre no máximo 64 caracteres e a busca é num dicionário de tamanho fixo. |
+| `feriados.holidays`, `is_holiday`, `easter` | O(1) | O(1) | No máximo 10 feriados por ano, e a Páscoa são cerca de 20 operações inteiras, sem laço. |
 | `_utils.only_digits`, `only_alnum` | O(n) | O(n) | Uma passagem da regex, sem retrocesso. Só são chamadas depois da checagem de tamanho, então n <= 64 na prática. |
 | `_deprecation.*` | O(1) por chamada | O(1) | Custo fixo de um `warnings.warn`; o repasse de argumentos é O(k), com k = número de argumentos nomeados. |
 
@@ -165,5 +177,11 @@ isso nenhum teste pode matá-los:
 - Em `cnh`: `zip(..., strict=True)` trocado por `strict=False` ou sem `strict`
   (a base sempre tem os 9 dígitos dos pesos), e o padrão de `masked` em
   `generate` trocado (a CNH não tem máscara, então `masked` não muda nada).
+
+- Em `feriados.easter`: `(b + 8) // 25` trocado por `(b + 9) // 25` (só
+  muda `f` nos séculos 41, 66 e 91, e nesses o `g` dá o mesmo resultado) e
+  `+ 15` trocado por `- 15` no cálculo de `h` (15 e -15 são iguais módulo 30).
+  O teste compara a Páscoa de todos os anos de 2003 a 9999 com a
+  `python-dateutil`.
 
 Um sobrevivente **fora** desta lista indica um teste faltando.

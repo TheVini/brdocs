@@ -20,6 +20,29 @@ formato.
 
 ### Adicionado
 
+- Módulo `brdocs.ddd`: `ufs("61")` diz em que UFs um DDD é usado (tupla,
+  porque o 61 cobre o DF e o entorno goiano), e `is_valid` e `validate`
+  conferem se o código está entre os 67 do plano da Anatel. Não lista os
+  municípios. A tabela foi escrita de memória e conferida com uma lista não
+  oficial; só o 61 foi conferido em documento da Anatel.
+- Módulo `brdocs.meses`, primeiro dado de referência (não é documento):
+  `name` traduz o nome do mês entre português e inglês, `abbreviation` dá a
+  abreviação de três letras (`jan`, `Sep`) ou a da ABNT NBR 6023 com
+  `abnt=True` (`jan.`, `maio`, `Sept.`), `number` dá o número de 1 a 12 e
+  `is_valid` diz se o valor é um mês. Todas aceitam número, nome ou
+  abreviação, em português ou inglês, sem diferenciar maiúsculas e com ou sem
+  acento. Mês não reconhecido lança `InvalidFormat` (um `ValueError`).
+
+- Módulo `brdocs.feriados` com os feriados nacionais de qualquer ano de 2003
+  a 9999, calculados por regra (sem tabela): `holidays(ano)` devolve a lista
+  de `Holiday(date, name)` em ordem, `is_holiday(dia)` diz se o dia é
+  feriado e `easter(ano)` dá o domingo de Páscoa. Fontes: Lei 662/1949
+  (redação da Lei 10.607/2002), Lei 6.802/1980, Lei 9.093/1995 (Sexta-feira
+  da Paixão) e Lei 14.759/2023 (20 de novembro, desde 2024); nomes da
+  Portaria MGI 11.460/2025. Anos futuros assumem a lei de hoje: se ela mudar,
+  uma versão minor muda a resposta. Pontos facultativos (Carnaval, Corpus
+  Christi) e feriados municipais não entram; anos fora do intervalo lançam
+  `ValueError`.
 - Site de documentação em <https://thevini.github.io/brdocs/>, com guia de
   uso, exemplos, o passo a passo de cada algoritmo e a referência da API.
 - `cnpj.is_valid(valor, *, alphanumeric=True)`: com `alphanumeric=False`,
@@ -97,7 +120,7 @@ formato.
   RJ os pesos vêm de um site independente (a página oficial só traz a regra do
   resto), e em MG o roteiro não diz o que fazer quando a soma do 1º dígito é
   múltipla de 10 (aqui, dígito 0). Só inscrições numéricas: a de produtor
-  rural de SP não é suportada. Este é o único módulo que não cumpre o
+  rural de SP não é suportada. Este é o único documento que não cumpre o
   protocolo `Document` (ver o ADR 0014).
 - Inscrição estadual de **BA, SC, GO, PE e CE** em `brdocs.inscricao_estadual`.
   A BA aceita 8 ou 9 dígitos, e PE aceita o e-Fisco (9 dígitos) e o formato
@@ -136,6 +159,13 @@ formato.
   Demográfico 2022 do IBGE ("Nomes no Brasil"). Os acentos e as partículas
   ("dos Santos") foram postos de memória, porque o IBGE os ignora. Nome não é
   documento: o módulo não valida nem formata (ver o ADR 0018).
+
+- Módulo `brdocs.uf`, o primeiro dado de referência (não é um documento):
+  as 27 UFs com sigla, nome, código do IBGE e região (`uf.get`, que aceita
+  sigla, nome com ou sem acento ou código), as UFs que fazem divisa com cada
+  uma (`uf.neighbors`), `uf.is_valid` para siglas e a tupla
+  `uf.ABBREVIATIONS`. Dados do IBGE (API de localidades e malha territorial),
+  embutidos e sem rede.
 
 ### Alterado
 
