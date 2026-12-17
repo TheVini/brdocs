@@ -117,7 +117,7 @@ docstring (ver ADR 0010). Resumo, no pior caso, com n = tamanho da entrada:
 | `titulo_eleitor.generate` | O(1) | O(1) | 2 sorteios (sequencial de 1 a 99999999 e UF de 1 a 28), sem nova tentativa: toda base sorteada é válida. |
 | `certidao.generate` | O(1) | O(1) | 7 sorteios (serventia, acervo, ano, livro, livro, folha e termo), sem nova tentativa: toda base sorteada é válida. |
 | `pix_aleatoria.generate` | O(1) | O(1) | Um sorteio de 128 bits, sem nova tentativa: todo UUID é uma chave válida. |
-| `inscricao_estadual.generate` | O(1) | O(1) | Um sorteio de prefixo (só GO) e até 13 sorteios de dígito, sem nova tentativa: os dígitos verificadores são recalculados sobre qualquer base. |
+| `inscricao_estadual.generate` | O(1) | O(1) | Um sorteio de prefixo (nas UFs que exigem) e até 14 sorteios de dígito, sem nova tentativa: os dígitos verificadores são recalculados sobre qualquer base. |
 | `ddi.is_valid`, `ddi.validate`, `ddi.countries` | O(1) | O(1) | Mesma recusa antecipada pelo tamanho; a busca num dicionário de 206 entradas é O(1). |
 | `ddd.is_valid`, `ddd.validate`, `ddd.ufs` | O(1) | O(1) | Mesma recusa antecipada pelo tamanho; a busca num dicionário de 67 entradas é O(1). |
 | `nome.first_name`, `nome.last_name` | O(1) | O(1) | Um ou dois sorteios em listas de tamanho fixo (200). |

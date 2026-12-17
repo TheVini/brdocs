@@ -149,6 +149,13 @@ formato.
   exemplos dos roteiros. Lacunas das fontes: o roteiro do DF no Sintegra é só
   imagem, então os pesos e a máscara vêm de um site independente (Buscador
   NCM), como no RJ; o do MS não traz exemplo nem máscara.
+- Inscrição estadual de **SE, RO, TO, AC, AP e RR** em
+  `brdocs.inscricao_estadual`, que passa a cobrir as 27 UFs. RO aceita o
+  formato atual (14 dígitos) e o antigo (9); TO, o atual (9) e o antigo (11,
+  com o tipo de empresa conferido); `generate` gera o atual. AC (01), AP (03) e
+  RR (24) conferem o prefixo. Lacunas das fontes: o formato atual do TO vem da
+  página da Sefaz-TO (o Sintegra só traz o antigo), e o roteiro de RR não diz
+  com todas as letras que o prefixo 24 é obrigatório.
 - Módulo `brdocs.nome` para nomes fictícios em dados de teste:
   `first_name(sex=None)`, `last_name(particles=True)` e
   `full_name(first_names=1, surnames=2, sex=None, particles=True)`, todos só
