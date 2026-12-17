@@ -60,7 +60,7 @@ formato.
   Anos de 2003 a 9999.
 - Módulo `brdocs.telefone`: `is_valid`, `validate`, `format`, `to_e164` e
   `generate` para telefone brasileiro (celular de 9 dígitos começando em 9 e
-  fixo de 8 começando de 2 a 5, com DDD de `brdocs.ddd`; `+55` opcional).
+  fixo de 8 começando de 2 a 6, com DDD de `brdocs.ddd`; `+55` opcional).
   Aceita `(`, `)` e `+` na entrada, só neste módulo (ADR 0022). Não cobre
   outros países, `0800`, `4004` nem códigos curtos. As regras de numeração
   foram conferidas com a Resolução 749/2022 da Anatel (arts. 11 e 12); o
