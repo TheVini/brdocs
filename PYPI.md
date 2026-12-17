@@ -48,25 +48,37 @@ Comandos: `validar`, `formatar` e `gerar` (`--mascara`, `--semente`, `-n`,
 `--alfanumerico` no CNPJ). Códigos de saída: **0** tudo certo, **1** algum valor
 inválido, **2** uso incorreto. A saída nunca repete o valor recebido (LGPD).
 Documentos: os mesmos que têm `is_valid` e `format`, menos a inscrição estadual.
-Veja `pybrdocs --help`.
+
+Idioma: o padrão é o português. `--lang en` (ou `PYBRDOCS_LANG=en`; a opção vence a
+variável) troca a ajuda e as mensagens para inglês, e o sistema nunca escolhe
+por você. Em inglês valem também `validate`, `format` e `generate` e as opções
+`--quiet`, `--mask`, `--seed`, `--count` e `--alphanumeric`.
+
+Veja `pybrdocs --help` (ou `pybrdocs --lang en --help`, para a ajuda em inglês).
 
 ### Command line (English)
 
 The package installs a `pybrdocs` command (also `python -m pybrdocs`):
-`pybrdocs <document> <command> [values]`. The command names are in
-Portuguese, like the rest of the library: `validar` (validate), `formatar`
-(format) and `gerar` (generate).
+`pybrdocs <document> <command> [values]`. Help and messages are in Portuguese
+by default (so existing scripts keep working); use `--lang en` or the
+`PYBRDOCS_LANG=en` environment variable for English (the flag wins over the
+variable; the system locale is never used). The commands are `validar`,
+`formatar` and `gerar`, with the English aliases `validate`, `format` and
+`generate`, plus `--quiet`, `--mask`, `--seed`, `--count` and `--alphanumeric`.
 
 ```bash
-pybrdocs cpf validar 158.813.998-03     # prints "válido" (valid), exit 0
-pybrdocs cnpj formatar 12abc34501de35   # 12.ABC.345/01DE-35
-pybrdocs cpf gerar -n 3 --mascara --semente 7   # 3 masked, reproducible CPFs
-cat cpfs.txt | pybrdocs cpf validar -q  # no values: reads one per stdin line
+pybrdocs --lang en cpf validate 158.813.998-03    # prints "valid", exit 0
+pybrdocs --lang en cpf validate 123               # invalid: wrong length (exit 1)
+pybrdocs cnpj formatar 12abc34501de35             # 12.ABC.345/01DE-35
+pybrdocs --lang en cpf generate -n 3 --mask --seed 7   # 3 masked, reproducible CPFs
+cat cpfs.txt | PYBRDOCS_LANG=en pybrdocs cpf validate -q   # reads one value per line
 ```
 
-Exit codes: **0** all good, **1** some value invalid, **2** incorrect usage.
-The output never echoes the input value (privacy). The `--help` text is in
-Portuguese.
+Exit codes: **0** all good, **1** some value invalid, **2** incorrect usage
+(same in both languages). The output never echoes the input value (privacy). In
+English the reason is only a category (`wrong length`, `wrong check digit`,
+`invalid format`); the Portuguese text keeps the full message. See
+[ADR 0026](https://github.com/TheVini/pybrdocs/blob/main/docs/adr/0026-cli-bilingue.md).
 
 ## Como se comporta
 

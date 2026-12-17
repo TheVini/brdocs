@@ -25,6 +25,13 @@ formato.
   com `validar`, `formatar` e `gerar`, leitura da entrada padrão e códigos de
   saída 0 (certo), 1 (algum inválido) e 2 (uso incorreto). Sem dependências
   novas; a saída nunca repete o valor recebido (ADR 0025).
+- Linha de comando bilíngue: `--lang pt|en` (ou a variável `PYBRDOCS_LANG`) troca a
+  ajuda e as mensagens para inglês. O padrão continua português e não depende do
+  idioma do sistema, então a saída atual (`válido`, `inválido: ...`) não muda.
+  Também valem os comandos `validate`, `format` e `generate` e as opções
+  `--quiet`, `--mask`, `--seed`, `--count` e `--alphanumeric`. Em inglês, o
+  motivo da invalidez mostra só a categoria (`wrong length`, `wrong check
+  digit`, `invalid format`). Códigos de saída iguais nos dois idiomas (ADR 0026).
 
 ## [0.4.0] - 2026-12-17
 

@@ -17,6 +17,12 @@ VALID_CPF = cpf.generate(rng=random.Random(1))
 VALID_CNPJ = "12.ABC.345/01DE-35"  # exemplo oficial da Receita
 
 
+@pytest.fixture(autouse=True)
+def _no_lang_env(monkeypatch):
+    """Isola os testes da variável PYBRDOCS_LANG do ambiente."""
+    monkeypatch.delenv("PYBRDOCS_LANG", raising=False)
+
+
 def run(argv, capsys, stdin=None, monkeypatch=None):
     if stdin is not None:
         assert monkeypatch is not None
@@ -247,3 +253,172 @@ def test_plain_cli_import_loads_only_the_chosen_document():
         check=False,
     )
     assert result.stdout.strip().endswith("[]")
+
+
+# --- Idioma (ADR 0026) ---------------------------------------------------
+
+
+def test_text_tables_have_the_same_keys():
+    assert _cli._TEXT["pt"].keys() == _cli._TEXT["en"].keys()
+
+
+def test_default_is_portuguese_even_with_a_foreign_system_locale(capsys, monkeypatch):
+    for name in ("LANG", "LC_ALL", "LANGUAGE", "LC_MESSAGES"):
+        monkeypatch.setenv(name, "en_US.UTF-8")
+    assert run(["cpf", "validar", VALID_CPF], capsys) == (0, "válido\n", "")
+
+
+def test_english_validate(capsys):
+    assert run(["--lang", "en", "cpf", "validate", VALID_CPF], capsys) == (
+        0,
+        "valid\n",
+        "",
+    )
+    code, out, err = run(["--lang", "en", "cpf", "validate", "123"], capsys)
+    assert (code, out, err) == (1, "invalid: wrong length\n", "")
+
+
+def test_english_reason_categories(capsys):
+    cases = {
+        "158.813.998-04": "wrong check digit",
+        "111.111.111-11": "invalid format",
+        "12": "wrong length",
+    }
+    for value, reason in cases.items():
+        code, out, _ = run(["--lang=en", "cpf", "validate", value], capsys)
+        assert (code, out) == (1, f"invalid: {reason}\n")
+        assert value not in out
+
+
+def test_english_reason_fallback_for_a_base_error():
+    assert _cli._reason(_cli.ValidationError("x"), "en") == "invalid"
+
+
+def test_english_format_and_error(capsys):
+    assert run(["--lang", "en", "cnpj", "format", "12abc34501de35"], capsys) == (
+        0,
+        "12.ABC.345/01DE-35\n",
+        "",
+    )
+    code, out, err = run(["--lang", "en", "cpf", "format", VALID_CPF, "12"], capsys)
+    assert code == 1
+    assert err == "value 2: wrong length\n"
+    assert "12" not in out.replace(VALID_CPF, "")
+
+
+def test_english_generate_with_english_options(capsys):
+    code, out, _ = run(
+        ["--lang", "en", "cpf", "generate", "--mask", "--seed", "7", "--count", "2"],
+        capsys,
+    )
+    assert code == 0
+    expected = random.Random(7)
+    assert out.split() == [
+        cpf.generate(masked=True, rng=expected),
+        cpf.generate(masked=True, rng=expected),
+    ]
+
+
+def test_english_alphanumeric_and_quiet_aliases(capsys):
+    _, out, _ = run(["cnpj", "gerar", "--alphanumeric", "--seed", "1"], capsys)
+    assert out.strip() == cnpj.generate(alphanumeric=True, rng=random.Random(1))
+    assert run(["cpf", "validar", "--quiet", "1"], capsys) == (1, "", "")
+
+
+@pytest.mark.parametrize(
+    ("alias", "canonical"),
+    [("validate", "validar"), ("format", "formatar"), ("generate", "gerar")],
+)
+def test_command_aliases_match_the_portuguese_names(alias, canonical, capsys):
+    tail = ["--semente", "4"] if canonical == "gerar" else [VALID_CPF]
+    pt = run(["cpf", canonical, *tail], capsys)
+    en = run(["cpf", alias.upper(), *tail], capsys)
+    # sem --lang, a saída continua em português nos dois nomes
+    assert pt == en
+
+
+def test_env_var_selects_english(capsys, monkeypatch):
+    monkeypatch.setenv("PYBRDOCS_LANG", "en")
+    assert run(["cpf", "validate", VALID_CPF], capsys) == (0, "valid\n", "")
+
+
+def test_lang_flag_beats_env_var(capsys, monkeypatch):
+    monkeypatch.setenv("PYBRDOCS_LANG", "en")
+    assert run(["--lang", "pt", "cpf", "validar", VALID_CPF], capsys)[1] == "válido\n"
+    monkeypatch.setenv("PYBRDOCS_LANG", "pt")
+    assert run(["--lang", "EN", "cpf", "validar", VALID_CPF], capsys)[1] == "valid\n"
+
+
+def test_empty_env_var_means_default(capsys, monkeypatch):
+    monkeypatch.setenv("PYBRDOCS_LANG", "")
+    assert run(["cpf", "validar", VALID_CPF], capsys)[1] == "válido\n"
+
+
+@pytest.mark.parametrize("argv", [["--lang", "fr", "cpf", "validar", "1"], ["--lang"]])
+def test_invalid_lang_flag_exits_2_in_both_languages(argv, capsys):
+    with pytest.raises(SystemExit) as info:
+        _cli.main(argv)
+    assert info.value.code == 2
+    assert "pybrdocs: " in capsys.readouterr().err
+
+
+def test_invalid_lang_message_is_bilingual_and_does_not_echo(capsys):
+    with pytest.raises(SystemExit) as info:
+        _cli.main(["--lang", "zz-secret", "cpf", "validar", "1"])
+    assert info.value.code == 2
+    err = capsys.readouterr().err
+    assert "pt ou en" in err and "pt or en" in err and "zz-secret" not in err
+
+
+def test_invalid_env_var_exits_2(capsys, monkeypatch):
+    monkeypatch.setenv("PYBRDOCS_LANG", "klingon")
+    with pytest.raises(SystemExit) as info:
+        _cli.main(["cpf", "validar", VALID_CPF])
+    assert info.value.code == 2
+    assert "klingon" not in capsys.readouterr().err
+
+
+def test_english_help(capsys):
+    with pytest.raises(SystemExit) as info:
+        _cli.main(["--lang", "en", "--help"])
+    assert info.value.code == 0
+    out = capsys.readouterr().out
+    assert "exit codes" in out and "show this help" in out
+    assert "mostra esta ajuda" not in out
+
+
+def test_help_language_from_env_var(capsys, monkeypatch):
+    monkeypatch.setenv("PYBRDOCS_LANG", "en")
+    with pytest.raises(SystemExit):
+        _cli.main(["-h"])
+    assert "show this help" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["--lang", "en", "cpf", "generate", "123"],
+        ["--lang", "en", "cep", "generate"],
+        ["--lang", "en", "cpf", "generate", "--alphanumeric"],
+        ["--lang", "en", "cpf", "generate", "--count", "0"],
+        ["--lang", "en", "cpf", "validate", "--mask", VALID_CPF],
+        ["--lang", "en", "cpf", "format", "--quiet", VALID_CPF],
+    ],
+)
+def test_english_usage_errors_exit_2(argv, capsys):
+    with pytest.raises(SystemExit) as info:
+        _cli.main(argv)
+    assert info.value.code == 2
+    err = capsys.readouterr().err
+    assert "pybrdocs: error: " in err
+    assert "erro:" not in err
+
+
+def test_lang_flag_works_after_the_values(capsys):
+    assert run(["cpf", "validar", VALID_CPF, "--lang", "en"], capsys)[1] == "valid\n"
+
+
+def test_python_dash_m_english_and_env():
+    result = _module("--lang", "en", "cpf", "validate", VALID_CPF)
+    assert (result.returncode, result.stdout) == (0, "valid\n")
+    assert _module("--lang", "xx").returncode == 2
