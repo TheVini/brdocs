@@ -20,6 +20,12 @@ formato.
 
 ### Adicionado
 
+- `feriados`: `uf="AM"` (5 de setembro, Lei 25/1977, e 20 de novembro, Lei
+  84/2010, desde 2010), `uf="CE"` (25 de março, Emenda Constitucional 73/2011,
+  desde 2012) e `uf="ES"` (Nossa Senhora da Penha, a segunda-feira 8 dias
+  depois da Páscoa, Lei 11.010/2019, desde 2020). No ES o texto da lei foi
+  conferido só por notícias; as demais, nos textos oficiais. Goiás e Alagoas
+  ainda não entram. Vale também para `dias_uteis`.
 - Módulo `brdocs.dias_uteis`: `is_business_day`, `next_business_day`,
   `add_business_days` (anda de -10.000 a 10.000 dias úteis) e
   `count_business_days` (de `start` incluído a `end` excluído), com `uf=` só
