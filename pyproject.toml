@@ -30,10 +30,10 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/TheVini/brdocs"
-Documentation = "https://thevini.github.io/brdocs/"
-Issues = "https://github.com/TheVini/brdocs/issues"
-Changelog = "https://github.com/TheVini/brdocs/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/TheVini/pybrdocs"
+Documentation = "https://thevini.github.io/pybrdocs/"
+Issues = "https://github.com/TheVini/pybrdocs/issues"
+Changelog = "https://github.com/TheVini/pybrdocs/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = [

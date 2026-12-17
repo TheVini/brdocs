@@ -57,7 +57,7 @@ Exceção, nos feriados (`brdocs.feriados`): a lista de um ano segue a lei. Se
 uma lei criar, mudar ou extinguir um feriado (nacional ou estadual), a versão seguinte muda a
 resposta para os anos afetados como versão **minor**, com entrada em
 "Alterado" no CHANGELOG citando a lei. É o dado que muda, não a API
-([ADR 0020](https://github.com/TheVini/brdocs/blob/main/docs/adr/0020-feriados-por-regra.md)).
+([ADR 0020](https://github.com/TheVini/pybrdocs/blob/main/docs/adr/0020-feriados-por-regra.md)).
 
 ### O que **não** é API pública (pode mudar a qualquer momento)
 
@@ -140,7 +140,7 @@ remoção é a que foi anunciada em `removed_in`, nunca antes.
 - Um `DeprecationWarning` em tempo de execução, apontando para a linha do
   **seu** código que precisa mudar, dizendo desde quando, até quando e o que
   usar no lugar.
-- A seção **Descontinuado** do [CHANGELOG](https://github.com/TheVini/brdocs/blob/main/CHANGELOG.md).
+- A seção **Descontinuado** do [CHANGELOG](https://github.com/TheVini/pybrdocs/blob/main/CHANGELOG.md).
 - A docstring da função, com a mesma informação.
 
 O Python esconde `DeprecationWarning` fora do `__main__`. Para vê-los:

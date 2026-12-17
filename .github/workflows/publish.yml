@@ -6,7 +6,7 @@ name: Publicar no PyPI
 #
 # ANTES DE PUBLICAR (uma vez):
 #  1. No PyPI, cadastre o publicador pendente (pending publisher): projeto
-#     `pybrdocs`, dono `TheVini`, repositório `brdocs`, workflow `publish.yml`,
+#     `pybrdocs`, dono `TheVini`, repositório `pybrdocs`, workflow `publish.yml`,
 #     environment `pypi`.
 #  2. No GitHub, crie o environment `pypi` (Settings > Environments) e, se
 #     quiser, exija sua aprovação manual antes de publicar.

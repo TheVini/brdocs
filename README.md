@@ -1,20 +1,20 @@
 # brdocs
 
-[![CI](https://github.com/TheVini/brdocs/actions/workflows/ci.yml/badge.svg)](https://github.com/TheVini/brdocs/actions/workflows/ci.yml)
+[![CI](https://github.com/TheVini/pybrdocs/actions/workflows/ci.yml/badge.svg)](https://github.com/TheVini/pybrdocs/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/pybrdocs)](https://pypi.org/project/pybrdocs/)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Dependências](https://img.shields.io/badge/depend%C3%AAncias-zero-brightgreen)
 ![Tipado](https://img.shields.io/badge/tipos-mypy%20strict-blue)
 ![Cobertura](https://img.shields.io/badge/cobertura-100%25-brightgreen)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green)](LICENSE)
-[![Documentação](https://img.shields.io/badge/docs-thevini.github.io%2Fbrdocs-blue)](https://thevini.github.io/brdocs/)
+[![Documentação](https://img.shields.io/badge/docs-thevini.github.io%2Fpybrdocs-blue)](https://thevini.github.io/pybrdocs/)
 
 Valide, formate e gere documentos brasileiros: **CPF**, **CNPJ** (inclusive o
 novo formato **alfanumérico**, que a Receita emite desde julho de 2026),
 **CEP**, **PIS/PASEP/NIS/NIT**, **placa de veículo** (antiga e Mercosul),
 **RENAVAM**, **CNH**, **CNS**, **título de eleitor**, **certidão** (matrícula de 32 dígitos), **boleto** (linha digitável), **chave Pix aleatória** **inscrição estadual** (algumas UFs) e **telefone** brasileiro. Traz também a tabela das **UFs** (sigla, nome, código do IBGE, região e UFs vizinhas). Também calcula os **feriados nacionais e estaduais** (algumas UFs) de 2003 a 9999, e os **dias úteis** (próximo dia útil, soma e contagem). Sem dependências, tipada e testada.
 
-📖 **Documentação completa:** <https://thevini.github.io/brdocs/>
+📖 **Documentação completa:** <https://thevini.github.io/pybrdocs/>
 
 ```bash
 pip install pybrdocs  # o import continua sendo `brdocs`
@@ -224,7 +224,7 @@ pandas, PySpark, Great Expectations e Pydantic, e o antes e depois do CNPJ alfan
   digitação. Um dígito trocado na base pode, raramente, gerar outro CPF válido.
 - **Zero à esquerda**: um CPF, CNPJ ou CEP lido como número (planilha, pandas)
   perde o zero e é recusado de propósito. Leia a coluna como texto; o
-  [guia](https://thevini.github.io/brdocs/guia/) mostra como recuperar com `zfill`.
+  [guia](https://thevini.github.io/pybrdocs/guia/) mostra como recuperar com `zfill`.
 - **Nomes**: `brdocs.nome` só gera; não valida nomes. O sorteio é uniforme
   (não segue a frequência real) e qualquer nome comum pode coincidir com o de
   uma pessoa real. Use só em testes.
