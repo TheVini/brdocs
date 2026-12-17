@@ -28,7 +28,7 @@ Enquanto a versão for `0.x`, a API ainda está se estabilizando. Nessa fase:
   depois de pelo menos **uma** versão minor com `DeprecationWarning`;
 - a exceção são correções de **segurança**, que podem mudar comportamento
   imediatamente, sempre marcadas com **QUEBRA:** no CHANGELOG;
-- **recomendação:** fixe a minor: `brdocs>=0.2,<0.3`.
+- **recomendação:** fixe a minor: `brdocs>=0.3,<0.4`.
 
 A versão `1.0.0` sai quando a API de CPF, CNPJ e CEP passar por duas minors
 seguidas sem nenhuma mudança incompatível. A partir dela vale a promessa do
@@ -174,7 +174,7 @@ recebendo correções de **segurança** por seis meses.
 
 ## 7. Como atualizar com segurança (para quem usa)
 
-1. Fixe o intervalo compatível: `brdocs>=1.2,<2` (ou `>=0.2,<0.3` na fase `0.x`).
+1. Fixe o intervalo compatível: `brdocs>=1.2,<2` (ou `>=0.3,<0.4` na fase `0.x`).
 2. Leia as seções **Alterado**, **Descontinuado** e **Removido** do CHANGELOG.
 3. Rode seus testes com avisos visíveis (seção 4) e resolva os
    `DeprecationWarning` antes da próxima major.
