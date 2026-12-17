@@ -106,9 +106,11 @@ ddd.is_valid("20")  # False, código não usado
 ```
 
 Não lista os municípios de cada DDD (são mais de 5.500 e mudam quando a
-Anatel revisa o plano). A tabela por UF foi escrita de memória e conferida
-com uma lista não oficial; só o caso do 61 foi conferido em documento da
-Anatel.
+Anatel revisa o plano). A tabela por UF foi escrita de memória e depois
+conferida, município por município, com o Plano Geral de Códigos Nacionais da
+Resolução Anatel 749/2022: os 67 códigos e as UFs de cada um batem. Essa versão
+do plano foi republicada depois e a republicação não foi conferida; códigos
+novos ou mudanças posteriores a 2022 podem faltar.
 ## Meses: português e inglês
 
 O módulo `meses` traduz o nome do mês entre português e inglês e dá a
