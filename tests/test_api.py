@@ -121,6 +121,7 @@ PUBLIC_API = {
         "FIRST_YEAR",
         "Holiday",
         "LAST_YEAR",
+        "SUPPORTED_UFS",
         "easter",
         "holidays",
         "is_holiday",

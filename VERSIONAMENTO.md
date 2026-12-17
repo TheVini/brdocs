@@ -54,7 +54,7 @@ topo deste documento.
     usa a biblioteca podem depender deles.
 
 Exceção, nos feriados (`brdocs.feriados`): a lista de um ano segue a lei. Se
-uma lei criar, mudar ou extinguir um feriado, a versão seguinte muda a
+uma lei criar, mudar ou extinguir um feriado (nacional ou estadual), a versão seguinte muda a
 resposta para os anos afetados como versão **minor**, com entrada em
 "Alterado" no CHANGELOG citando a lei. É o dado que muda, não a API
 ([ADR 0020](https://github.com/TheVini/brdocs/blob/main/docs/adr/0020-feriados-por-regra.md)).

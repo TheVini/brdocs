@@ -98,6 +98,8 @@ national: list[feriados.Holiday] = feriados.holidays(2026)
 first_day: date = national[0].date
 is_day_off: bool = feriados.is_holiday(date(2026, 12, 25))
 easter_sunday: date = feriados.easter(2026)
+state_day_off: bool = feriados.is_holiday(date(2026, 7, 9), uf="SP")
+holiday_ufs: tuple[str, ...] = feriados.SUPPORTED_UFS
 
 # Usos errados que o type checker precisa rejeitar.
 not_a_str: int = cpf.format("15881399803")  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]

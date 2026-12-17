@@ -49,8 +49,8 @@ código do IBGE, região e UFs vizinhas), com dados do IBGE (ver
   dá `'Sep'`. Aceita número, nome ou abreviação em português ou inglês (ver o
   [guia](guia.md#meses-portugues-e-ingles)).
 
-Além dos documentos, `brdocs.feriados` calcula os **feriados nacionais** de
-2003 a 9999 por regra, sem tabela (ver [como funciona](algoritmos/feriados.md)).
+Além dos documentos, `brdocs.feriados` calcula os **feriados nacionais** (e os
+estaduais de BA, MG, RS e SP) de 2003 a 9999 por regra, sem tabela (ver [como funciona](algoritmos/feriados.md)).
 
 ## Por que usar
 

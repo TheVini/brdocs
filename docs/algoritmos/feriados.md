@@ -1,7 +1,7 @@
-# Feriados nacionais
+# Feriados nacionais e estaduais
 
-O módulo `brdocs.feriados` calcula os feriados nacionais de **qualquer ano de
-2003 a 9999**, sem tabela de datas: os de data fixa vêm da lei, e a
+O módulo `brdocs.feriados` calcula os feriados nacionais (e, com `uf=`, os
+estaduais) de **qualquer ano de 2003 a 9999**, sem tabela de datas: os de data fixa vêm da lei, e a
 Sexta-feira Santa sai do cálculo da Páscoa.
 
 ```python
@@ -52,6 +52,42 @@ que lista os feriados nacionais de 2026. Os nomes são os da Portaria.
     todo o país, e a Portaria anual do governo federal a lista como feriado
     nacional; o módulo segue a Portaria.
 
+## Feriados estaduais
+
+Com `uf="SP"`, `holidays` e `is_holiday` somam os feriados da UF aos
+nacionais. A [Lei 9.093/1995](https://www.planalto.gov.br/ccivil_03/leis/l9093.htm),
+art. 1º, II, diz que o feriado civil estadual é "a data magna do Estado
+fixada em lei estadual". UFs suportadas por ora: **BA, MG, RS e SP**
+(`feriados.SUPPORTED_UFS`); as outras entram aos poucos. Uma UF sem regra
+lança `ValueError`, como na inscrição estadual, para não devolver só os
+nacionais em silêncio.
+
+```python
+feriados.is_holiday(date(2026, 9, 20))  # False
+feriados.is_holiday(date(2026, 9, 20), uf="RS")  # True
+feriados.holidays(2026, uf="PE")  # ValueError: UF ainda sem regra
+```
+
+| UF | Data | Feriado | Fonte |
+|---|---|---|---|
+| BA | 2/7 | Independência da Bahia | Constituição da Bahia, art. 6º, § 3º |
+| MG | 21/4 | Data Magna de Minas Gerais | Constituição de Minas Gerais, art. 256 ([Emenda 22/1997](https://www.almg.gov.br/legislacao-mineira/texto/EMC/22/1997/)) |
+| RS | 20/9 | Revolução Farroupilha | Constituição do Rio Grande do Sul, art. 6º, parágrafo único (Emenda 11/1995) |
+| SP | 9/7 | Revolução Constitucionalista de 1932 | [Lei estadual 9.497/1997](https://www.al.sp.gov.br/repositorio/legislacao/lei/1997/compilacao-lei-9497-05.03.1997.html) |
+
+!!! note "Mudanças de um ano só"
+    Em 2020, na pandemia de COVID-19, a Bahia
+    ([Decreto 19.723/2020](https://www.ba.gov.br/agerba/noticias/162)) e São
+    Paulo ([Lei 17.264/2020](https://www.al.sp.gov.br/repositorio/legislacao/lei/2020/lei-17264-22.05.2020.html))
+    anteciparam a data magna para 25 de maio, e o módulo segue isso. Não achei
+    mudança parecida no RS nem em MG (em MG o 21 de abril já é nacional).
+
+Em Minas Gerais a data magna cai no mesmo dia de Tiradentes: a lista traz os
+dois nomes no 21 de abril. O 16 de julho (Dia do Estado de Minas Gerais) é
+comemorativo, não feriado. O São João, na Bahia, é feriado municipal, não
+estadual. Os testes conferem as quatro UFs com a biblioteca `holidays` de
+2003 a 2100, que só difere nas mudanças de 2020.
+
 ## O que fica de fora
 
 - **Pontos facultativos:** Carnaval, Quarta-feira de Cinzas, Corpus Christi,
@@ -59,7 +95,7 @@ que lista os feriados nacionais de 2026. Os nomes são os da Portaria.
   lista, mas eles não são feriados por lei federal. Se precisar, calcule a
   partir da Páscoa: Carnaval é 47 dias antes (a terça) e Corpus Christi é 60
   dias depois.
-- **Feriados estaduais:** entram em versões próximas, com `uf=`.
+- **Feriados estaduais de outras UFs:** entram em versões próximas.
 - **Feriados municipais:** são milhares, criados por lei de cada município.
 
 ## Como a Páscoa é calculada

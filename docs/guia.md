@@ -355,10 +355,12 @@ conferido numa cópia publicada por uma universidade, mas parte do inglês
 (`Jan.`, `May`, `June`, `July`, `Oct.`, `Dec.`) foi escrita **de memória**. Um mês não reconhecido lança
 `ValueError` (na prática `InvalidFormat`), sem repetir o valor na mensagem.
 
-## Feriados nacionais
+
+## Feriados nacionais e estaduais
 
 `brdocs.feriados` não é documento: calcula os feriados nacionais de qualquer
-ano de 2003 a 9999, por regra (lei e Páscoa), sem tabela e sem rede.
+ano de 2003 a 9999, por regra (lei e Páscoa), sem tabela e sem rede. Com
+`uf=`, soma os da UF (por ora BA, MG, RS e SP).
 
 ```python
 from datetime import date
@@ -369,6 +371,7 @@ feriados.is_holiday(date(2026, 11, 20))  # True, desde 2024
 paixao = feriados.holidays(2026)[1]
 # Holiday(date=datetime.date(2026, 4, 3), name='Paixão de Cristo')
 feriados.easter(2026)  # datetime.date(2026, 4, 5)
+feriados.is_holiday(date(2026, 7, 9), uf="SP")  # True
 feriados.holidays(2002)  # ValueError: fora de 2003 a 9999
 ```
 
