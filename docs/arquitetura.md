@@ -64,6 +64,7 @@ src/brdocs/
 ├── boleto.py
 ├── pix_aleatoria.py
 ├── inscricao_estadual.py
+├── ddd.py           # tabela de consulta (DDD -> UFs), não documento
 ├── meses.py        # dado de referência, não documento (ADR 0017)
 ├── nome.py          # nomes fictícios: só gera, não é documento (ADR 0018)
 ├── _name_data.py    # listas do IBGE usadas por nome.py (interno)
@@ -115,6 +116,7 @@ docstring (ver ADR 0010). Resumo, no pior caso, com n = tamanho da entrada:
 | `certidao.generate` | O(1) | O(1) | 7 sorteios (serventia, acervo, ano, livro, livro, folha e termo), sem nova tentativa: toda base sorteada é válida. |
 | `pix_aleatoria.generate` | O(1) | O(1) | Um sorteio de 128 bits, sem nova tentativa: todo UUID é uma chave válida. |
 | `inscricao_estadual.generate` | O(1) | O(1) | Um sorteio de prefixo (só GO) e até 13 sorteios de dígito, sem nova tentativa: os dígitos verificadores são recalculados sobre qualquer base. |
+| `ddd.is_valid`, `ddd.validate`, `ddd.ufs` | O(1) | O(1) | Mesma recusa antecipada pelo tamanho; a busca num dicionário de 67 entradas é O(1). |
 | `nome.first_name`, `nome.last_name` | O(1) | O(1) | Um ou dois sorteios em listas de tamanho fixo (200). |
 | `nome.full_name` | O(k) | O(k) | k = nomes + sobrenomes, limitado a 400; `random.sample` copia no máximo uma lista de 200. |
 | `meses.number`, `name`, `abbreviation`, `is_valid` | O(1) | O(1) | O tamanho é checado (≤ 64) antes de copiar a entrada; a busca é num dicionário fixo de cerca de 70 chaves. |

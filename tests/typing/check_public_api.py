@@ -18,6 +18,7 @@ from brdocs import (
     cnpj,
     cns,
     cpf,
+    ddd,
     inscricao_estadual,
     meses,
     nome,
@@ -71,6 +72,8 @@ old_plate: str = placa.generate(mercosul=False)
 ie_ok: bool = inscricao_estadual.is_valid("110.042.490.114", uf="SP")
 ie_masked: str = inscricao_estadual.format("110042490114", uf="SP")
 ie_ufs: tuple[str, ...] = inscricao_estadual.SUPPORTED_UFS
+ddd_ok: bool = ddd.is_valid("11")
+ddd_ufs: tuple[str, ...] = ddd.ufs("61")
 month_pt: str = meses.name("March")
 month_en: str = meses.name(3, lang="en")
 month_abbr: str = meses.abbreviation("set", lang="en", abnt=True)

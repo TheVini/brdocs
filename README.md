@@ -74,6 +74,23 @@ uf.ABBREVIATIONS  # as 27 siglas, em ordem alfabética
 `ValueError` se nada corresponder. Municípios ainda não entram; ruas e CEPs
 estão fora do escopo.
 
+## Telefone: DDD
+
+`ddd.ufs` diz em que UF um DDD é usado; `ddd.is_valid` e `ddd.validate`
+conferem se o código existe no plano da Anatel (67 códigos):
+
+```python
+from brdocs import ddd
+
+ddd.ufs("11")  # ('SP',)
+ddd.ufs("61")  # ('DF', 'GO'): Brasília e o entorno goiano
+ddd.is_valid("20")  # False, código não usado
+```
+
+Não lista os municípios de cada DDD (são mais de 5.500 e mudam quando a
+Anatel revisa o plano). A tabela por UF foi escrita de memória e conferida
+com uma lista não oficial; só o caso do 61 foi conferido em documento da
+Anatel.
 ## Meses: português e inglês
 
 O módulo `meses` traduz o nome do mês entre português e inglês e dá a

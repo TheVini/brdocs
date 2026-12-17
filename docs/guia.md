@@ -272,6 +272,26 @@ cnpj.is_valid(str(2931375858480).zfill(14))  # True: '02931375858480'
     número errado em um válido por coincidência. Prefira corrigir a leitura
     dos dados a consertar depois.
 
+## Telefone: DDD
+
+O módulo `ddd` não é um documento: é uma tabela de consulta (ADR 0017). Tem
+`is_valid`, `validate` e `ufs`, mas não `format` nem `generate`.
+
+```python
+from brdocs import ddd
+
+ddd.is_valid("11")  # True
+ddd.is_valid("(11)")  # False: parênteses não são aceitos (entrada estrita)
+ddd.validate(" 21 ")  # '21'
+ddd.ufs("11")  # ('SP',)
+ddd.ufs("61")  # ('DF', 'GO')
+ddd.ufs("20")  # InvalidFormat: o código não é usado no Brasil
+```
+
+`ufs` devolve uma tupla porque um DDD pode cobrir mais de uma UF: o 61 é
+usado em Brasília e em municípios goianos do entorno. A lista de municípios de
+cada DDD fica de fora de propósito (mais de 5.500 municípios, que mudam
+quando a Anatel revisa o plano).
 ## Meses: português e inglês {#meses-portugues-e-ingles}
 
 O módulo `meses` traduz o nome do mês entre português e inglês e dá a
