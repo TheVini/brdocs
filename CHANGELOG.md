@@ -245,6 +245,14 @@ formato.
   **Como migrar:** use Python 3.10 ou mais novo. Como nenhuma versão foi
   publicada no PyPI, ninguém instalou o `brdocs` no 3.9 ainda.
 
+### Corrigido
+
+- `ddd.ufs`: o 42 passa a devolver `('PR', 'SC')` (Porto União, SC, usa o 42),
+  o 47 `('PR', 'SC')` (Rio Negro, PR) e o 49 `('PR', 'SC')` (Barracão, PR),
+  como no Plano Geral de Códigos Nacionais da Resolução Anatel 749/2022. Antes
+  cada um devolvia só uma UF. A tabela de 67 códigos foi conferida, município
+  por município, com esse plano.
+
 ## [0.2.0] - 2026-12-15
 
 ### Adicionado

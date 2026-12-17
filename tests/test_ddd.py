@@ -57,6 +57,10 @@ def test_unused_codes_are_invalid(code):
         ("61", ("DF", "GO")),
         ("62", ("GO",)),
         ("63", ("TO",)),
+        # Municípios de fronteira que usam o DDD da UF vizinha (PGCN, Res. 749).
+        ("42", ("PR", "SC")),
+        ("47", ("PR", "SC")),
+        ("49", ("PR", "SC")),
         ("65", ("MT",)),
         ("67", ("MS",)),
         ("68", ("AC",)),

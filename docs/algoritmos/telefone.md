@@ -13,10 +13,11 @@ país `+55` é opcional; outro código de país é inválido.
 
 !!! warning "Fonte não conferida"
     Estas regras foram **escritas de memória**. O Regulamento de Numeração da
-    Anatel (Resolução 749/2022) não pôde ser baixado: o site pede captcha. A
-    tabela de DDDs também não tem conferência oficial completa (veja a
-    docstring de `brdocs.ddd`). Se algo estiver errado, corrija com o texto da
-    resolução em mãos.
+    Anatel (Resolução 749/2022) já foi lido, mas as regras dos números de 8 e
+    9 dígitos ainda não foram alinhadas a ele. A tabela de DDDs, ao
+    contrário, foi conferida com o plano de códigos da mesma resolução (veja a
+    docstring de `brdocs.ddd`). Se algo estiver errado, corrija com o
+    texto da resolução em mãos.
 
 ## Passo a passo
 

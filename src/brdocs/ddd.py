@@ -8,11 +8,17 @@ intervalo é usado (não existe DDD 20, 23, 25, 26, 29, 30, 36, 39, 40, 50,
 52, 56 a 60, 70, 72, 76, 78, 80 nem 90).
 
 Um DDD pode cobrir mais de uma UF: o 61 é usado em Brasília (DF) e em
-municípios de Goiás do entorno do DF. Por isso :func:`ufs` devolve uma tupla.
+municípios de Goiás do entorno do DF, e o 42, o 47 e o 49 têm um município
+cada fora da UF principal (Porto União, SC, usa o 42; Rio Negro, PR, o 47;
+Barracão, PR, o 49). Por isso :func:`ufs` devolve uma tupla.
 
-Fontes: a tabela de códigos por UF foi escrita de memória e conferida com
-uma lista não oficial (https://listtas.com/DDD-area/), porque o painel e os
-dados abertos da Anatel não puderam ser baixados daqui. O caso do 61 está no
+Fontes: a tabela foi escrita de memória e depois conferida com o Plano Geral
+de Códigos Nacionais (PGCN) anexo à Resolução Anatel nº 749/2022 (texto em
+https://informacoes.anatel.gov.br/legislacao/resolucoes/2022/1641-resolucao-749),
+município por município: os 67 códigos e as UFs de cada um batem. Essa versão
+do PGCN foi revogada pela Resolução 755/2022 e republicada pelo Despacho
+Decisório 12/2022/PRRE/SPR (SEI 9490359), que **não** foi conferido; códigos
+novos ou mudanças depois de 2022 podem faltar. O caso do 61 está também no
 FAQ de Áreas Tarifárias da Anatel (pergunta 9: a Área Local de Brasília
 "engloba a cidade de Brasília (DF) e municípios de GO, cujo CN é o 61"):
 https://sistemas.anatel.gov.br/anexar-api/publico/anexos/download/a8c6650c72539ff2334c327ab5c169e4
@@ -64,14 +70,14 @@ _UFS_BY_CODE: dict[str, tuple[str, ...]] = {
     "37": ("MG",),
     "38": ("MG",),
     "41": ("PR",),
-    "42": ("PR",),
+    "42": ("PR", "SC"),
     "43": ("PR",),
     "44": ("PR",),
     "45": ("PR",),
     "46": ("PR",),
-    "47": ("SC",),
+    "47": ("PR", "SC"),
     "48": ("SC",),
-    "49": ("SC",),
+    "49": ("PR", "SC"),
     "51": ("RS",),
     "53": ("RS",),
     "54": ("RS",),
