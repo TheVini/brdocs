@@ -57,7 +57,7 @@ que lista os feriados nacionais de 2026. Os nomes são os da Portaria.
 Com `uf="SP"`, `holidays` e `is_holiday` somam os feriados da UF aos
 nacionais. A [Lei 9.093/1995](https://www.planalto.gov.br/ccivil_03/leis/l9093.htm),
 art. 1º, II, diz que o feriado civil estadual é "a data magna do Estado
-fixada em lei estadual". UFs suportadas por ora: **AM, BA, CE, DF, ES, MA, MG, MS, PA, PB, PI, RS, SE e SP**
+fixada em lei estadual". UFs suportadas por ora: **AC, AM, BA, CE, DF, ES, MA, MG, MS, PA, PB, PI, RN, RO, RS, SE e SP**
 (`feriados.SUPPORTED_UFS`); as outras entram aos poucos. Uma UF sem regra
 lança `ValueError`, como na inscrição estadual, para não devolver só os
 nacionais em silêncio.
@@ -70,6 +70,12 @@ feriados.holidays(2026, uf="PE")  # ValueError: UF ainda sem regra
 
 | UF | Data | Feriado | Fonte |
 |---|---|---|---|
+| AC | 20/1 | Dia do Católico | Lei estadual 3.137/2016 (citada no decreto anual do Executivo); vale desde **2017** |
+| AC | 23/1 | Dia do Evangélico | Lei estadual 1.538/2004; vale desde **2005** |
+| AC | 8/3 | Dia Internacional da Mulher | Lei estadual 1.411/2001 |
+| AC | 15/6 | Aniversário do Estado do Acre | Lei estadual 14/1964 |
+| AC | 5/9 | Dia da Amazônia | Lei estadual 243/1968; vale desde **2004** (a `holidays` só o lista desde então) |
+| AC | 17/11 | Tratado de Petrópolis | Lei estadual 57/1965 |
 | AM | 5/9 | Elevação do Amazonas à categoria de Província | Lei (promulgada) 25/1977, art. 1º ([Legisla.AM](https://legisla.imprensaoficial.am.gov.br/diario_am/12/1977/12/8777)) |
 | AM | 20/11 | Dia Nacional da Consciência Negra | [Lei 84/2010](https://sapl.al.am.leg.br/norma/2873), feriado estadual desde **2010**; nacional também desde 2024, e então aparece duas vezes |
 | BA | 2/7 | Independência da Bahia | Constituição da Bahia, art. 6º, § 3º |
@@ -82,9 +88,20 @@ feriados.holidays(2026, uf="PE")  # ValueError: UF ainda sem regra
 | PA | 15/8 | Adesão do Grão-Pará à Independência do Brasil | [Lei estadual 37/1947](https://bancodeleis.alepa.pa.gov.br/arquivos/lei37_1947_31943.pdf), art. 1º; ainda listado no Decreto 4.464/2025 |
 | PB | 5/8 | Data Magna da Paraíba | Lei estadual 10.601/2015 (Diário Oficial de 17/12/2015), art. 1º; vale desde **2016** |
 | PI | 19/10 | Dia do Piauí | Lei estadual 176/1937, art. 1º, citada pelo Decreto 23.520/2025; o texto original **não** foi baixado |
+| RN | 3/10 | Mártires de Cunhaú e Uruaçu | Decreto 34.300/2025 do RN ([LegisWeb](https://www.legisweb.com.br/legislacao/?id=472130)) o lista como feriado estadual; a lei **não** foi achada; vale desde **2007**, como na `holidays`. O 7/8 que a `holidays` traz não consta do decreto e não entra |
+| RO | 4/1 | Instalação do Estado de Rondônia | Decreto 31.210/2026 de RO o lista como feriado estadual; a lei **não** foi achada. O 18/6 (Dia do Evangélico) aparece nele só como feriado de alguns municípios e não entra |
 | RS | 20/9 | Revolução Farroupilha | Constituição do Rio Grande do Sul, art. 6º, parágrafo único (Emenda 11/1995) |
 | SE | 8/7 | Independência de Sergipe | Constituição de Sergipe, art. 269 (redação da EC 20/2000), lida no PDF oficial da Assembleia |
 | SP | 9/7 | Revolução Constitucionalista de 1932 | [Lei estadual 9.497/1997](https://www.al.sp.gov.br/repositorio/legislacao/lei/1997/compilacao-lei-9497-05.03.1997.html) |
+
+!!! warning "Acre: só as datas fixas"
+    Os feriados do Acre são da lei com data fixa, mas a Lei 2.126/2009 adia os
+    que caem no meio da semana (o decreto de 2026 passou o Dia do Católico de
+    terça, 20/1, para quinta, 22/1), e os decretos anuais não aplicam isso de
+    modo previsível. O módulo **não** modela o adiamento: no Acre, confira o
+    decreto do ano. Os textos das leis acreanas não foram baixados; os números
+    vêm dos decretos anuais. Por isso o Acre fica fora da conferência com a
+    `holidays`.
 
 !!! note "Mudanças de um ano só"
     Em 2020, na pandemia de COVID-19, a Bahia

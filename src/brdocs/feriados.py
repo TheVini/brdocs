@@ -129,6 +129,25 @@ _STATE: dict[str, tuple[tuple[int, int, str, int], ...]] = {
     # Adesão do Maranhão à Independência do Brasil". Fonte: a Lei 11.262/2020 e
     # a Lei 11.431/2021, que a citam ao antecipar a data (ver _MOVED); o texto
     # da Lei 2.457/1964 não foi baixado.
+    # Acre: o calendário anual do Executivo (Decreto 11.809/2025, para 2026,
+    # e os anteriores) lista cada feriado estadual com a lei: 20/1 Dia do
+    # Católico (Lei 3.137/2016), 23/1 Dia do Evangélico (Lei 1.538/2004), 8/3
+    # Dia Internacional da Mulher (Lei 1.411/2001), 15/6 Aniversário do Estado
+    # (Lei 14/1964), 5/9 Dia da Amazônia (Lei 243/1968) e 17/11 Tratado de
+    # Petrópolis (Lei 57/1965). Os textos das leis não foram baixados. A Lei
+    # 2.126/2009 adia feriados que caem no meio da semana (ex.: 20/1/2026 foi
+    # para 22/1), mas os decretos não aplicam a regra de modo previsível, então
+    # o módulo usa só as datas fixas e NÃO modela o adiamento. Os primeiros
+    # anos seguem a biblioteca `holidays` (a lei de 1968 do 5/9 vale antes,
+    # mas ela só o lista desde 2004).
+    "AC": (
+        (1, 20, "Dia do Católico", 2017),
+        (1, 23, "Dia do Evangélico", 2005),
+        (3, 8, "Dia Internacional da Mulher", FIRST_YEAR),
+        (6, 15, "Aniversário do Acre", FIRST_YEAR),
+        (9, 5, "Dia da Amazônia", 2004),
+        (11, 17, "Tratado de Petrópolis", FIRST_YEAR),
+    ),
     # Lei distrital 963/1995 instituiu o 30 de novembro (Dia do Evangélico)
     # como feriado na administração do DF; o TJDFT cita a lei e lembra que a
     # data não é feriado para servidores da União (Lei 9.093/1995, art. 1º).
@@ -151,6 +170,15 @@ _STATE: dict[str, tuple[tuple[int, int, str, int], ...]] = {
     # o dia 15 de agôsto, consagrado à comemoração da adesão do Pará à
     # Independência do Brasil." Nome do Decreto estadual 4.464/2025, art. 1º,
     # XI, que a lista entre os feriados de 2025.
+    # RN: o Decreto 34.300/2025 (calendário do Executivo) lista o 3 de outubro,
+    # "Dia dos Santos Mártires de Cunhaú e Uruaçu", como feriado estadual. Não
+    # achei a lei; vale desde 2007, primeiro ano em que a `holidays` o lista.
+    # O 7/8 (Dia do RN), que a `holidays` traz, não consta desse decreto.
+    "RN": ((10, 3, "Mártires de Cunhaú e Uruaçu", 2007),),
+    # RO: o Decreto 31.210/2026 lista o 4 de janeiro, "Instalação do Estado de
+    # Rondônia", como feriado estadual. Não achei a lei. O 18/6 (Dia do
+    # Evangélico) aparece nele só como feriado de alguns municípios.
+    "RO": ((1, 4, "Instalação do Estado de Rondônia", FIRST_YEAR),),
     "PA": ((8, 15, "Adesão do Grão-Pará à Independência do Brasil", FIRST_YEAR),),
     # Lei estadual 10.601/2015 da Paraíba (Diário Oficial de 17/12/2015), art.
     # 1º: "Fica instituído, como feriado civil, o dia 5 (cinco) de agosto,
