@@ -41,7 +41,7 @@ Comando `pybrdocs` (entry point em `[project.scripts]`, além de
   tudo na memória.
 - **Documentos:** os que cumprem `pybrdocs.types.Document`, com o nome do
   módulo (`titulo_eleitor` também como `titulo-eleitor`). A inscrição estadual
-  (UF obrigatória) e os dados de referência (`uf`, `feriados`, `nome`...) ficam
+  (UF obrigatória; entrou no ADR 0028) e os dados de referência (`uf`, `feriados`, `nome`...) ficam
   de fora; entram depois se houver pedido.
 - **Idioma:** comandos, ajuda e mensagens em português, como o resto da
   documentação. Os nomes no código seguem em inglês.

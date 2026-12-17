@@ -422,3 +422,167 @@ def test_python_dash_m_english_and_env():
     result = _module("--lang", "en", "cpf", "validate", VALID_CPF)
     assert (result.returncode, result.stdout) == (0, "valid\n")
     assert _module("--lang", "xx").returncode == 2
+
+
+# --- inscrição estadual (ADR 0028) -------------------------------------------
+
+from pybrdocs import inscricao_estadual as ie  # noqa: E402
+
+IE_SP = ie.generate(rng=random.Random(1), uf="SP")
+
+
+@pytest.mark.parametrize("uf", ie.SUPPORTED_UFS)
+def test_ie_roundtrips_in_every_uf(uf, capsys):
+    code, out, _ = run(
+        ["inscricao_estadual", "gerar", "--uf", uf, "--semente", "3"], capsys
+    )
+    assert code == 0
+    number = out.strip()
+    assert run(["inscricao_estadual", "validar", "--uf", uf, number], capsys) == (
+        0,
+        "válido\n",
+        "",
+    )
+    formatted = run(["inscricao_estadual", "formatar", "--uf", uf, number], capsys)
+    assert formatted == (0, ie.format(number, uf=uf) + "\n", "")
+
+
+def test_ie_uf_is_case_insensitive_and_hyphen_name_works(capsys):
+    assert run(["inscricao-estadual", "validar", "--uf", "sp", IE_SP], capsys)[0] == 0
+    assert run(["INSCRICAO_ESTADUAL", "validar", "--uf", " Sp ", IE_SP], capsys)[0] == 0
+
+
+def test_ie_valid_in_one_uf_is_not_valid_in_another(capsys):
+    code, out, err = run(["inscricao_estadual", "validar", "--uf", "RS", IE_SP], capsys)
+    assert code == 1
+    assert out.startswith("inválido: ")
+    assert IE_SP not in out + err
+
+
+def test_ie_invalid_value_exit_1_without_echo(capsys):
+    code, out, err = run(
+        ["inscricao_estadual", "formatar", "--uf", "SP", "123"], capsys
+    )
+    assert code == 1
+    assert err.startswith("valor 1: ")
+    assert "123" not in err.replace("valor 1", "")
+    assert out == ""
+
+
+def test_ie_generate_masked_and_count(capsys):
+    code, out, _ = run(
+        [
+            "inscricao_estadual",
+            "gerar",
+            "--uf",
+            "MG",
+            "-n",
+            "2",
+            "--mascara",
+            "--semente",
+            "5",
+        ],
+        capsys,
+    )
+    assert code == 0
+    lines = out.splitlines()
+    assert len(lines) == 2
+    assert all(ie.is_valid(line, uf="MG") and "." in line for line in lines)
+
+
+def test_ie_from_stdin(capsys, monkeypatch):
+    code, out, _ = run(
+        ["inscricao_estadual", "validar", "--uf", "SP"],
+        capsys,
+        stdin=f"{IE_SP}\n1\n",
+        monkeypatch=monkeypatch,
+    )
+    assert code == 1
+    assert out.splitlines()[0] == "válido"
+    assert out.splitlines()[1].startswith("inválido: ")
+
+
+def test_ie_quiet(capsys):
+    assert run(
+        ["inscricao_estadual", "validar", "-q", "--uf", "SP", IE_SP], capsys
+    ) == (0, "", "")
+
+
+@pytest.mark.parametrize(
+    ("argv", "message"),
+    [
+        (["inscricao_estadual", "validar", IE_SP], "exige --uf"),
+        (["inscricao_estadual", "gerar"], "exige --uf"),
+        (
+            ["inscricao_estadual", "validar", "--uf", "XX", IE_SP],
+            "UF sem regra suportada",
+        ),
+        (
+            ["inscricao_estadual", "validar", "--uf", "", IE_SP],
+            "UF sem regra suportada",
+        ),
+        (
+            ["cpf", "validar", "--uf", "SP", VALID_CPF],
+            "--uf só vale em inscricao_estadual",
+        ),
+        (["cpf", "gerar", "--uf", "SP"], "--uf só vale em inscricao_estadual"),
+        (
+            ["inscricao_estadual", "gerar", "--uf", "SP", "--alfanumerico"],
+            "só vale para o cnpj",
+        ),
+    ],
+)
+def test_ie_usage_errors_exit_2_in_portuguese(argv, message, capsys):
+    with pytest.raises(SystemExit) as info:
+        _cli.main(argv)
+    assert info.value.code == 2
+    err = capsys.readouterr().err
+    assert message in err
+    assert "pybrdocs: erro: " in err
+    assert IE_SP not in err and "XX" not in err.split("suportadas são")[0]
+
+
+def test_ie_unknown_uf_lists_the_supported_ones(capsys):
+    with pytest.raises(SystemExit):
+        _cli.main(["inscricao_estadual", "validar", "--uf", "ZZ", "1"])
+    err = capsys.readouterr().err
+    assert all(uf in err for uf in ie.SUPPORTED_UFS)
+    assert "ZZ" not in err.split("suportadas são")[0].replace("usage", "")
+
+
+def test_ie_in_english(capsys):
+    argv = ["--lang", "en", "inscricao_estadual"]
+    assert run([*argv, "validate", "--state", "sp", IE_SP], capsys) == (
+        0,
+        "valid\n",
+        "",
+    )
+    code, out, _ = run([*argv, "validate", "--uf", "SP", "1"], capsys)
+    assert (code, out) == (1, "invalid: wrong length\n")
+    code, out, _ = run(
+        [*argv, "generate", "--state", "RS", "--seed", "2", "--mask"], capsys
+    )
+    assert code == 0 and ie.is_valid(out.strip(), uf="RS")
+    with pytest.raises(SystemExit) as info:
+        _cli.main([*argv, "validate", IE_SP])
+    assert info.value.code == 2
+    err = capsys.readouterr().err
+    assert "pybrdocs: error: inscricao_estadual requires --uf" in err
+    with pytest.raises(SystemExit):
+        _cli.main(["--lang", "en", "inscricao_estadual", "validate", "--uf", "ZZ", "1"])
+    assert "state without a supported rule" in capsys.readouterr().err
+    with pytest.raises(SystemExit):
+        _cli.main(["--lang", "en", "cpf", "validate", "--uf", "SP", VALID_CPF])
+    assert "--uf only applies to inscricao_estadual" in capsys.readouterr().err
+
+
+def test_ie_help_mentions_the_source_gaps(capsys):
+    for lang, needle in (("pt", "lacunas"), ("en", "gaps")):
+        with pytest.raises(SystemExit):
+            _cli.main(["--lang", lang, "--help"])
+        assert needle in capsys.readouterr().out
+
+
+def test_ie_as_a_subprocess():
+    result = _module("inscricao_estadual", "validar", "--uf", "SP", IE_SP)
+    assert (result.returncode, result.stdout) == (0, "válido\n")

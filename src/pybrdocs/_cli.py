@@ -8,6 +8,9 @@ Códigos de saída: 0 tudo certo, 1 algum valor inválido, 2 uso incorreto.
 
 Idioma (ADR 0026): português por padrão; ``--lang pt|en`` ou a variável
 ``PYBRDOCS_LANG`` trocam a ajuda e as mensagens da própria CLI para inglês.
+
+Inscrição estadual (ADR 0028): ``pybrdocs inscricao_estadual <comando> --uf SP``;
+a UF é obrigatória só nesse documento.
 """
 
 from __future__ import annotations
@@ -22,11 +25,13 @@ from typing import NoReturn, Protocol, TextIO, cast
 
 from ._utils import MAX_INPUT_LENGTH
 from .exceptions import InvalidChecksum, InvalidFormat, InvalidLength, ValidationError
+from .inscricao_estadual import SUPPORTED_UFS
 
 __all__ = ["main"]
 
 # Documentos que seguem o contrato de pybrdocs.types.Document (ADR 0025).
-# A inscrição estadual (UF obrigatória) e os dados de referência ficam de fora.
+# A inscrição estadual (UF obrigatória) tem lista própria, em _IE (ADR 0028); os
+# dados de referência ficam de fora.
 _DOCUMENTS = (
     "boleto",
     "cep",
@@ -42,6 +47,7 @@ _DOCUMENTS = (
     "telefone",
     "titulo_eleitor",
 )
+_IE = "inscricao_estadual"
 _COMMANDS = ("validar", "formatar", "gerar")
 # Apelidos em inglês (ADR 0026): valem além dos nomes em português, nunca no lugar.
 _COMMAND_ALIASES = {"validate": "validar", "format": "formatar", "generate": "gerar"}
@@ -69,10 +75,11 @@ _TEXT: dict[str, dict[str, str]] = {
             "  pybrdocs cpf validar 158.813.998-03\n"
             "  pybrdocs cnpj formatar 12abc34501de35\n"
             "  pybrdocs cpf gerar --mascara --semente 7\n"
+            "  pybrdocs inscricao_estadual validar --uf SP 110.042.490.114\n"
             "  cat cpfs.txt | pybrdocs cpf validar"
         ),
         "document_metavar": "documento",
-        "document_help": "um de: {documents}.",
+        "document_help": "um de: {documents}. inscricao_estadual exige --uf.",
         "command_metavar": "",
         "command_help": "validar (saída 1 se algum for inválido), formatar ou gerar.",
         "values_metavar": "valores",
@@ -85,6 +92,11 @@ _TEXT: dict[str, dict[str, str]] = {
         "seed_help": "gerar: semente inteira, para o mesmo resultado a cada execução.",
         "count_help": "gerar: quantos números (1 a {max}; padrão 1).",
         "alnum_help": "gerar, só no cnpj: gera o formato alfanumérico.",
+        "uf_help": (
+            "só para inscricao_estadual (obrigatória nele): sigla da UF, em "
+            "maiúsculas ou minúsculas. Em algumas UFs (como RJ e DF) a regra tem "
+            "lacunas na fonte oficial; veja a página da inscrição estadual no site."
+        ),
         "lang_help": (
             "idioma da ajuda e das mensagens: pt ou en (padrão: pt, ou a "
             "variável PYBRDOCS_LANG)."
@@ -98,6 +110,9 @@ _TEXT: dict[str, dict[str, str]] = {
             "--mascara, --semente, --quantidade e --alfanumerico só valem em 'gerar'."
         ),
         "quiet_only": "--silencioso só vale em 'validar'.",
+        "uf_required": "inscricao_estadual exige --uf (sigla da UF).",
+        "uf_only": "--uf só vale em inscricao_estadual.",
+        "uf_unknown": "UF sem regra suportada; as UFs suportadas são {ufs}.",
         "valid": "válido",
         "invalid": "inválido: {reason}",
         "bad_value": "valor {number}: {reason}",
@@ -115,10 +130,11 @@ _TEXT: dict[str, dict[str, str]] = {
             "  pybrdocs --lang en cpf validate 158.813.998-03\n"
             "  pybrdocs --lang en cnpj format 12abc34501de35\n"
             "  pybrdocs --lang en cpf generate --mask --seed 7\n"
+            "  pybrdocs --lang en inscricao_estadual validate --uf SP 110.042.490.114\n"
             "  cat cpfs.txt | PYBRDOCS_LANG=en pybrdocs cpf validate"
         ),
         "document_metavar": "document",
-        "document_help": "one of: {documents}.",
+        "document_help": "one of: {documents}. inscricao_estadual requires --uf.",
         "command_metavar": "command",
         "command_help": (
             "validate (exit 1 if any is invalid), format or generate "
@@ -134,6 +150,11 @@ _TEXT: dict[str, dict[str, str]] = {
         "seed_help": "generate: integer seed, for the same result on every run.",
         "count_help": "generate: how many numbers (1 to {max}; default 1).",
         "alnum_help": "generate, cnpj only: generate the alphanumeric format.",
+        "uf_help": (
+            "only for inscricao_estadual (required there): state code, in upper "
+            "or lower case. For some states (such as RJ and DF) the rule has gaps "
+            "in the official source; see the inscrição estadual page on the site."
+        ),
         "lang_help": (
             "language of help and messages: pt or en (default: pt, or the "
             "PYBRDOCS_LANG variable)."
@@ -147,6 +168,9 @@ _TEXT: dict[str, dict[str, str]] = {
             "--mask, --seed, --count and --alphanumeric only apply to 'generate'."
         ),
         "quiet_only": "--quiet only applies to 'validate'.",
+        "uf_required": "inscricao_estadual requires --uf (state code).",
+        "uf_only": "--uf only applies to inscricao_estadual.",
+        "uf_unknown": "state without a supported rule; supported states are {ufs}.",
         "valid": "valid",
         "invalid": "invalid: {reason}",
         "bad_value": "value {number}: {reason}",
@@ -166,9 +190,9 @@ _BAD_LANG = (
 class _Module(Protocol):
     """Forma mínima dos módulos de documento usada pela CLI."""
 
-    def validate(self, value: str) -> str: ...
+    def validate(self, value: str, **options: str) -> str: ...
 
-    def format(self, value: str) -> str: ...
+    def format(self, value: str, **options: str) -> str: ...
 
 
 class _Parser(argparse.ArgumentParser):
@@ -264,9 +288,9 @@ def _build_parser(lang: str) -> _Parser:
     parser.add_argument(
         "documento",
         type=lambda value: value.lower().replace("-", "_"),
-        choices=_DOCUMENTS,
+        choices=(*_DOCUMENTS, _IE),
         metavar=text["document_metavar"],
-        help=text["document_help"].format(documents=", ".join(_DOCUMENTS)),
+        help=text["document_help"].format(documents=", ".join((*_DOCUMENTS, _IE))),
     )
     parser.add_argument(
         "comando",
@@ -306,6 +330,7 @@ def _build_parser(lang: str) -> _Parser:
         action="store_true",
         help=text["alnum_help"],
     )
+    parser.add_argument("--uf", "--state", metavar="UF", help=text["uf_help"])
     parser.add_argument("--lang", metavar="{pt,en}", help=text["lang_help"])
     parser.add_argument("-h", "--help", action="help", help=text["help_help"])
     return parser
@@ -348,7 +373,12 @@ def _inputs(values: Sequence[str]) -> Iterator[str]:
 
 
 def _validate_all(
-    module: _Module, values: Sequence[str], *, quiet: bool, lang: str
+    module: _Module,
+    values: Sequence[str],
+    *,
+    quiet: bool,
+    lang: str,
+    options: dict[str, str],
 ) -> int:
     """Valida cada valor; escreve "válido" ou "inválido: motivo" por linha.
 
@@ -362,7 +392,7 @@ def _validate_all(
     status = 0
     for value in _inputs(values):
         try:
-            module.validate(value)
+            module.validate(value, **options)
         except ValidationError as erro:
             status = 1
             if not quiet:
@@ -373,7 +403,9 @@ def _validate_all(
     return status
 
 
-def _format_all(module: _Module, values: Sequence[str], *, lang: str) -> int:
+def _format_all(
+    module: _Module, values: Sequence[str], *, lang: str, options: dict[str, str]
+) -> int:
     """Formata cada valor; os inválidos vão para o stderr como "valor N: motivo".
 
     Note:
@@ -383,7 +415,7 @@ def _format_all(module: _Module, values: Sequence[str], *, lang: str) -> int:
     status = 0
     for number, value in enumerate(_inputs(values), start=1):
         try:
-            print(module.format(value))
+            print(module.format(value, **options))
         except ValidationError as erro:
             status = 1
             message = text["bad_value"].format(
@@ -393,7 +425,9 @@ def _format_all(module: _Module, values: Sequence[str], *, lang: str) -> int:
     return status
 
 
-def _generate(parser: _Parser, name: str, args: argparse.Namespace) -> int:
+def _generate(
+    parser: _Parser, name: str, args: argparse.Namespace, options: dict[str, str]
+) -> int:
     """Gera ``--quantidade`` números válidos, um por linha.
 
     Note:
@@ -410,10 +444,33 @@ def _generate(parser: _Parser, name: str, args: argparse.Namespace) -> int:
         parser.error(text["count_range"].format(max=_MAX_COUNT))
     # Semente só para dados de teste reproduzíveis, nunca para segurança.
     rng = random.Random(args.semente) if args.semente is not None else None  # noqa: S311
-    extra = {"alphanumeric": True} if args.alfanumerico else {}
+    extra: dict[str, bool] = {"alphanumeric": True} if args.alfanumerico else {}
     for _ in range(args.quantidade):
-        print(module.generate(masked=args.mascara, rng=rng, **extra))
+        print(module.generate(masked=args.mascara, rng=rng, **extra, **options))
     return 0
+
+
+def _uf_options(parser: _Parser, name: str, given: str | None) -> dict[str, str]:
+    """Confere ``--uf``: obrigatória na inscrição estadual, proibida nos outros.
+
+    Devolve os argumentos por nome para a biblioteca (``{"uf": "SP"}`` ou
+    ``{}``). A UF desconhecida encerra com código 2, sem repetir o que foi
+    digitado (ADR 0006 e 0028).
+
+    Note:
+        Tempo O(u) e espaço O(1), u = 27 UFs (``SUPPORTED_UFS``), fixo.
+    """
+    text = _TEXT[parser.lang]
+    if name != _IE:
+        if given is not None:
+            parser.error(text["uf_only"])
+        return {}
+    if given is None:
+        parser.error(text["uf_required"])
+    code = given.strip().upper()
+    if code not in SUPPORTED_UFS:
+        parser.error(text["uf_unknown"].format(ufs=", ".join(SUPPORTED_UFS)))
+    return {"uf": code}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -445,10 +502,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_intermixed_args(argv)
     name: str = args.documento
     command: str = args.comando
+    options = _uf_options(parser, name, args.uf)
     if command == "gerar":
         if args.valores:
             parser.error(text["generate_no_values"])
-        return _generate(parser, name, args)
+        return _generate(parser, name, args, options)
     if (
         args.quantidade != 1
         or args.mascara
@@ -460,5 +518,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error(text["quiet_only"])
     module = cast(_Module, importlib.import_module(f"pybrdocs.{name}"))
     if command == "validar":
-        return _validate_all(module, args.valores, quiet=args.silencioso, lang=lang)
-    return _format_all(module, args.valores, lang=lang)
+        return _validate_all(
+            module, args.valores, quiet=args.silencioso, lang=lang, options=options
+        )
+    return _format_all(module, args.valores, lang=lang, options=options)

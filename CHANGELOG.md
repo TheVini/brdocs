@@ -39,6 +39,13 @@ formato.
   motivo da invalidez mostra só a categoria (`wrong length`, `wrong check
   digit`, `invalid format`). Códigos de saída iguais nos dois idiomas (ADR 0026).
 
+- Linha de comando: documento `inscricao_estadual` (também `inscricao-estadual`) com
+  `validar`, `formatar` e `gerar`, e a opção `--uf` (apelido `--state`),
+  obrigatória nele, em maiúsculas ou minúsculas. UF ausente ou fora das 27
+  suportadas dá erro de uso (saída 2), sem repetir o que foi digitado; a ajuda
+  avisa que algumas UFs têm lacunas na fonte oficial. Nada muda para os outros
+  documentos (ADR 0028).
+
 ## [0.4.0] - 2026-12-17
 
 ### Alterado
