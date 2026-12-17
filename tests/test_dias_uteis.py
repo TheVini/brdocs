@@ -379,3 +379,10 @@ def test_optional_days_keep_range_and_uf_errors():
         is_business_day(date(2026, 2, 16), uf="GO", optional_days=True)
     with pytest.raises(ValueError):
         count_business_days(date(2002, 12, 1), date(2003, 2, 1), optional_days=True)
+
+
+def test_pernambuco_data_magna_is_not_a_business_day():
+    # 6/3/2026 é sexta-feira e feriado estadual de PE (Lei 16.241/2017, art. 49).
+    assert is_business_day(date(2026, 3, 6)) is True
+    assert is_business_day(date(2026, 3, 6), uf="PE") is False
+    assert next_business_day(date(2026, 3, 5), uf="PE") == date(2026, 3, 9)

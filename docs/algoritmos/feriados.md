@@ -57,7 +57,7 @@ que lista os feriados nacionais de 2026. Os nomes são os da Portaria.
 Com `uf="SP"`, `holidays` e `is_holiday` somam os feriados da UF aos
 nacionais. A [Lei 9.093/1995](https://www.planalto.gov.br/ccivil_03/leis/l9093.htm),
 art. 1º, II, diz que o feriado civil estadual é "a data magna do Estado
-fixada em lei estadual". UFs suportadas por ora: **AC, AM, BA, CE, DF, ES, MA, MG, MS, PA, PB, PI, RJ, RN, RO, RS, SE e SP**
+fixada em lei estadual". UFs suportadas por ora: **AC, AM, BA, CE, DF, ES, MA, MG, MS, PA, PB, PE, PI, RJ, RN, RO, RS, SE e SP**
 (`feriados.SUPPORTED_UFS`); as outras entram aos poucos. Uma UF sem regra
 lança `ValueError`, como na inscrição estadual, para não devolver só os
 nacionais em silêncio.
@@ -65,7 +65,7 @@ nacionais em silêncio.
 ```python
 feriados.is_holiday(date(2026, 9, 20))  # False
 feriados.is_holiday(date(2026, 9, 20), uf="RS")  # True
-feriados.holidays(2026, uf="PE")  # ValueError: UF ainda sem regra
+feriados.holidays(2026, uf="PR")  # ValueError: UF ainda sem regra
 ```
 
 | UF | Data | Feriado | Fonte |
@@ -87,6 +87,7 @@ feriados.holidays(2026, uf="PE")  # ValueError: UF ainda sem regra
 | MS | 11/10 | Criação do Estado | Decreto "E" 2/2025 de MS ([LegisWeb](https://www.legisweb.com.br/legislacao/?id=472290)) o lista como feriado estadual; a lei que o instituiu **não** foi achada, então vale desde 2003 pela conferência com a `holidays` |
 | PA | 15/8 | Adesão do Grão-Pará à Independência do Brasil | [Lei estadual 37/1947](https://bancodeleis.alepa.pa.gov.br/arquivos/lei37_1947_31943.pdf), art. 1º; ainda listado no Decreto 4.464/2025 |
 | PB | 5/8 | Data Magna da Paraíba | Lei estadual 10.601/2015 (Diário Oficial de 17/12/2015), art. 1º; vale desde **2016** |
+| PE | 6/3 | Data Magna de Pernambuco | [Lei estadual 16.241/2017](https://legis.alepe.pe.gov.br/texto.aspx?id=34393), art. 49 (texto anotado da Alepe), com remissão à Lei 9.093/1995; vale desde **2018**, porque a Lei 16.059/2017 (hoje revogada) é de junho de 2017 e o 6/3 de 2017 já tinha passado. O início em 2018 é inferência nossa. A Lei 13.386/2007 (1º domingo de março) foi revogada e não era feriado civil |
 | PI | 19/10 | Dia do Piauí | Lei estadual 176/1937, art. 1º, citada pelo Decreto 23.520/2025; o texto original **não** foi baixado |
 | RJ | 20/11 | Dia Nacional da Consciência Negra | Lei estadual 4.007/2002, citada em [notícia do STF](https://noticias.stf.jus.br/?p=16819); nacional também desde 2024, e então aparece duas vezes |
 | RJ | 23/4 | Dia de São Jorge | Lei estadual 5.198/2008, que o STF manteve em 2023; vale desde **2008** |
@@ -130,7 +131,25 @@ só difere nas mudanças de 2020 e nos anos anteriores à lei de cada feriado es
   lista, mas eles não são feriados por lei federal. Se precisar, calcule a
   partir da Páscoa: Carnaval é 47 dias antes (a terça) e Corpus Christi é 60
   dias depois.
-- **Feriados estaduais de outras UFs:** entram em versões próximas.
+- **Feriados estaduais de AL, AP, GO, MT, PR, RR, SC e TO:** só entram com
+  lei confirmada em fonte oficial; conferido em 2026-12-17. Cada caso:
+    - **GO:** o art. 269, II, da Lei 20.756/2020 (Estatuto do Servidor) lista
+      26/7 e 28/10 (e a alínea de 24/10, cujo texto atual não li depois da Lei
+      21.682/2022), mas o § 1º deixa o governador transferi-los, e ele o faz
+      por decreto todo ano (o de 26/7 foi para 25/7 em 2022, 22/7 em 2024 e
+      20/7 em 2026). A data da lei quase nunca é a do feriado, e a regra vale
+      para servidores. Fica fora.
+    - **PR:** o 19/12 foi feriado pela Lei 4.658/1962, revogada pela Lei
+      18.384/2014 ("não se constituindo em feriado civil"; fonte secundária).
+    - **TO:** a Lei 960/1998 criou o 18/3 e a Lei 2.013/2009 o tirou do
+      calendário de feriados (fonte secundária); não achei lei para 5/10 nem 8/9.
+    - **SC:** o 11/8 aparece em decretos, e a Lei 18.531/2022 (calendário
+      oficial) transfere a comemoração para o domingo seguinte; falta a lei que
+      o declara feriado.
+    - **MT:** o decreto de 2024 só lista o 20/11 como feriado estadual, hoje
+      nacional; a lei de origem não foi confirmada.
+    - **AL, AP e RR:** não achei lei fixa em fonte oficial, só decretos anuais
+      e imprensa.
 - **Feriados municipais:** são milhares, criados por lei de cada município.
 
 ## Como a Páscoa é calculada

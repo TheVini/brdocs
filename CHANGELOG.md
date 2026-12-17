@@ -21,6 +21,11 @@ formato.
 
 ### Adicionado
 
+- `feriados`: `uf="PE"` (6 de março, Data Magna, art. 49 da Lei 16.241/2017,
+  desde 2018). Vale também para `dias_uteis` e para a linha de comando
+  (`--uf PE`). AL, AP, GO, MT, PR, RR, SC e TO seguem de fora, sem lei
+  confirmada em fonte oficial; o motivo de cada um está em
+  `docs/algoritmos/feriados.md`.
 - `dias_uteis`: parâmetro `optional_days=False`, só por nome, em
   `is_business_day`, `next_business_day`, `add_business_days` e
   `count_business_days`. Com `True`, a segunda e a terça de Carnaval e o Corpus

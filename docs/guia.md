@@ -461,7 +461,7 @@ conferido numa cópia publicada por uma universidade, mas parte do inglês
 
 `pybrdocs.feriados` não é documento: calcula os feriados nacionais de qualquer
 ano de 2003 a 9999, por regra (lei e Páscoa), sem tabela e sem rede. Com
-`uf=`, soma os da UF (por ora AC, AM, BA, CE, DF, ES, MA, MG, MS, PA, PB, PI, RJ, RN, RO, RS, SE e SP).
+`uf=`, soma os da UF (por ora AC, AM, BA, CE, DF, ES, MA, MG, MS, PA, PB, PE, PI, RJ, RN, RO, RS, SE e SP).
 
 ```python
 from datetime import date
