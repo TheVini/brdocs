@@ -46,3 +46,15 @@ def test_pypi_description_mentions_install_and_import():
     text = (Path(__file__).parent.parent / "PYPI.md").read_text(encoding="utf-8")
     assert "pip install pybrdocs" in text
     assert "from pybrdocs import" in text
+
+
+def test_license_metadata_is_spdx_mit_with_license_file():
+    # Registros de artefatos de empresas leem o metadado de licença.
+    meta = metadata.metadata("pybrdocs")
+    assert meta["License-Expression"] == "MIT"
+    assert meta["License-File"] == "LICENSE"
+
+
+def test_readme_warns_not_to_use_real_personal_data():
+    text = (Path(__file__).parent.parent / "README.md").read_text(encoding="utf-8")
+    assert "não use CPF, CNPJ ou outros números" in text

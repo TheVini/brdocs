@@ -317,6 +317,11 @@ pandas, PySpark, Great Expectations e Pydantic, e o antes e depois do CNPJ alfan
 A biblioteca não registra, não imprime e não envia nenhum dado. As mensagens
 de erro não repetem o número recebido, para não vazar dados em logs.
 
+Ao abrir uma issue ou escrever testes, **não use CPF, CNPJ ou outros números
+reais**: gere exemplos com `generate` e uma semente fixa. Para uso em empresas
+(licença, hashes, atestados e SBOM), veja
+[`SECURITY.md`](SECURITY.md#para-quem-usa-em-empresas-registros-de-artefatos).
+
 ## Segurança
 
 Entrada estrita, sem ReDoS, sem I/O e sem dependências; o CI roda `pip-audit`,
