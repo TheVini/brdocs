@@ -378,13 +378,23 @@ def test_huge_input_is_rejected_fast_and_without_scanning(uf, monkeypatch):
 
     monkeypatch.setattr(ie, "only_digits", boom)
     huge = "1" * 50_000_000
-    start = time.perf_counter()
-    assert ie.is_valid(huge, uf=uf) is False
-    with pytest.raises(ValueError, match="longo demais"):
-        ie.format(huge, uf=uf)
-    with pytest.raises(ValueError, match="longo demais"):
-        ie.validate(huge, uf=uf)
-    assert time.perf_counter() - start < 0.05
+
+    def rejects_huge() -> float:
+        start = time.perf_counter()
+        assert ie.is_valid(huge, uf=uf) is False
+        with pytest.raises(ValueError, match="longo demais"):
+            ie.format(huge, uf=uf)
+        with pytest.raises(ValueError, match="longo demais"):
+            ie.validate(huge, uf=uf)
+        return time.perf_counter() - start
+
+    # A garantia de "não varrer" é a checagem estrutural acima (only_digits
+    # nunca é chamada). O tempo é só uma rede de segurança: usamos o melhor de
+    # 5 execuções para que um atraso isolado do runner (visto no Windows do CI,
+    # 0,066 s e 0,071 s contra o limite de 0,05 s) não derrube o teste. Varrer
+    # 50 milhões de caracteres levaria bem mais que o limite em todas as
+    # execuções. Custo: O(1) por chamada, 5 repetições.
+    assert min(rejects_huge() for _ in range(5)) < 0.05
 
 
 def _sp_reference(digits10: str) -> str:

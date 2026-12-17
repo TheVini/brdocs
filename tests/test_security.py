@@ -107,14 +107,20 @@ def test_length_limit(doc):
 @pytest.mark.parametrize("doc", DOCS, ids=ids)
 def test_huge_input_is_rejected_fast(doc):
     huge = "1" * 50_000_000  # 50 MB
-    start = time.perf_counter()
-    assert doc.is_valid(huge) is False
-    with pytest.raises(ValueError):
-        doc.format(huge)
-    with pytest.raises(ValueError):
-        doc.validate(huge)
+
+    def rejects_huge() -> float:
+        start = time.perf_counter()
+        assert doc.is_valid(huge) is False
+        with pytest.raises(ValueError):
+            doc.format(huge)
+        with pytest.raises(ValueError):
+            doc.validate(huge)
+        return time.perf_counter() - start
+
     # Sem o limite, isto levava ~0,5 s por chamada. Com ele, é instantâneo.
-    assert time.perf_counter() - start < 0.05
+    # Melhor de 5 execuções, para um atraso isolado do runner (Windows do CI)
+    # não derrubar o teste. O(1) por chamada, 5 repetições.
+    assert min(rejects_huge() for _ in range(5)) < 0.05
 
 
 @pytest.mark.parametrize("doc", DOCS, ids=ids)
