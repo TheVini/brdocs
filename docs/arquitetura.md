@@ -74,7 +74,7 @@ src/pybrdocs/
 ├── _name_data.py    # listas do IBGE usadas por nome.py (interno)
 ├── uf.py            # dado de referência: UFs e vizinhos (ADR 0017)
 ├── __main__.py      # python -m pybrdocs (ADR 0025)
-├── _cli.py          # linha de comando: validar, formatar, gerar (ADR 0025, 0026 e 0028, interno)
+├── _cli.py          # linha de comando: validar, formatar, gerar e dias úteis (ADR 0025, 0026, 0028 e 0029, interno)
 ├── _utils.py        # normalização de entrada (interno)
 └── _deprecation.py  # aviso de descontinuação (interno)
 ```
@@ -133,7 +133,7 @@ docstring (ver ADR 0010). Resumo, no pior caso, com n = tamanho da entrada:
 | `dias_uteis.is_business_day`, `next_business_day` | O(1) | O(1) | Uma consulta a `feriados.is_holiday` (O(1)); o próximo dia útil passa por, no máximo, uns dez dias seguidos. |
 | `dias_uteis.add_business_days` | O(n) | O(1) | n = `abs(days)`, limitado a 10.000 (cerca de 40 anos, 50 ms): o laço anda um dia corrido por vez, e cada dia custa O(1). |
 | `dias_uteis.count_business_days` | O(y) | O(1) | y = anos do intervalo (no máximo 7.997): semanas inteiras por aritmética, e uma chamada a `feriados.holidays` por ano. Com `optional_days=True`, mais um cálculo da Páscoa (O(1)) por dia consultado ou por ano (ADR 0027). |
-| `_cli.main` | O(k) | O(1) | k = valores, linhas da entrada padrão ou `--quantidade` (no máximo 1000); cada validação, formatação ou geração é O(1); escolher o idioma é O(a), a = argumentos; conferir `--uf` é O(27) fixo (ADR 0025, 0026 e 0028). |
+| `_cli.main` | O(k) | O(1) | k = valores, linhas da entrada padrão ou `--quantidade` (no máximo 1000); cada validação, formatação ou geração é O(1); escolher o idioma é O(a), a = argumentos; conferir `--uf` é O(27) fixo; `dias_uteis somar` é O(d), d = `--dias` (até 10.000), e `contar` é O(y), y = anos do intervalo (ADR 0025, 0026, 0028 e 0029). |
 | `_utils.only_digits`, `only_alnum` | O(n) | O(n) | Uma passagem da regex, sem retrocesso. Só são chamadas depois da checagem de tamanho, então n <= 64 na prática. |
 | `_deprecation.*` | O(1) por chamada | O(1) | Custo fixo de um `warnings.warn`; o repasse de argumentos é O(k), com k = número de argumentos nomeados. |
 

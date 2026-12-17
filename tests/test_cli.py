@@ -586,3 +586,284 @@ def test_ie_help_mentions_the_source_gaps(capsys):
 def test_ie_as_a_subprocess():
     result = _module("inscricao_estadual", "validar", "--uf", "SP", IE_SP)
     assert (result.returncode, result.stdout) == (0, "válido\n")
+
+
+# --- dias úteis (ADR 0029) -----------------------------------------------------
+# Só datas de exemplo, sem dados pessoais.
+
+
+@pytest.mark.parametrize(
+    ("argv", "code", "out"),
+    [
+        (["dias_uteis", "verificar", "2026-04-02"], 0, "dia útil\n"),
+        (["dias_uteis", "verificar", "2026-04-03"], 1, "não é dia útil\n"),  # Paixão
+        (["dias_uteis", "verificar", "2026-04-04"], 1, "não é dia útil\n"),  # sábado
+        (["dias_uteis", "verificar", "2026-07-09"], 0, "dia útil\n"),  # só em SP
+        (
+            ["dias_uteis", "verificar", "--uf", "sp", "2026-07-09"],
+            1,
+            "não é dia útil\n",
+        ),
+        (["dias_uteis", "verificar", "2026-06-04"], 0, "dia útil\n"),  # Corpus
+        (["dias_uteis", "verificar", "--facultativos", "2026-06-04"], 1, None),
+        (["dias_uteis", "proximo", "2026-04-02"], 0, "2026-04-06\n"),
+        (["dias_uteis", "proximo", "2026-12-24"], 0, "2026-12-28\n"),
+        (["dias_uteis", "proximo", "--facultativos", "2026-06-03"], 0, "2026-06-05\n"),
+        (["dias_uteis", "somar", "--dias", "5", "2026-04-02"], 0, "2026-04-10\n"),
+        (["dias_uteis", "somar", "--dias", "-1", "2026-04-06"], 0, "2026-04-02\n"),
+        (["dias_uteis", "somar", "--dias", "0", "2026-04-04"], 0, "2026-04-04\n"),
+        (["dias_uteis", "contar", "2026-04-01", "2026-05-01"], 0, "20\n"),
+        (["dias_uteis", "contar", "2026-04-06", "2026-04-06"], 0, "0\n"),
+        (["dias_uteis", "contar", "2026-02-01", "2026-03-01"], 0, "20\n"),
+        (
+            ["dias_uteis", "contar", "--optional-days", "2026-02-01", "2026-03-01"],
+            0,
+            "18\n",
+        ),
+        (["dias-uteis", "VERIFICAR", "2026-04-02"], 0, "dia útil\n"),
+    ],
+)
+def test_business_days_commands(argv, code, out, capsys):
+    got_code, got_out, err = run(argv, capsys)
+    assert (got_code, err) == (code, "")
+    if out is not None:
+        assert got_out == out
+
+
+def test_business_days_state_holidays_are_not_national(capsys):
+    # 9 de julho (SP) e 20 de novembro (nacional desde 2024) mudam o resultado.
+    assert run(["dias_uteis", "somar", "--dias", "1", "2026-07-08"], capsys)[1] == (
+        "2026-07-09\n"
+    )
+    assert run(
+        ["dias_uteis", "somar", "--dias", "1", "--uf", "SP", "2026-07-08"], capsys
+    )[1] == ("2026-07-10\n")
+
+
+def test_business_days_many_dates_and_exit_1_if_any_is_off(capsys):
+    code, out, err = run(
+        ["dias_uteis", "verificar", "2026-04-02", "2026-04-03", "2026-04-06"], capsys
+    )
+    assert (code, err) == (1, "")
+    assert out == "dia útil\nnão é dia útil\ndia útil\n"
+
+
+def test_business_days_check_quiet(capsys):
+    assert run(["dias_uteis", "verificar", "-q", "2026-04-02"], capsys) == (0, "", "")
+    assert run(["dias_uteis", "verificar", "-q", "2026-04-03"], capsys) == (1, "", "")
+
+
+def test_business_days_from_stdin(capsys, monkeypatch):
+    code, out, _ = run(
+        ["dias_uteis", "proximo"], capsys, "2026-04-02\r\n2026-04-03\n", monkeypatch
+    )
+    assert (code, out) == (0, "2026-04-06\n2026-04-06\n")
+
+
+@pytest.mark.parametrize(
+    ("value", "reason"),
+    [
+        ("2026-02-30", "data inválida; use AAAA-MM-DD."),
+        ("2026-13-01", "data inválida; use AAAA-MM-DD."),
+        ("26-04-02", "data inválida; use AAAA-MM-DD."),
+        ("2026/04/02", "data inválida; use AAAA-MM-DD."),
+        ("20260402", "data inválida; use AAAA-MM-DD."),
+        ("2026-4-2", "data inválida; use AAAA-MM-DD."),
+        (
+            "\uff12\uff10\uff12\uff16-04-02",
+            "data inválida; use AAAA-MM-DD.",
+        ),  # dígitos largos
+        ("2026-04-0²", "data inválida; use AAAA-MM-DD."),
+        ("abc", "data inválida; use AAAA-MM-DD."),
+        ("", "data inválida; use AAAA-MM-DD."),
+        ("1" * 100, "data inválida; use AAAA-MM-DD."),
+        ("2002-12-31", "ano fora do intervalo suportado (2003 a 9999)."),
+        ("0000-01-01", "ano fora do intervalo suportado (2003 a 9999)."),
+    ],
+)
+def test_business_days_bad_date_exits_2_without_echoing(value, reason, capsys):
+    code, out, err = run(["dias_uteis", "verificar", "2026-04-02", value], capsys)
+    assert code == 2
+    assert out == "dia útil\n"
+    assert err == f"valor 2: {reason}\n"
+    assert value == "" or value not in err
+
+
+def test_business_days_bad_date_beats_a_non_business_day(capsys):
+    code, _, _ = run(["dias_uteis", "verificar", "2026-04-03", "x"], capsys)
+    assert code == 2
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["dias_uteis", "proximo", "9999-12-31"],
+        ["dias_uteis", "somar", "--dias", "-1", "2003-01-02"],
+        ["dias_uteis", "somar", "--dias", "10000", "9999-01-01"],
+    ],
+)
+def test_business_days_result_out_of_range_exits_2(argv, capsys):
+    code, out, err = run(argv, capsys)
+    assert (code, out) == (2, "")
+    assert err == "valor 1: resultado fora do intervalo de anos suportado.\n"
+
+
+def test_business_days_limit_is_the_library_limit(capsys):
+    from pybrdocs import dias_uteis
+
+    assert _cli._MAX_BUSINESS_DAYS == dias_uteis._MAX_DAYS
+    code, out, _ = run(["dias_uteis", "somar", "--dias", "10000", "2026-01-02"], capsys)
+    assert code == 0 and out.startswith("2065-")
+    code, out, _ = run(
+        ["dias_uteis", "somar", "--dias", "-10000", "2065-06-17"], capsys
+    )
+    assert (code, out) == (0, "2025-12-31\n")
+
+
+def test_business_days_count_errors(capsys):
+    code, out, err = run(["dias_uteis", "contar", "2026-05-01", "2026-04-01"], capsys)
+    assert (code, out) == (2, "")
+    assert err == "o fim não pode ser antes do início.\n"
+    code, _, err = run(["dias_uteis", "contar", "2026-04-01", "x"], capsys)
+    assert (code, err) == (2, "valor 2: data inválida; use AAAA-MM-DD.\n")
+    code, _, err = run(["dias_uteis", "contar", "2002-01-01", "2026-04-01"], capsys)
+    assert (code, err) == (
+        2,
+        "valor 1: ano fora do intervalo suportado (2003 a 9999).\n",
+    )
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["dias_uteis", "validar", "2026-04-02"],
+        ["dias_uteis", "formatar", "2026-04-02"],
+        ["dias_uteis", "gerar"],
+        ["cpf", "verificar", VALID_CPF],
+        ["cpf", "somar", VALID_CPF],
+        ["dias_uteis", "somar", "2026-04-02"],  # falta --dias
+        ["dias_uteis", "somar", "--dias", "10001", "2026-04-02"],
+        ["dias_uteis", "somar", "--dias", "-10001", "2026-04-02"],
+        ["dias_uteis", "somar", "--dias", "x", "2026-04-02"],
+        ["dias_uteis", "verificar", "--dias", "1", "2026-04-02"],
+        ["cpf", "validar", "--dias", "1", VALID_CPF],
+        ["cpf", "validar", "--facultativos", VALID_CPF],
+        ["dias_uteis", "contar", "2026-04-01"],
+        ["dias_uteis", "contar", "2026-04-01", "2026-05-01", "2026-06-01"],
+        ["dias_uteis", "contar"],
+        ["dias_uteis", "proximo", "--uf", "XX", "2026-04-02"],
+        ["dias_uteis", "proximo", "--uf", "SC", "2026-04-02"],  # sem feriados modelados
+        ["dias_uteis", "proximo", "--semente", "1", "2026-04-02"],
+        ["dias_uteis", "proximo", "-q", "2026-04-02"],
+        ["dias_uteis", "proximo", "--mascara", "2026-04-02"],
+        ["cpf", "validar", "--uf", "SP", VALID_CPF],
+    ],
+)
+def test_business_days_usage_errors_exit_2(argv, capsys):
+    with pytest.raises(SystemExit) as info:
+        _cli.main(argv)
+    assert info.value.code == 2
+    err = capsys.readouterr().err
+    assert "pybrdocs: erro: " in err and "XX" not in err
+
+
+def test_business_days_unknown_uf_lists_the_supported_ones(capsys):
+    from pybrdocs.feriados import SUPPORTED_UFS
+
+    with pytest.raises(SystemExit):
+        _cli.main(["dias_uteis", "verificar", "--uf", "zz-secret", "2026-04-02"])
+    err = capsys.readouterr().err
+    assert ", ".join(SUPPORTED_UFS) in err and "zz-secret" not in err
+
+
+def test_business_days_every_supported_uf_works(capsys):
+    from pybrdocs.feriados import SUPPORTED_UFS
+
+    for uf in SUPPORTED_UFS:
+        assert run(["dias_uteis", "verificar", "--uf", uf, "2026-04-02"], capsys)[
+            0
+        ] in {
+            0,
+            1,
+        }
+
+
+def test_business_days_english(capsys):
+    cases = [
+        (["check", "2026-04-02"], (0, "business day\n", "")),
+        (["check", "2026-04-03"], (1, "not a business day\n", "")),
+        (["next", "2026-04-02"], (0, "2026-04-06\n", "")),
+        (["add", "--days", "5", "2026-04-02"], (0, "2026-04-10\n", "")),
+        (["count", "2026-04-01", "2026-05-01"], (0, "20\n", "")),
+        (
+            ["count", "--optional-days", "2026-02-01", "2026-03-01"],
+            (0, "18\n", ""),
+        ),
+        (["check", "--state", "sp", "2026-07-09"], (1, "not a business day\n", "")),
+        (
+            ["check", "2026-04-02", "x"],
+            (2, "business day\n", "value 2: invalid date; use YYYY-MM-DD.\n"),
+        ),
+        (
+            ["count", "2026-05-01", "2026-04-01"],
+            (2, "", "the end cannot be before the start.\n"),
+        ),
+        (
+            ["next", "9999-12-31"],
+            (2, "", "value 1: result outside the supported range of years.\n"),
+        ),
+        (
+            ["check", "2002-01-01"],
+            (2, "", "value 1: year outside the supported range (2003 to 9999).\n"),
+        ),
+    ]
+    for argv, expected in cases:
+        assert run(["--lang", "en", "dias_uteis", *argv], capsys) == expected
+
+
+def test_business_days_english_usage_errors(capsys):
+    for argv in (
+        ["dias_uteis", "validate", "2026-04-02"],
+        ["cpf", "check", VALID_CPF],
+        ["dias_uteis", "add", "2026-04-02"],
+        ["dias_uteis", "count", "2026-04-02"],
+        ["dias_uteis", "check", "--days", "1", "2026-04-02"],
+        ["cpf", "validate", "--optional-days", VALID_CPF],
+    ):
+        with pytest.raises(SystemExit) as info:
+            _cli.main(["--lang", "en", *argv])
+        assert info.value.code == 2
+        assert "pybrdocs: error: " in capsys.readouterr().err
+
+
+def test_business_days_help_mentions_the_group(capsys):
+    for lang, word in (("pt", "proximo"), ("en", "business days")):
+        with pytest.raises(SystemExit):
+            _cli.main(["--lang", lang, "--help"])
+        out = capsys.readouterr().out
+        assert word in out and "dias_uteis" in out and "--facultativos" in out
+
+
+def test_business_days_python_dash_m():
+    ok = _module("dias_uteis", "somar", "--dias", "5", "2026-04-02")
+    assert (ok.returncode, ok.stdout) == (0, "2026-04-10\n")
+    assert _module("dias_uteis", "verificar", "2026-04-03").returncode == 1
+    assert _module("dias_uteis", "verificar", "x").returncode == 2
+
+
+def test_other_documents_do_not_load_holidays_or_business_days():
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            "import sys; from pybrdocs import _cli; _cli.main(['cpf','validar','1']);"
+            "print(sorted(m for m in sys.modules if m.rsplit('.',1)[-1] in "
+            "{'feriados','dias_uteis'}))",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert result.stdout.strip().endswith("[]")

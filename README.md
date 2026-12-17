@@ -234,6 +234,18 @@ maiúsculas ou minúsculas; UF ausente ou desconhecida é uso incorreto, saída 
 Em algumas UFs a regra tem lacunas na fonte oficial (veja a página da inscrição
 estadual).
 
+Dias úteis: `pybrdocs dias_uteis <comando> ...`, com datas `AAAA-MM-DD`:
+`verificar` (saída 1 se alguma não for dia útil), `proximo`, `somar --dias N`
+(de -10000 a 10000) e `contar INÍCIO FIM`. `--uf SP` soma os feriados da UF e
+`--facultativos` trata Carnaval e Corpus Christi como dias não úteis. Data
+inválida ou fora de 2003 a 9999 sai com 2, sem repetir o valor.
+
+```bash
+pybrdocs dias_uteis verificar 2026-04-03          # não é dia útil (saída 1)
+pybrdocs dias_uteis somar --dias 5 --uf SP 2026-04-02   # 2026-04-10
+pybrdocs dias_uteis contar --facultativos 2026-02-01 2026-03-01   # 18
+```
+
 Idioma: o padrão é o português. `--lang en` (ou `PYBRDOCS_LANG=en`; a opção vence a
 variável) troca a ajuda e as mensagens para inglês, e o sistema nunca escolhe
 por você. Em inglês valem também `validate`, `format` e `generate` e as opções
@@ -264,6 +276,12 @@ The `inscricao_estadual` document also takes a required `--uf` (alias `--state`)
 missing or unknown state is incorrect usage (exit 2); the help notes that some
 states' rules have gaps in the official source. See
 [ADR 0028](docs/adr/0028-cli-inscricao-estadual.md).
+
+The `dias_uteis` group (business days) takes ISO dates: `check` (also
+`verificar`; exit 1 if any date is not a business day), `next`, `add --days N`
+(-10000 to 10000) and `count START END`, with `--uf` and `--optional-days`
+(Carnival and Corpus Christi). An invalid date, or one outside 2003 to 9999, is
+incorrect usage (exit 2). See [ADR 0029](docs/adr/0029-cli-dias-uteis.md).
 
 Exit codes: **0** all good, **1** some value invalid, **2** incorrect usage
 (same in both languages). The output never echoes the input value (privacy). In

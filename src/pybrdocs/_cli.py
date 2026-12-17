@@ -11,6 +11,10 @@ Idioma (ADR 0026): português por padrão; ``--lang pt|en`` ou a variável
 
 Inscrição estadual (ADR 0028): ``pybrdocs inscricao_estadual <comando> --uf SP``;
 a UF é obrigatória só nesse documento.
+
+Dias úteis (ADR 0029): ``pybrdocs dias_uteis <verificar|proximo|somar|contar>``,
+com datas ``AAAA-MM-DD``, ``--uf`` e ``--facultativos`` opcionais. ``verificar``
+sai com 1 se alguma data não for dia útil; data inválida sai com 2.
 """
 
 from __future__ import annotations
@@ -21,6 +25,7 @@ import os
 import random
 import sys
 from collections.abc import Iterator, Sequence
+from datetime import date
 from typing import NoReturn, Protocol, TextIO, cast
 
 from ._utils import MAX_INPUT_LENGTH
@@ -48,15 +53,28 @@ _DOCUMENTS = (
     "titulo_eleitor",
 )
 _IE = "inscricao_estadual"
+_DU = "dias_uteis"  # grupo de comandos próprio, fora de _DOCUMENTS (ADR 0029)
 _COMMANDS = ("validar", "formatar", "gerar")
+_DU_COMMANDS = ("verificar", "proximo", "somar", "contar")
 # Apelidos em inglês (ADR 0026): valem além dos nomes em português, nunca no lugar.
-_COMMAND_ALIASES = {"validate": "validar", "format": "formatar", "generate": "gerar"}
+_COMMAND_ALIASES = {
+    "validate": "validar",
+    "format": "formatar",
+    "generate": "gerar",
+    "check": "verificar",
+    "next": "proximo",
+    "add": "somar",
+    "count": "contar",
+}
 _LANGS = ("pt", "en")
 _DEFAULT_LANG = "pt"
 _LANG_ENV = "PYBRDOCS_LANG"
 # Teto de "gerar --quantidade": mantém o custo limitado (ADR 0010).
 _MAX_COUNT = 1000
 _USAGE_ERROR = 2
+# Teto de "somar --dias": o mesmo de dias_uteis.add_business_days (ADR 0023);
+# tests/test_cli.py confere que os dois valores são iguais.
+_MAX_BUSINESS_DAYS = 10_000
 
 # Textos da CLI por idioma (ADR 0026). Os dois dicionários têm as mesmas chaves
 # (tests/test_cli.py confere). O motivo de "inválido" vem da biblioteca, em
@@ -76,12 +94,20 @@ _TEXT: dict[str, dict[str, str]] = {
             "  pybrdocs cnpj formatar 12abc34501de35\n"
             "  pybrdocs cpf gerar --mascara --semente 7\n"
             "  pybrdocs inscricao_estadual validar --uf SP 110.042.490.114\n"
+            "  pybrdocs dias_uteis somar --dias 5 --uf SP 2026-04-02\n"
             "  cat cpfs.txt | pybrdocs cpf validar"
         ),
         "document_metavar": "documento",
-        "document_help": "um de: {documents}. inscricao_estadual exige --uf.",
+        "document_help": (
+            "um de: {documents}. inscricao_estadual exige --uf. dias_uteis é um "
+            "grupo de comandos próprio: verificar, proximo, somar e contar."
+        ),
         "command_metavar": "",
-        "command_help": "validar (saída 1 se algum for inválido), formatar ou gerar.",
+        "command_help": (
+            "validar (saída 1 se algum for inválido), formatar ou gerar; em "
+            "dias_uteis: verificar (saída 1 se algum não for dia útil), proximo, "
+            "somar ou contar."
+        ),
         "values_metavar": "valores",
         "values_help": (
             "valores a processar; sem valores (ou com '-'), lê uma linha por "
@@ -93,9 +119,18 @@ _TEXT: dict[str, dict[str, str]] = {
         "count_help": "gerar: quantos números (1 a {max}; padrão 1).",
         "alnum_help": "gerar, só no cnpj: gera o formato alfanumérico.",
         "uf_help": (
-            "só para inscricao_estadual (obrigatória nele): sigla da UF, em "
-            "maiúsculas ou minúsculas. Em algumas UFs (como RJ e DF) a regra tem "
-            "lacunas na fonte oficial; veja a página da inscrição estadual no site."
+            "para inscricao_estadual (obrigatória nele) e dias_uteis (opcional, "
+            "para somar os feriados da UF): sigla da UF, em maiúsculas ou "
+            "minúsculas. Em algumas UFs (como RJ e DF) a regra da inscrição "
+            "estadual tem lacunas na fonte oficial; veja a página dela no site."
+        ),
+        "days_help": (
+            "só para somar, em dias_uteis: dias úteis a andar (negativo anda "
+            "para trás; -10000 a 10000)."
+        ),
+        "optional_help": (
+            "só para dias_uteis: trata Carnaval (segunda e terça) e Corpus "
+            "Christi como dias não úteis."
         ),
         "lang_help": (
             "idioma da ajuda e das mensagens: pt ou en (padrão: pt, ou a "
@@ -109,9 +144,22 @@ _TEXT: dict[str, dict[str, str]] = {
         "generate_only": (
             "--mascara, --semente, --quantidade e --alfanumerico só valem em 'gerar'."
         ),
-        "quiet_only": "--silencioso só vale em 'validar'.",
+        "quiet_only": "--silencioso só vale em 'validar' e 'verificar'.",
         "uf_required": "inscricao_estadual exige --uf (sigla da UF).",
-        "uf_only": "--uf só vale em inscricao_estadual.",
+        "uf_only": "--uf só vale em inscricao_estadual e dias_uteis.",
+        "du_commands": "dias_uteis usa os comandos verificar, proximo, somar e contar.",
+        "doc_commands": "{name} usa os comandos validar, formatar e gerar.",
+        "days_required": "'somar' exige --dias.",
+        "days_only": "--dias só vale em 'somar'.",
+        "days_range": "--dias deve estar entre -{max} e {max}.",
+        "optional_only": "--facultativos só vale em dias_uteis.",
+        "count_two": "'contar' recebe exatamente duas datas: início e fim.",
+        "business_day": "dia útil",
+        "not_business_day": "não é dia útil",
+        "bad_date": "data inválida; use AAAA-MM-DD.",
+        "year_range": "ano fora do intervalo suportado ({first} a {last}).",
+        "result_range": "resultado fora do intervalo de anos suportado.",
+        "end_before_start": "o fim não pode ser antes do início.",
         "uf_unknown": "UF sem regra suportada; as UFs suportadas são {ufs}.",
         "valid": "válido",
         "invalid": "inválido: {reason}",
@@ -131,14 +179,21 @@ _TEXT: dict[str, dict[str, str]] = {
             "  pybrdocs --lang en cnpj format 12abc34501de35\n"
             "  pybrdocs --lang en cpf generate --mask --seed 7\n"
             "  pybrdocs --lang en inscricao_estadual validate --uf SP 110.042.490.114\n"
+            "  pybrdocs --lang en dias_uteis add --days 5 --uf SP 2026-04-02\n"
             "  cat cpfs.txt | PYBRDOCS_LANG=en pybrdocs cpf validate"
         ),
         "document_metavar": "document",
-        "document_help": "one of: {documents}. inscricao_estadual requires --uf.",
+        "document_help": (
+            "one of: {documents}. inscricao_estadual requires --uf. dias_uteis "
+            "(business days) is a command group of its own: check, next, add "
+            "and count."
+        ),
         "command_metavar": "command",
         "command_help": (
-            "validate (exit 1 if any is invalid), format or generate "
-            "(also validar, formatar, gerar)."
+            "validate (exit 1 if any is invalid), format or generate; in "
+            "dias_uteis: check (exit 1 if any is not a business day), next, add "
+            "or count. Also the Portuguese names (validar, formatar, gerar, "
+            "verificar, proximo, somar, contar)."
         ),
         "values_metavar": "values",
         "values_help": (
@@ -151,9 +206,18 @@ _TEXT: dict[str, dict[str, str]] = {
         "count_help": "generate: how many numbers (1 to {max}; default 1).",
         "alnum_help": "generate, cnpj only: generate the alphanumeric format.",
         "uf_help": (
-            "only for inscricao_estadual (required there): state code, in upper "
-            "or lower case. For some states (such as RJ and DF) the rule has gaps "
-            "in the official source; see the inscrição estadual page on the site."
+            "for inscricao_estadual (required there) and dias_uteis (optional, "
+            "adds the state's holidays): state code, in upper or lower case. For "
+            "some states (such as RJ and DF) the inscrição estadual rule has gaps "
+            "in the official source; see its page on the site."
+        ),
+        "days_help": (
+            "only for add, in dias_uteis: business days to walk (negative goes "
+            "back; -10000 to 10000)."
+        ),
+        "optional_help": (
+            "only for dias_uteis: treats Carnival (Monday and Tuesday) and "
+            "Corpus Christi as non-business days."
         ),
         "lang_help": (
             "language of help and messages: pt or en (default: pt, or the "
@@ -167,9 +231,22 @@ _TEXT: dict[str, dict[str, str]] = {
         "generate_only": (
             "--mask, --seed, --count and --alphanumeric only apply to 'generate'."
         ),
-        "quiet_only": "--quiet only applies to 'validate'.",
+        "quiet_only": "--quiet only applies to 'validate' and 'check'.",
         "uf_required": "inscricao_estadual requires --uf (state code).",
-        "uf_only": "--uf only applies to inscricao_estadual.",
+        "uf_only": "--uf only applies to inscricao_estadual and dias_uteis.",
+        "du_commands": "dias_uteis uses the commands check, next, add and count.",
+        "doc_commands": "{name} uses the commands validate, format and generate.",
+        "days_required": "'add' requires --days.",
+        "days_only": "--days only applies to 'add'.",
+        "days_range": "--days must be between -{max} and {max}.",
+        "optional_only": "--optional-days only applies to dias_uteis.",
+        "count_two": "'count' takes exactly two dates: start and end.",
+        "business_day": "business day",
+        "not_business_day": "not a business day",
+        "bad_date": "invalid date; use YYYY-MM-DD.",
+        "year_range": "year outside the supported range ({first} to {last}).",
+        "result_range": "result outside the supported range of years.",
+        "end_before_start": "the end cannot be before the start.",
         "uf_unknown": "state without a supported rule; supported states are {ufs}.",
         "valid": "valid",
         "invalid": "invalid: {reason}",
@@ -288,14 +365,14 @@ def _build_parser(lang: str) -> _Parser:
     parser.add_argument(
         "documento",
         type=lambda value: value.lower().replace("-", "_"),
-        choices=(*_DOCUMENTS, _IE),
+        choices=(*_DOCUMENTS, _IE, _DU),
         metavar=text["document_metavar"],
-        help=text["document_help"].format(documents=", ".join((*_DOCUMENTS, _IE))),
+        help=text["document_help"].format(documents=", ".join((*_DOCUMENTS, _IE, _DU))),
     )
     parser.add_argument(
         "comando",
         type=_command,
-        choices=_COMMANDS,
+        choices=(*_COMMANDS, *_DU_COMMANDS),
         metavar=text["command_metavar"] or None,
         help=text["command_help"],
     )
@@ -331,6 +408,13 @@ def _build_parser(lang: str) -> _Parser:
         help=text["alnum_help"],
     )
     parser.add_argument("--uf", "--state", metavar="UF", help=text["uf_help"])
+    parser.add_argument("--dias", "--days", type=int, help=text["days_help"])
+    parser.add_argument(
+        "--facultativos",
+        "--optional-days",
+        action="store_true",
+        help=text["optional_help"],
+    )
     parser.add_argument("--lang", metavar="{pt,en}", help=text["lang_help"])
     parser.add_argument("-h", "--help", action="help", help=text["help_help"])
     return parser
@@ -451,26 +535,194 @@ def _generate(
 
 
 def _uf_options(parser: _Parser, name: str, given: str | None) -> dict[str, str]:
-    """Confere ``--uf``: obrigatória na inscrição estadual, proibida nos outros.
+    """Confere ``--uf``: obrigatória na IE, opcional em dias_uteis, proibida nos outros.
 
     Devolve os argumentos por nome para a biblioteca (``{"uf": "SP"}`` ou
     ``{}``). A UF desconhecida encerra com código 2, sem repetir o que foi
-    digitado (ADR 0006 e 0028).
+    digitado (ADR 0006, 0028 e 0029). Nos dias úteis valem as UFs com feriados
+    estaduais modelados (``pybrdocs.feriados.SUPPORTED_UFS``).
 
     Note:
         Tempo O(u) e espaço O(1), u = 27 UFs (``SUPPORTED_UFS``), fixo.
     """
     text = _TEXT[parser.lang]
-    if name != _IE:
+    if name not in {_IE, _DU}:
         if given is not None:
             parser.error(text["uf_only"])
         return {}
     if given is None:
-        parser.error(text["uf_required"])
+        if name == _IE:
+            parser.error(text["uf_required"])
+        return {}
+    supported = SUPPORTED_UFS
+    if name == _DU:
+        from .feriados import SUPPORTED_UFS as holiday_ufs
+
+        supported = holiday_ufs  # só as UFs com feriados estaduais modelados
     code = given.strip().upper()
-    if code not in SUPPORTED_UFS:
-        parser.error(text["uf_unknown"].format(ufs=", ".join(SUPPORTED_UFS)))
+    if code not in supported:
+        parser.error(text["uf_unknown"].format(ufs=", ".join(supported)))
     return {"uf": code}
+
+
+class _DateError(Exception):
+    """Data de entrada recusada; ``key`` é a chave do texto em ``_TEXT``."""
+
+    def __init__(self, key: str) -> None:
+        super().__init__(key)
+        self.key = key
+
+
+def _parse_date(value: str) -> date:
+    """Lê uma data estrita ``AAAA-MM-DD`` (só dígitos ASCII e dois hífens).
+
+    Não usa ``date.fromisoformat``, que aceita outras formas conforme a versão
+    do Python. Os anos aceitos são os de ``pybrdocs.feriados`` (2003 a 9999).
+
+    Note:
+        Tempo e espaço O(1): a entrada tem 10 caracteres ou é recusada na hora.
+
+    Examples:
+        >>> _parse_date("2026-04-03")
+        datetime.date(2026, 4, 3)
+    """
+    from .feriados import FIRST_YEAR, LAST_YEAR
+
+    digits = value[:4] + value[5:7] + value[8:]
+    if not (
+        len(value) == 10
+        and value[4] == "-"
+        and value[7] == "-"
+        and digits.isascii()
+        and digits.isdigit()
+    ):
+        raise _DateError("bad_date")
+    year = int(value[:4])
+    if not FIRST_YEAR <= year <= LAST_YEAR:
+        raise _DateError("year_range")
+    try:
+        return date(year, int(value[5:7]), int(value[8:]))
+    except ValueError:  # mês ou dia que não existe (31 de abril, 30 de fevereiro)
+        raise _DateError("bad_date") from None
+
+
+def _date_problem(key: str, lang: str) -> str:
+    """Motivo (sem o valor recebido) de uma data recusada, no idioma ``lang``.
+
+    Note:
+        Tempo e espaço O(1).
+    """
+    from .feriados import FIRST_YEAR, LAST_YEAR
+
+    return _TEXT[lang][key].format(first=FIRST_YEAR, last=LAST_YEAR)
+
+
+def _dias_one(
+    command: str, value: str, days: int, uf: str | None, optional: bool
+) -> tuple[str, int]:
+    """Roda ``verificar``, ``proximo`` ou ``somar`` numa data.
+
+    Devolve a linha de saída (chave de ``_TEXT`` para ``verificar``) e o código.
+
+    Note:
+        Tempo O(1) em ``verificar`` e ``proximo``; O(d) em ``somar``, com
+        d = ``--dias`` (no máximo 10.000, ADR 0023). Espaço O(1).
+    """
+    from . import dias_uteis
+
+    day = _parse_date(value)
+    if command == "verificar":
+        useful = dias_uteis.is_business_day(day, uf=uf, optional_days=optional)
+        return ("business_day", 0) if useful else ("not_business_day", 1)
+    steps = 1 if command == "proximo" else days
+    result = dias_uteis.add_business_days(day, steps, uf=uf, optional_days=optional)
+    return result.isoformat(), 0
+
+
+def _dias_all(
+    command: str,
+    values: Sequence[str],
+    *,
+    days: int,
+    uf: str | None,
+    optional: bool,
+    quiet: bool,
+    lang: str,
+) -> int:
+    """Roda um comando de ``dias_uteis`` em cada valor (ou em início e fim).
+
+    Códigos: 0 tudo certo; 1 alguma data não é dia útil (só ``verificar``);
+    2 data inválida ou resultado fora dos anos suportados (erro no stderr como
+    "valor N: motivo", sem repetir o valor; ADR 0006 e 0029).
+
+    Note:
+        Tempo O(k) e espaço O(1) para k datas; cada uma custa o que diz
+        ``_dias_one``. ``contar`` é O(y), y = anos do intervalo (até 7.997).
+    """
+    from . import dias_uteis
+
+    text = _TEXT[lang]
+    status = 0
+    if command == "contar":
+        dates: list[date] = []
+        for number, value in enumerate(values, start=1):
+            try:
+                dates.append(_parse_date(value))
+            except _DateError as erro:
+                reason = _date_problem(erro.key, lang)
+                message = text["bad_value"].format(number=number, reason=reason)
+                print(message, file=sys.stderr)
+                return _USAGE_ERROR
+        start, end = dates
+        if end < start:
+            print(text["end_before_start"], file=sys.stderr)
+            return _USAGE_ERROR
+        print(dias_uteis.count_business_days(start, end, uf=uf, optional_days=optional))
+        return 0
+    for number, value in enumerate(_inputs(values), start=1):
+        try:
+            line, code = _dias_one(command, value, days, uf, optional)
+        except _DateError as erro:
+            reason = _date_problem(erro.key, lang)
+        except ValueError:  # só sobra o resultado fora de 2003 a 9999
+            reason = text["result_range"]
+        else:
+            if not quiet:
+                print(text.get(line, line))
+            status = max(status, code)
+            continue
+        print(text["bad_value"].format(number=number, reason=reason), file=sys.stderr)
+        status = _USAGE_ERROR
+    return status
+
+
+def _run_dias(
+    parser: _Parser, command: str, args: argparse.Namespace, options: dict[str, str]
+) -> int:
+    """Confere o que é próprio dos dias úteis e roda o comando (ADR 0029).
+
+    Note:
+        Tempo e espaço como ``_dias_all``.
+    """
+    text = _TEXT[parser.lang]
+    days = 0
+    if command == "somar":
+        if args.dias is None:
+            parser.error(text["days_required"])
+        if abs(args.dias) > _MAX_BUSINESS_DAYS:
+            parser.error(text["days_range"].format(max=_MAX_BUSINESS_DAYS))
+        days = args.dias
+    if command == "contar" and len(args.valores) != 2:
+        parser.error(text["count_two"])
+    return _dias_all(
+        command,
+        args.valores,
+        days=days,
+        uf=options.get("uf"),
+        optional=args.facultativos,
+        quiet=args.silencioso,
+        lang=parser.lang,
+    )
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -502,7 +754,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_intermixed_args(argv)
     name: str = args.documento
     command: str = args.comando
+    commands = _DU_COMMANDS if name == _DU else _COMMANDS
+    if command not in commands:
+        key = "du_commands" if name == _DU else "doc_commands"
+        parser.error(text[key].format(name=name))
     options = _uf_options(parser, name, args.uf)
+    if args.facultativos and name != _DU:
+        parser.error(text["optional_only"])
+    if args.dias is not None and command != "somar":
+        parser.error(text["days_only"])
     if command == "gerar":
         if args.valores:
             parser.error(text["generate_no_values"])
@@ -514,8 +774,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         or args.alfanumerico
     ):
         parser.error(text["generate_only"])
-    if args.silencioso and command != "validar":
+    if args.silencioso and command not in {"validar", "verificar"}:
         parser.error(text["quiet_only"])
+    if name == _DU:
+        return _run_dias(parser, command, args, options)
     module = cast(_Module, importlib.import_module(f"pybrdocs.{name}"))
     if command == "validar":
         return _validate_all(

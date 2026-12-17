@@ -46,6 +46,14 @@ formato.
   avisa que algumas UFs têm lacunas na fonte oficial. Nada muda para os outros
   documentos (ADR 0028).
 
+- Linha de comando: grupo `dias_uteis` com `verificar` (`check`), `proximo`
+  (`next`), `somar --dias N` (`add --days N`, de -10000 a 10000) e `contar`
+  (`count`), com datas `AAAA-MM-DD`, `--uf` opcional (as UFs com feriados
+  estaduais) e `--facultativos` (`--optional-days`), que liga `optional_days`.
+  `verificar` sai com 1 se alguma data não for dia útil; data inválida ou fora
+  de 2003 a 9999 sai com 2, sem repetir o valor. Nada muda para os outros
+  documentos (ADR 0029).
+
 ## [0.4.0] - 2026-12-17
 
 ### Alterado
