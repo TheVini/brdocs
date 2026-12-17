@@ -74,6 +74,23 @@ uf.ABBREVIATIONS  # as 27 siglas, em ordem alfabética
 `ValueError` se nada corresponder. Municípios ainda não entram; ruas e CEPs
 estão fora do escopo.
 
+## Telefone: DDI
+
+`ddi.countries` diz a que país ou território pertence um código de país
+(Recomendação ITU-T E.164); `ddi.is_valid` e `ddi.validate` conferem se o
+código existe:
+
+```python
+from brdocs import ddi
+
+ddi.countries("55")  # ('Brasil',)
+ddi.countries("7")  # ('Rússia', 'Cazaquistão'): código compartilhado
+ddi.is_valid("+55")  # False: informe sem o "+" (entrada estrita)
+```
+
+Só códigos de país: os de serviços globais (800, 870, 881...) são recusados.
+Os nomes em português vêm do Unicode CLDR, e a relação de códigos do
+`libphonenumber`, porque a lista oficial da UIT não pôde ser baixada inteira.
 ## Telefone: DDD
 
 `ddd.ufs` diz em que UF um DDD é usado; `ddd.is_valid` e `ddd.validate`

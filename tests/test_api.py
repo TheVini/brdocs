@@ -21,6 +21,7 @@ from brdocs import (
     cns,
     cpf,
     ddd,
+    ddi,
     feriados,
     inscricao_estadual,
     meses,
@@ -74,6 +75,7 @@ PUBLIC_API = {
         "cns",
         "cpf",
         "ddd",
+        "ddi",
         "exceptions",
         "feriados",
         "inscricao_estadual",
@@ -108,6 +110,7 @@ PUBLIC_API = {
     # A UF é parâmetro obrigatório: não cumpre o protocolo Document (ADR 0014).
     inscricao_estadual: ["SUPPORTED_UFS", "format", "generate", "is_valid", "validate"],
     # Tabela de consulta, não documento: sem format nem protocolo (ADR 0017).
+    ddi: ["countries", "is_valid", "validate"],
     ddd: ["is_valid", "ufs", "validate"],
     # Dado de referência, não documento: não cumpre Document (ADR 0017).
     meses: ["Language", "abbreviation", "is_valid", "name", "number"],

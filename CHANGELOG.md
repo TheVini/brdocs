@@ -20,6 +20,12 @@ formato.
 
 ### Adicionado
 
+- Módulo `brdocs.ddi`: `countries("55")` diz a que países e territórios
+  pertence um código de país (tupla, porque o `+1`, o `+7` e outros são
+  compartilhados), e `is_valid` e `validate` conferem se é um dos 206 códigos
+  de país. Códigos de serviços globais (800, 870, 881...) são recusados. Os
+  nomes em português vêm do Unicode CLDR, e a relação de códigos do
+  `libphonenumber`, não da lista oficial da UIT.
 - Módulo `brdocs.ddd`: `ufs("61")` diz em que UFs um DDD é usado (tupla,
   porque o 61 cobre o DF e o entorno goiano), e `is_valid` e `validate`
   conferem se o código está entre os 67 do plano da Anatel. Não lista os
