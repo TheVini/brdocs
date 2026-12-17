@@ -4,8 +4,10 @@ No CI estes testes também rodam contra o wheel instalado num ambiente
 limpo (job "package"), o que pega arquivos esquecidos fora do pacote.
 """
 
+import re
 import sys
 from importlib import metadata, resources
+from pathlib import Path
 
 import brdocs
 
@@ -29,3 +31,18 @@ def test_minimum_python_declared():
     requires_python = metadata.metadata("pybrdocs")["Requires-Python"]
     assert requires_python == ">=3.10"
     assert sys.version_info >= (3, 10)
+
+
+def test_pypi_description_has_no_relative_links():
+    # No PyPI, links relativos quebram: a página longa (PYPI.md) só usa URLs
+    # absolutas.
+    text = (Path(__file__).parent.parent / "PYPI.md").read_text(encoding="utf-8")
+    targets = re.findall(r"\]\(([^)]+)\)", text)
+    assert targets
+    assert all(t.startswith("https://") for t in targets)
+
+
+def test_pypi_description_mentions_install_and_import():
+    text = (Path(__file__).parent.parent / "PYPI.md").read_text(encoding="utf-8")
+    assert "pip install pybrdocs" in text
+    assert "from brdocs import" in text
