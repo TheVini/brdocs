@@ -124,10 +124,20 @@ _STATE: dict[str, tuple[tuple[int, int, str, int], ...]] = {
     # de março depois da publicação é o de 2012. O 19 de março (São José) é
     # ponto facultativo pelo mesmo decreto, e por isso não entra.
     "CE": ((3, 25, "Data Magna do Ceará", 2012),),
+    # Lei estadual 2.457, de 2/10/1964, do Maranhão, que institui o feriado
+    # estadual de 28 de julho, "Data Magna do Estado", em que se comemora "a
+    # Adesão do Maranhão à Independência do Brasil". Fonte: a Lei 11.262/2020 e
+    # a Lei 11.431/2021, que a citam ao antecipar a data (ver _MOVED); o texto
+    # da Lei 2.457/1964 não foi baixado.
+    "MA": ((7, 28, "Adesão do Maranhão à Independência do Brasil", FIRST_YEAR),),
     # Constituição de Minas Gerais, art. 256 (Emenda 22/1997): "É considerado
     # data magna do Estado o dia 21 de abril, Dia de Tiradentes". Cai no mesmo
     # dia do feriado nacional; o 16 de julho (Dia do Estado) não é feriado.
     "MG": ((4, 21, "Data Magna de Minas Gerais", FIRST_YEAR),),
+    # Lei estadual 176, de 30/8/1937, do Piauí, art. 1º: "será feriado
+    # estadual o dia 19 de outubro". Fonte: o Decreto 23.520/2025 do Piauí, que
+    # a cita e lista o feriado do ano; o texto da lei de 1937 não foi baixado.
+    "PI": ((10, 19, "Dia do Piauí", FIRST_YEAR),),
     # Lei estadual 37/1947 do Pará, art. 1º: "É considerado feriado estadual
     # o dia 15 de agôsto, consagrado à comemoração da adesão do Pará à
     # Independência do Brasil." Nome do Decreto estadual 4.464/2025, art. 1º,
@@ -139,6 +149,10 @@ _STATE: dict[str, tuple[tuple[int, int, str, int], ...]] = {
     # primeiro 5 de agosto feriado foi o de 2016 (a biblioteca holidays o põe
     # em todos os anos).
     "PB": ((8, 5, "Data Magna da Paraíba", 2016),),
+    # Constituição de Sergipe, art. 269 (redação da Emenda Constitucional 20,
+    # de 31/5/2000): "Será feriado estadual o dia 08 de julho, data consagrada à
+    # Independência de Sergipe." (Em 2020, ver _MOVED.)
+    "SE": ((7, 8, "Independência de Sergipe", FIRST_YEAR),),
     # Constituição do Rio Grande do Sul, art. 6º, parágrafo único (Emenda
     # 11/1995): "O dia 20 de setembro é a data magna, sendo considerada
     # feriado no Estado." Nome do Decreto estadual 36.180/1995.
@@ -172,6 +186,18 @@ _MOVED: dict[tuple[str, int, int, int], tuple[int, int]] = {
     # Lei estadual 17.264/2020 de São Paulo, art. 1º: o 9 de julho "será
     # comemorado, excepcionalmente no exercício de 2020, em 25 de maio".
     ("SP", 2020, 7, 9): (5, 25),
+    # Lei estadual 11.262/2020 do Maranhão (MP 313/2020): o 28 de julho de 2020
+    # "fica antecipado para 15 de maio". Lei 11.431/2021 (MP 343/2021): o de
+    # 2021 "fica antecipado para 26 de março".
+    ("MA", 2020, 7, 28): (5, 15),
+    ("MA", 2021, 7, 28): (3, 26),
+    # Lei estadual 8.679/2020 de Sergipe: o feriado de 8 de julho de 2020
+    # antecipado "para 22 de maio".
+    ("SE", 2020, 7, 8): (5, 22),
+    # Piauí: o feriado de 19 de outubro de 2020 foi antecipado para 15 de maio
+    # (noticiado pela Agência Brasil em 14/5/2020; o número do decreto não foi
+    # conferido).
+    ("PI", 2020, 10, 19): (5, 15),
 }
 
 SUPPORTED_UFS: tuple[str, ...] = tuple(sorted({*_STATE, *_STATE_EASTER}))
