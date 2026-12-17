@@ -65,6 +65,7 @@ src/brdocs/
 ├── boleto.py
 ├── pix_aleatoria.py
 ├── inscricao_estadual.py
+├── ddi.py           # tabela de consulta (DDI -> países), não documento
 ├── ddd.py           # tabela de consulta (DDD -> UFs), não documento
 ├── meses.py        # dado de referência, não documento (ADR 0017)
 ├── nome.py          # nomes fictícios: só gera, não é documento (ADR 0018)
@@ -116,7 +117,8 @@ docstring (ver ADR 0010). Resumo, no pior caso, com n = tamanho da entrada:
 | `titulo_eleitor.generate` | O(1) | O(1) | 2 sorteios (sequencial de 1 a 99999999 e UF de 1 a 28), sem nova tentativa: toda base sorteada é válida. |
 | `certidao.generate` | O(1) | O(1) | 7 sorteios (serventia, acervo, ano, livro, livro, folha e termo), sem nova tentativa: toda base sorteada é válida. |
 | `pix_aleatoria.generate` | O(1) | O(1) | Um sorteio de 128 bits, sem nova tentativa: todo UUID é uma chave válida. |
-| `inscricao_estadual.generate` | O(1) | O(1) | Um sorteio de prefixo (só GO) e até 13 sorteios de dígito, sem nova tentativa: os dígitos verificadores são recalculados sobre qualquer base. |
+| `inscricao_estadual.generate` | O(1) | O(1) | Um sorteio de prefixo (nas UFs que exigem) e até 14 sorteios de dígito, sem nova tentativa: os dígitos verificadores são recalculados sobre qualquer base. |
+| `ddi.is_valid`, `ddi.validate`, `ddi.countries` | O(1) | O(1) | Mesma recusa antecipada pelo tamanho; a busca num dicionário de 206 entradas é O(1). |
 | `ddd.is_valid`, `ddd.validate`, `ddd.ufs` | O(1) | O(1) | Mesma recusa antecipada pelo tamanho; a busca num dicionário de 67 entradas é O(1). |
 | `nome.first_name`, `nome.last_name` | O(1) | O(1) | Um ou dois sorteios em listas de tamanho fixo (200). |
 | `nome.full_name` | O(k) | O(k) | k = nomes + sobrenomes, limitado a 400; `random.sample` copia no máximo uma lista de 200. |
@@ -171,9 +173,7 @@ isso nenhum teste pode matá-los:
   máscara, então `masked` não muda o resultado).
 - Em `inscricao_estadual`: `zip(..., strict=True)` trocado por
   `strict=False` ou sem `strict` em `_weighted` (os pesos têm sempre o tamanho
-  da base); em `generate`, `size - len(prefix)` trocado por
-  `size + len(prefix)` (os `_fill_*` só leem as primeiras posições e devolvem
-  o tamanho da UF, então dígitos a mais são descartados); e, em `_fill_go`, o
+  da base); e, em `_fill_go`, o
   limite `10119997` trocado por `10119998` (10119998 tem resto 3, então a
   exceção do resto 1 nunca se aplica a ele).
 - Em `cnh`: `zip(..., strict=True)` trocado por `strict=False` ou sem `strict`

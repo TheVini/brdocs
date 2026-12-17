@@ -20,6 +20,12 @@ formato.
 
 ### Adicionado
 
+- Módulo `brdocs.ddi`: `countries("55")` diz a que países e territórios
+  pertence um código de país (tupla, porque o `+1`, o `+7` e outros são
+  compartilhados), e `is_valid` e `validate` conferem se é um dos 206 códigos
+  de país. Códigos de serviços globais (800, 870, 881...) são recusados. Os
+  nomes em português vêm do Unicode CLDR, e a relação de códigos do
+  `libphonenumber`, não da lista oficial da UIT.
 - Módulo `brdocs.ddd`: `ufs("61")` diz em que UFs um DDD é usado (tupla,
   porque o 61 cobre o DF e o entorno goiano), e `is_valid` e `validate`
   conferem se o código está entre os 67 do plano da Anatel. Não lista os
@@ -141,6 +147,20 @@ formato.
   11 dígitos (complete com zeros à esquerda as inscrições antigas mais curtas),
   e o `format` do MA devolve os dígitos sem pontuação, como no exemplo do
   roteiro. Lacunas das fontes: o roteiro do AM não traz exemplo.
+- Inscrição estadual de **MS, DF, PB, RN, AL e PI** em
+  `brdocs.inscricao_estadual`. O RN aceita 9 ou 10 dígitos (`generate` gera
+  com 10). MS (28 ou 50), RN (20) e AL (24 e o tipo de empresa no 3º dígito: 0,
+  3, 5, 7 ou 8) conferem o prefixo. AL e PI formatam sem pontuação, como nos
+  exemplos dos roteiros. Lacunas das fontes: o roteiro do DF no Sintegra é só
+  imagem, então os pesos e a máscara vêm de um site independente (Buscador
+  NCM), como no RJ; o do MS não traz exemplo nem máscara.
+- Inscrição estadual de **SE, RO, TO, AC, AP e RR** em
+  `brdocs.inscricao_estadual`, que passa a cobrir as 27 UFs. RO aceita o
+  formato atual (14 dígitos) e o antigo (9); TO, o atual (9) e o antigo (11,
+  com o tipo de empresa conferido); `generate` gera o atual. AC (01), AP (03) e
+  RR (24) conferem o prefixo. Lacunas das fontes: o formato atual do TO vem da
+  página da Sefaz-TO (o Sintegra só traz o antigo), e o roteiro de RR não diz
+  com todas as letras que o prefixo 24 é obrigatório.
 - Módulo `brdocs.nome` para nomes fictícios em dados de teste:
   `first_name(sex=None)`, `last_name(particles=True)` e
   `full_name(first_names=1, surnames=2, sex=None, particles=True)`, todos só

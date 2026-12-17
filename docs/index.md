@@ -37,7 +37,7 @@ cep.format("01001000")  # '01001-000'
 | Certidão (matrícula de 32 dígitos) | ✅ | ✅ | ✅ | Estrutura do Provimento CNJ 149/2023; o cálculo do DV **não tem fonte oficial** e não foi conferido com uma segunda biblioteca (ver [algoritmo](algoritmos/certidao.md)). |
 | Boleto de cobrança (linha digitável e código de barras) | ✅ | ✅ | | Só tamanho e dígitos verificadores; regra de uma especificação bancária que segue o padrão Febraban (ver [como funciona](algoritmos/boleto.md)). |
 | Chave Pix aleatória | ✅ (só formato) | ✅ | ✅ | UUID do DICT, formato do Banco Central (ver [como funciona](algoritmos/pix_aleatoria.md)). Só esta chave: as outras têm módulo próprio ou não têm regra única. |
-| Inscrição estadual (SP, MG, RJ, PR, RS, BA, SC, GO, PE, CE, PA, MA, AM, ES, MT) | ✅ | ✅ | ✅ | A UF é obrigatória (`uf="SP"`); as outras UFs entram aos poucos. Regras do Sintegra, com lacunas sinalizadas (ver [como funciona](algoritmos/inscricao_estadual.md)). |
+| Inscrição estadual (todas as 27 UFs) | ✅ | ✅ | ✅ | A UF é obrigatória (`uf="SP"`); as outras UFs entram aos poucos. Regras do Sintegra, com lacunas sinalizadas (ver [como funciona](algoritmos/inscricao_estadual.md)). |
 
 Além dos documentos, o módulo `uf` traz a tabela das 27 UFs (sigla, nome,
 código do IBGE, região e UFs vizinhas), com dados do IBGE (ver

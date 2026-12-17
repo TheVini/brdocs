@@ -50,7 +50,7 @@ cep.format("01001000")  # '01001-000'
 | Boleto de cobrança | ✅ | ✅ (linha digitável com máscara) | | Linha digitável (47 dígitos) e código de barras (44). Só confere tamanho e dígitos verificadores, não o valor, o vencimento nem se o boleto existe. A Febraban só publica o padrão para associados: as regras vêm da especificação da Caixa, que diz segui-lo. Arrecadação (contas de consumo, começa com 8) não é suportada. |
 | Chave Pix aleatória | ✅ (só formato) | ✅ (UUID com hífens, minúsculas) | ✅ | UUID do DICT (formato do Manual Operacional do DICT, RFC 4122). Aceita qualquer versão de UUID e qualquer caixa. Só esta chave: CPF e CNPJ têm módulo próprio, e telefone e e-mail não têm regra única. Não confirma se a chave existe. |
 | Nomes fictícios (`brdocs.nome`) | | | ✅ `full_name`, `first_name`, `last_name` | Não é documento: só gera nomes para dados de teste, com quantos nomes e sobrenomes quiser (`full_name(first_names=2, surnames=3)`). Sorteio entre os 200 nomes femininos, 200 masculinos e 200 sobrenomes mais comuns do Censo 2022 do IBGE. Acentos e partículas ("dos Santos") **foram postos de memória**. |
-| Inscrição estadual | ✅ | ✅ (máscara da UF) | ✅ | **SP, MG, RJ, PR, RS, BA, SC, GO, PE, CE, PA, MA, AM, ES e MT** por ora; a UF é obrigatória e só por nome (`is_valid(valor, uf="SP")`), e uma UF sem regra lança `ValueError`. BA aceita 8 ou 9 dígitos e PE, o e-Fisco (9) e o antigo CACEPE (14). Regras dos roteiros do Sintegra (e, em GO, da secretaria), com lacunas sinalizadas (RJ, MG, SP, BA, GO, PE, AM, MA e MT). Só inscrições numéricas (sem a de produtor rural de SP). |
+| Inscrição estadual | ✅ | ✅ (máscara da UF) | ✅ | **todas as 27 UFs**; a UF é obrigatória e só por nome (`is_valid(valor, uf="SP")`), e uma UF sem regra lança `ValueError`. BA aceita 8 ou 9 dígitos, RN 9 ou 10, PE o e-Fisco (9) e o antigo CACEPE (14), e RO e TO também o formato antigo. Regras dos roteiros do Sintegra (e, em GO, da secretaria), com lacunas sinalizadas (RJ e DF sem roteiro oficial legível; MG, SP, BA, GO, PE, AM, MA, MT, MS, PB, RN, TO, RR e AP com lacunas). Só inscrições numéricas (sem a de produtor rural de SP). |
 
 ## UFs (dado de referência)
 
@@ -74,6 +74,23 @@ uf.ABBREVIATIONS  # as 27 siglas, em ordem alfabética
 `ValueError` se nada corresponder. Municípios ainda não entram; ruas e CEPs
 estão fora do escopo.
 
+## Telefone: DDI
+
+`ddi.countries` diz a que país ou território pertence um código de país
+(Recomendação ITU-T E.164); `ddi.is_valid` e `ddi.validate` conferem se o
+código existe:
+
+```python
+from brdocs import ddi
+
+ddi.countries("55")  # ('Brasil',)
+ddi.countries("7")  # ('Rússia', 'Cazaquistão'): código compartilhado
+ddi.is_valid("+55")  # False: informe sem o "+" (entrada estrita)
+```
+
+Só códigos de país: os de serviços globais (800, 870, 881...) são recusados.
+Os nomes em português vêm do Unicode CLDR, e a relação de códigos do
+`libphonenumber`, porque a lista oficial da UIT não pôde ser baixada inteira.
 ## Telefone: DDD
 
 `ddd.ufs` diz em que UF um DDD é usado; `ddd.is_valid` e `ddd.validate`
