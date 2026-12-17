@@ -129,10 +129,19 @@ _STATE: dict[str, tuple[tuple[int, int, str, int], ...]] = {
     # Adesão do Maranhão à Independência do Brasil". Fonte: a Lei 11.262/2020 e
     # a Lei 11.431/2021, que a citam ao antecipar a data (ver _MOVED); o texto
     # da Lei 2.457/1964 não foi baixado.
+    # Lei distrital 963/1995 instituiu o 30 de novembro (Dia do Evangélico)
+    # como feriado na administração do DF; o TJDFT cita a lei e lembra que a
+    # data não é feriado para servidores da União (Lei 9.093/1995, art. 1º).
+    # Não achei o texto da lei: número e efeito conferidos só nessa nota.
+    "DF": ((11, 30, "Dia do Evangélico", FIRST_YEAR),),
     "MA": ((7, 28, "Adesão do Maranhão à Independência do Brasil", FIRST_YEAR),),
     # Constituição de Minas Gerais, art. 256 (Emenda 22/1997): "É considerado
     # data magna do Estado o dia 21 de abril, Dia de Tiradentes". Cai no mesmo
     # dia do feriado nacional; o 16 de julho (Dia do Estado) não é feriado.
+    # O Decreto "E" 2/2025 de MS (calendário anual do Executivo) lista o 11 de
+    # outubro, "Criação do Estado", como feriado estadual. Não achei a lei que
+    # o instituiu, então vale desde FIRST_YEAR por conferência com `holidays`.
+    "MS": ((10, 11, "Criação do Estado de Mato Grosso do Sul", FIRST_YEAR),),
     "MG": ((4, 21, "Data Magna de Minas Gerais", FIRST_YEAR),),
     # Lei estadual 176, de 30/8/1937, do Piauí, art. 1º: "será feriado
     # estadual o dia 19 de outubro". Fonte: o Decreto 23.520/2025 do Piauí, que

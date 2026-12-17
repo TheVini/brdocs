@@ -20,6 +20,11 @@ formato.
 
 ### Adicionado
 
+- `feriados`: `uf="DF"` (30 de novembro, Dia do Evangélico, Lei distrital
+  963/1995) e `uf="MS"` (11 de outubro, Criação do Estado). Os textos das leis
+  não foram conferidos: a do DF só por nota do TJDFT, e a do MS só pelo
+  decreto anual, sem achar a lei. Acre, Amapá e Mato Grosso ainda não entram.
+  Vale também para `dias_uteis`.
 - `feriados`: `uf="MA"` (28 de julho, Lei 2.457/1964), `uf="PI"` (19 de
   outubro, Lei 176/1937) e `uf="SE"` (8 de julho, Constituição de Sergipe,
   art. 269), com as antecipações de 2020 (MA, PI, SE) e de 2021 (MA). Os
