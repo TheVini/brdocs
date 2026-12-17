@@ -1,13 +1,14 @@
 """Dias úteis: segunda a sexta que não são feriado.
 
 Um dia é **útil** se não cai em sábado nem domingo e não é um dos feriados de
-:mod:`pybrdocs.feriados` (nacionais e, com ``uf=``, os da UF). A definição é só
-essa: Carnaval, Quarta-feira de Cinzas e Corpus Christi são pontos
-facultativos e **não** contam como feriado, embora bancos e muitos órgãos não
-funcionem neles. Quem precisa deles pode somá-los por fora: o domingo de
-Páscoa de :func:`pybrdocs.feriados.easter` menos 47 dias é a terça-feira de
-Carnaval, e mais 60 dias é Corpus Christi. Feriados municipais também ficam de
-fora, e a lei de feriados pode mudar (ver ADR 0020 e ADR 0023).
+:mod:`pybrdocs.feriados` (nacionais e, com ``uf=``, os da UF). Por padrão,
+Carnaval e Corpus Christi são pontos facultativos e **não** contam como
+feriado, embora bancos e muitos órgãos não funcionem neles. Com
+``optional_days=True`` (só por nome, em todas as funções), a segunda e a terça
+de Carnaval e o Corpus Christi também deixam de ser úteis (ADR 0027). A
+Quarta-feira de Cinzas continua útil: o ponto facultativo vale só até as 14
+horas. Feriados municipais ficam de fora, e a lei de feriados pode mudar (ver
+ADR 0020, 0023 e 0027).
 
 Os anos aceitos são os de :mod:`pybrdocs.feriados` (2003 a 9999); fora deles as
 funções lançam ``ValueError``, em vez de tratar todo dia útil como feriado ou
@@ -25,13 +26,17 @@ Examples:
     datetime.date(2026, 4, 10)
     >>> dias_uteis.count_business_days(date(2026, 4, 1), date(2026, 5, 1))
     20
+    >>> dias_uteis.is_business_day(date(2026, 6, 4))  # Corpus Christi
+    True
+    >>> dias_uteis.is_business_day(date(2026, 6, 4), optional_days=True)
+    False
 """
 
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta
 
-from .feriados import holidays, is_holiday
+from .feriados import easter, holidays, is_holiday
 
 __all__ = [
     "add_business_days",
@@ -66,30 +71,68 @@ def _check_days(days: object) -> int:
     return days
 
 
+def _check_flag(optional_days: object) -> bool:
+    # Só bool: um valor "verdadeiro" qualquer (1, "sim") esconderia o engano.
+    if not isinstance(optional_days, bool):
+        raise TypeError("optional_days deve ser bool.")
+    return optional_days
+
+
 def _is_weekday(day: date) -> bool:
     return day.weekday() < _WEEKEND_FIRST
 
 
-def is_business_day(day: date, *, uf: str | None = None) -> bool:
+def _optional_days_of(year: int) -> set[date]:
+    # Pontos facultativos por regra, a partir do domingo de Páscoa. Fonte: a
+    # Portaria MGI 11.460/2025 (2026) lista a segunda e a terça de Carnaval e
+    # Corpus Christi como ponto facultativo; a regra de contar pela Páscoa
+    # (48 e 47 dias antes, 60 depois) é a do calendário litúrgico e confere com
+    # as datas dessa portaria (16 e 17/2 e 4/6/2026). A Quarta-feira de Cinzas
+    # fica de fora porque o ponto facultativo vale só até as 14 horas. Que o
+    # mesmo vale em todos os anos é uma suposição (ADR 0027).
+    sunday = easter(year)
+    return {
+        sunday - timedelta(days=48),
+        sunday - timedelta(days=47),
+        sunday + timedelta(days=60),
+    }
+
+
+def _is_off(day: date, uf: str | None, optional_days: bool) -> bool:
+    # Feriado, ou ponto facultativo se pedido. Sempre consulta is_holiday
+    # primeiro: ele confere o ano e a UF. O RJ já tem a terça de Carnaval como
+    # feriado; a união não conta o dia duas vezes.
+    return is_holiday(day, uf=uf) or (
+        optional_days and day in _optional_days_of(day.year)
+    )
+
+
+def is_business_day(
+    day: date, *, uf: str | None = None, optional_days: bool = False
+) -> bool:
     """Diz se o dia é útil: não é sábado, domingo nem feriado.
 
     Args:
         day: O dia a conferir (``date`` ou ``datetime``; só a data conta).
         uf: Sigla da UF, só por nome, para somar os feriados estaduais.
             ``None`` (padrão) usa só os nacionais.
+        optional_days: Só por nome. ``True`` também trata como não úteis a
+            segunda e a terça de Carnaval e o Corpus Christi (pontos
+            facultativos). ``False`` (padrão) não muda o resultado de antes.
 
     Returns:
         ``True`` se o dia é de segunda a sexta e não é feriado.
 
     Raises:
-        TypeError: Se ``day`` não for ``date`` nem ``datetime``, ou ``uf``
-            não for ``str``.
+        TypeError: Se ``day`` não for ``date`` nem ``datetime``, ``uf`` não
+            for ``str`` ou ``optional_days`` não for ``bool``.
         ValueError: Se o ano estiver fora de 2003 a 9999 ou ``uf`` não tiver
             feriados modelados.
 
     Note:
         Complexidade: tempo e espaço O(1), a de :func:`pybrdocs.feriados.is_holiday`
-        (lista de no máximo uns dez feriados).
+        (lista de no máximo uns dez feriados), mais o cálculo da Páscoa, também O(1),
+        quando ``optional_days=True``.
 
     Examples:
         >>> is_business_day(date(2026, 4, 2))
@@ -100,15 +143,22 @@ def is_business_day(day: date, *, uf: str | None = None) -> bool:
         True
         >>> is_business_day(date(2026, 9, 20), uf="RS")  # domingo e feriado
         False
+        >>> is_business_day(date(2026, 2, 16)), is_business_day(
+        ...     date(2026, 2, 16), optional_days=True
+        ... )  # segunda de Carnaval
+        (True, False)
     """
     day = _as_date(day)
+    optional_days = _check_flag(optional_days)
     # Confere o ano e a UF mesmo num fim de semana, para que o erro não
     # dependa do dia da semana.
-    holiday = is_holiday(day, uf=uf)
-    return _is_weekday(day) and not holiday
+    off = _is_off(day, uf, optional_days)
+    return _is_weekday(day) and not off
 
 
-def add_business_days(day: date, days: int, *, uf: str | None = None) -> date:
+def add_business_days(
+    day: date, days: int, *, uf: str | None = None, optional_days: bool = False
+) -> date:
     """Anda ``days`` dias úteis a partir de ``day`` (para trás, se negativo).
 
     O dia de partida não conta, seja ele útil ou não: ``days=1`` dá o primeiro
@@ -119,13 +169,16 @@ def add_business_days(day: date, days: int, *, uf: str | None = None) -> date:
         day: O dia de partida (``date`` ou ``datetime``; só a data conta).
         days: Quantos dias úteis andar, de -10.000 a 10.000.
         uf: Sigla da UF, só por nome. ``None`` (padrão) usa só os nacionais.
+        optional_days: Só por nome. ``True`` também trata como não úteis a
+            segunda e a terça de Carnaval e o Corpus Christi (pontos
+            facultativos). ``False`` (padrão) não muda o resultado de antes.
 
     Returns:
         O ``date`` de chegada (um dia útil, se ``days`` não for zero).
 
     Raises:
         TypeError: Se ``day`` não for ``date`` nem ``datetime``, ``days`` não
-            for ``int`` ou ``uf`` não for ``str``.
+            for ``int``, ``uf`` não for ``str`` ou ``optional_days`` não for ``bool``.
         ValueError: Se ``days`` passar de 10.000 em valor absoluto, o ano do
             dia de partida ou do de chegada ficar fora de 2003 a 9999 ou
             ``uf`` não tiver feriados modelados.
@@ -133,8 +186,9 @@ def add_business_days(day: date, days: int, *, uf: str | None = None) -> date:
     Note:
         Complexidade: tempo O(n) e espaço O(1), com n = ``abs(days)``, limitado
         a 10.000. O laço anda um dia por vez, e cada dia custa O(1) (a consulta
-        a :func:`pybrdocs.feriados.is_holiday`, só nos dias de semana). Há cerca
-        de 1,4 dia corrido por dia útil.
+        a :func:`pybrdocs.feriados.is_holiday`, só nos dias de semana, e, com
+        ``optional_days=True``, o cálculo da Páscoa do ano, também O(1)). Há
+        cerca de 1,4 dia corrido por dia útil.
 
     Examples:
         >>> add_business_days(date(2026, 4, 2), 1)  # a sexta é a Paixão
@@ -143,9 +197,12 @@ def add_business_days(day: date, days: int, *, uf: str | None = None) -> date:
         datetime.date(2026, 4, 2)
         >>> add_business_days(date(2026, 4, 4), 0)  # sábado, sem mudar
         datetime.date(2026, 4, 4)
+        >>> add_business_days(date(2026, 2, 13), 1, optional_days=True)
+        datetime.date(2026, 2, 18)
     """
     start = _as_date(day)
     days = _check_days(days)
+    optional_days = _check_flag(optional_days)
     # Valida o dia de partida (ano e UF) mesmo com days == 0.
     is_holiday(start, uf=uf)
     step = timedelta(days=1 if days > 0 else -1)
@@ -158,12 +215,14 @@ def add_business_days(day: date, days: int, *, uf: str | None = None) -> date:
             raise ValueError(
                 "O resultado sai do intervalo de datas suportado."
             ) from None
-        if _is_weekday(current) and not is_holiday(current, uf=uf):
+        if _is_weekday(current) and not _is_off(current, uf, optional_days):
             remaining -= 1
     return current
 
 
-def next_business_day(day: date, *, uf: str | None = None) -> date:
+def next_business_day(
+    day: date, *, uf: str | None = None, optional_days: bool = False
+) -> date:
     """Devolve o primeiro dia útil depois de ``day``.
 
     É ``add_business_days(day, 1)``: o próprio ``day`` não conta, mesmo que
@@ -172,6 +231,9 @@ def next_business_day(day: date, *, uf: str | None = None) -> date:
     Args:
         day: O dia de partida (``date`` ou ``datetime``).
         uf: Sigla da UF, só por nome. ``None`` (padrão) usa só os nacionais.
+        optional_days: Só por nome. ``True`` também trata como não úteis a
+            segunda e a terça de Carnaval e o Corpus Christi (pontos
+            facultativos). ``False`` (padrão) não muda o resultado de antes.
 
     Returns:
         O primeiro dia útil estritamente depois de ``day``.
@@ -190,11 +252,15 @@ def next_business_day(day: date, *, uf: str | None = None) -> date:
         datetime.date(2026, 4, 6)
         >>> next_business_day(date(2026, 12, 24))  # 25 é feriado, 26 é sábado
         datetime.date(2026, 12, 28)
+        >>> next_business_day(date(2026, 6, 3), optional_days=True)  # 4 é Corpus
+        datetime.date(2026, 6, 5)
     """
-    return add_business_days(day, 1, uf=uf)
+    return add_business_days(day, 1, uf=uf, optional_days=optional_days)
 
 
-def count_business_days(start: date, end: date, *, uf: str | None = None) -> int:
+def count_business_days(
+    start: date, end: date, *, uf: str | None = None, optional_days: bool = False
+) -> int:
     """Conta os dias úteis de ``start`` até ``end``, sem contar ``end``.
 
     O intervalo é fechado em ``start`` e aberto em ``end``, como ``range``:
@@ -204,13 +270,16 @@ def count_business_days(start: date, end: date, *, uf: str | None = None) -> int
         start: Primeiro dia contado (``date`` ou ``datetime``).
         end: Dia em que a contagem para, sem entrar nela.
         uf: Sigla da UF, só por nome. ``None`` (padrão) usa só os nacionais.
+        optional_days: Só por nome. ``True`` também trata como não úteis a
+            segunda e a terça de Carnaval e o Corpus Christi (pontos
+            facultativos). ``False`` (padrão) não muda o resultado de antes.
 
     Returns:
         Quantos dias do intervalo são úteis.
 
     Raises:
         TypeError: Se ``start`` ou ``end`` não for ``date`` nem ``datetime``,
-            ou ``uf`` não for ``str``.
+            ``uf`` não for ``str`` ou ``optional_days`` não for ``bool``.
         ValueError: Se ``end`` for antes de ``start``, algum ano do intervalo
             ficar fora de 2003 a 9999 ou ``uf`` não tiver feriados modelados.
 
@@ -219,7 +288,8 @@ def count_business_days(start: date, end: date, *, uf: str | None = None) -> int
         intervalo (no máximo 7.997). Os dias de semana saem de aritmética com
         semanas inteiras (sem laço sobre os dias), e os feriados que caem em
         dia de semana saem de uma chamada a :func:`pybrdocs.feriados.holidays`
-        por ano, de custo O(1).
+        por ano, de custo O(1) (com ``optional_days=True``, mais o cálculo da
+        Páscoa do ano, também O(1)).
 
     Examples:
         >>> count_business_days(date(2026, 4, 1), date(2026, 5, 1))
@@ -228,8 +298,13 @@ def count_business_days(start: date, end: date, *, uf: str | None = None) -> int
         252
         >>> count_business_days(date(2026, 4, 6), date(2026, 4, 6))
         0
+        >>> count_business_days(date(2026, 2, 1), date(2026, 3, 1))
+        20
+        >>> count_business_days(date(2026, 2, 1), date(2026, 3, 1), optional_days=True)
+        18
     """
     first, last = _as_date(start), _as_date(end)
+    optional_days = _check_flag(optional_days)
     if last < first:
         raise ValueError("end não pode ser antes de start.")
     total = (last - first).days
@@ -242,5 +317,7 @@ def count_business_days(start: date, end: date, *, uf: str | None = None) -> int
     # conjunto porque o mesmo dia pode ter feriado nacional e estadual.
     for year in range(first.year, last.year + 1):
         days_off = {holiday.date for holiday in holidays(year, uf=uf)}
+        if optional_days:
+            days_off |= _optional_days_of(year)
         count -= sum(1 for d in days_off if first <= d < last and _is_weekday(d))
     return count

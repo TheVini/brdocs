@@ -21,6 +21,12 @@ formato.
 
 ### Adicionado
 
+- `dias_uteis`: parâmetro `optional_days=False`, só por nome, em
+  `is_business_day`, `next_business_day`, `add_business_days` e
+  `count_business_days`. Com `True`, a segunda e a terça de Carnaval e o Corpus
+  Christi (pontos facultativos, calculados pela Páscoa) deixam de ser dias
+  úteis; a Quarta-feira de Cinzas continua útil. O padrão não muda o
+  resultado de antes, e `feriados` segue só com feriados (ADR 0027).
 - Linha de comando: `pybrdocs <documento> <comando> [valores]` e `python -m pybrdocs`,
   com `validar`, `formatar` e `gerar`, leitura da entrada padrão e códigos de
   saída 0 (certo), 1 (algum inválido) e 2 (uso incorreto). Sem dependências

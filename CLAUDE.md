@@ -7,7 +7,7 @@ o guia é o `CONTRIBUTING.md`; para quem usa a biblioteca, o `README.md`.
 
 `pybrdocs`: biblioteca Python que valida, formata e gera documentos brasileiros
 (CPF, CNPJ numérico e alfanumérico, CEP, PIS/NIT, placa de veículo, RENAVAM, CNH, CNS, título de eleitor, certidão, boleto, chave Pix aleatória, inscrição estadual e telefone), e gera nomes
-fictícios para testes (`pybrdocs.nome`, que não é documento; ADR 0018), além de feriados nacionais e estaduais calculados por regra (`pybrdocs.feriados`, ADR 0020) e dias úteis (`pybrdocs.dias_uteis`, ADR 0023). Layout `src/`, build com hatchling,
+fictícios para testes (`pybrdocs.nome`, que não é documento; ADR 0018), além de feriados nacionais e estaduais calculados por regra (`pybrdocs.feriados`, ADR 0020) e dias úteis (`pybrdocs.dias_uteis`, ADR 0023 e 0027). Layout `src/`, build com hatchling,
 versão em `src/pybrdocs/__init__.py`.
 
 Antes de qualquer mudança grande, leia:

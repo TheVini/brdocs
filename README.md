@@ -12,7 +12,7 @@
 Valide, formate e gere documentos brasileiros: **CPF**, **CNPJ** (inclusive o
 novo formato **alfanumérico**, que a Receita emite desde julho de 2026),
 **CEP**, **PIS/PASEP/NIS/NIT**, **placa de veículo** (antiga e Mercosul),
-**RENAVAM**, **CNH**, **CNS**, **título de eleitor**, **certidão** (matrícula de 32 dígitos), **boleto** (linha digitável), **chave Pix aleatória** **inscrição estadual** (algumas UFs) e **telefone** brasileiro. Traz também a tabela das **UFs** (sigla, nome, código do IBGE, região e UFs vizinhas). Também calcula os **feriados nacionais e estaduais** (algumas UFs) de 2003 a 9999, e os **dias úteis** (próximo dia útil, soma e contagem). Sem dependências, tipada e testada.
+**RENAVAM**, **CNH**, **CNS**, **título de eleitor**, **certidão** (matrícula de 32 dígitos), **boleto** (linha digitável), **chave Pix aleatória** **inscrição estadual** (algumas UFs) e **telefone** brasileiro. Traz também a tabela das **UFs** (sigla, nome, código do IBGE, região e UFs vizinhas). Também calcula os **feriados nacionais e estaduais** (algumas UFs) de 2003 a 9999, e os **dias úteis** (próximo dia útil, soma e contagem, com Carnaval e Corpus Christi opcionais). Sem dependências, tipada e testada.
 
 📖 **Documentação completa:** <https://thevini.github.io/pybrdocs/>
 
