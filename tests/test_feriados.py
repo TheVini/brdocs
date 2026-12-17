@@ -148,10 +148,13 @@ def test_module_docstring_mentions_future_years():
         ("BA", date(2026, 7, 2), "Independência da Bahia"),
         ("CE", date(2026, 3, 25), "Data Magna do Ceará"),
         ("ES", date(2026, 4, 13), "Nossa Senhora da Penha"),
+        ("MA", date(2026, 7, 28), "Adesão do Maranhão à Independência do Brasil"),
         ("MG", date(2026, 4, 21), "Data Magna de Minas Gerais"),
         ("PA", date(2026, 8, 15), "Adesão do Grão-Pará à Independência do Brasil"),
         ("PB", date(2026, 8, 5), "Data Magna da Paraíba"),
+        ("PI", date(2026, 10, 19), "Dia do Piauí"),
         ("RS", date(2026, 9, 20), "Revolução Farroupilha"),
+        ("SE", date(2026, 7, 8), "Independência de Sergipe"),
         ("SP", date(2026, 7, 9), "Revolução Constitucionalista de 1932"),
     ],
 )
@@ -215,6 +218,8 @@ def test_minas_gerais_lists_both_names_on_april_21():
 MOVED_2020 = {
     "BA": (date(2020, 7, 2), date(2020, 5, 25)),
     "SP": (date(2020, 7, 9), date(2020, 5, 25)),
+    "SE": (date(2020, 7, 8), date(2020, 5, 22)),
+    "PI": (date(2020, 10, 19), date(2020, 5, 15)),
 }
 
 
@@ -227,6 +232,19 @@ def test_2020_moves(uf):
     assert not is_holiday(moved.replace(year=2021), uf=uf)
 
 
+def test_2020_moves_ma():
+    # Lei 11.262/2020 (MA): 28/7 antecipado para 15/5 só em 2020.
+    assert is_holiday(date(2020, 5, 15), uf="MA")
+    assert not is_holiday(date(2020, 7, 28), uf="MA")
+
+
+def test_2021_moves_ma():
+    # Lei 11.431/2021 (MA): 28/7 antecipado para 26/3 só em 2021.
+    assert is_holiday(date(2021, 3, 26), uf="MA")
+    assert not is_holiday(date(2021, 7, 28), uf="MA")
+    assert is_holiday(date(2022, 7, 28), uf="MA")
+
+
 @pytest.mark.parametrize("uf", ["sp", " Sp ", "SP"])
 def test_uf_is_normalized(uf):
     assert is_holiday(date(2026, 7, 9), uf=uf)
@@ -235,7 +253,8 @@ def test_uf_is_normalized(uf):
 @pytest.mark.parametrize("uf", ["XX", "", "São Paulo", "RJ"])
 def test_unsupported_uf_raises(uf):
     with pytest.raises(
-        ValueError, match="UFs suportadas são AM, BA, CE, ES, MG, PA, PB, RS, SP"
+        ValueError,
+        match="UFs suportadas são AM, BA, CE, ES, MA, MG, PA, PB, PI, RS, SE, SP",
     ):
         holidays(2026, uf=uf)
     with pytest.raises(ValueError, match="UF sem feriados"):
@@ -261,9 +280,12 @@ def test_supported_ufs_is_sorted_tuple():
         "BA",
         "CE",
         "ES",
+        "MA",
         "MG",
         "PA",
         "PB",
+        "PI",
         "RS",
+        "SE",
         "SP",
     )

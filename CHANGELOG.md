@@ -20,6 +20,12 @@ formato.
 
 ### Adicionado
 
+- `feriados`: `uf="MA"` (28 de julho, Lei 2.457/1964), `uf="PI"` (19 de
+  outubro, Lei 176/1937) e `uf="SE"` (8 de julho, Constituição de Sergipe,
+  art. 269), com as antecipações de 2020 (MA, PI, SE) e de 2021 (MA). Os
+  textos originais das leis do MA e do PI não foram baixados (só citados por
+  atos oficiais) e a antecipação do PI em 2020 vem de notícia. Pernambuco
+  ainda não entra. Vale também para `dias_uteis`.
 - `feriados`: `uf="AM"` (5 de setembro, Lei 25/1977, e 20 de novembro, Lei
   84/2010, desde 2010), `uf="CE"` (25 de março, Emenda Constitucional 73/2011,
   desde 2012) e `uf="ES"` (Nossa Senhora da Penha, a segunda-feira 8 dias

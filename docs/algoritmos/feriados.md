@@ -57,7 +57,7 @@ que lista os feriados nacionais de 2026. Os nomes são os da Portaria.
 Com `uf="SP"`, `holidays` e `is_holiday` somam os feriados da UF aos
 nacionais. A [Lei 9.093/1995](https://www.planalto.gov.br/ccivil_03/leis/l9093.htm),
 art. 1º, II, diz que o feriado civil estadual é "a data magna do Estado
-fixada em lei estadual". UFs suportadas por ora: **AM, BA, CE, ES, MG, PA, PB, RS e SP**
+fixada em lei estadual". UFs suportadas por ora: **AM, BA, CE, ES, MA, MG, PA, PB, PI, RS, SE e SP**
 (`feriados.SUPPORTED_UFS`); as outras entram aos poucos. Uma UF sem regra
 lança `ValueError`, como na inscrição estadual, para não devolver só os
 nacionais em silêncio.
@@ -75,17 +75,24 @@ feriados.holidays(2026, uf="PE")  # ValueError: UF ainda sem regra
 | BA | 2/7 | Independência da Bahia | Constituição da Bahia, art. 6º, § 3º |
 | CE | 25/3 | Data Magna do Ceará | [Emenda Constitucional 73/2011](https://belt.al.ce.gov.br/index.php/constituicao-do-ceara/emendas-a-constituicao-do-ceara/item/5643-emenda-constitucional-n-73-de-1-de-dezembro-de-2011-d-o-06-12-11) (art. 18, parágrafo único), publicada em 6/12/2011; vale desde **2012**. O Decreto 31.168/2013 a chama de feriado civil estadual |
 | ES | segunda-feira, 8 dias depois da Páscoa | Nossa Senhora da Penha | Lei estadual 11.010/2019 (publicada em 4/7/2019); vale desde **2020**. O texto citado vem da imprensa e da Prefeitura de Aracruz, **não** do texto integral da lei |
+| MA | 28/7 | Adesão do Maranhão à Independência do Brasil | Lei estadual 2.457/1964, citada pelas Leis 11.262/2020 e 11.431/2021; o texto original **não** foi baixado |
 | MG | 21/4 | Data Magna de Minas Gerais | Constituição de Minas Gerais, art. 256 ([Emenda 22/1997](https://www.almg.gov.br/legislacao-mineira/texto/EMC/22/1997/)) |
 | PA | 15/8 | Adesão do Grão-Pará à Independência do Brasil | [Lei estadual 37/1947](https://bancodeleis.alepa.pa.gov.br/arquivos/lei37_1947_31943.pdf), art. 1º; ainda listado no Decreto 4.464/2025 |
 | PB | 5/8 | Data Magna da Paraíba | Lei estadual 10.601/2015 (Diário Oficial de 17/12/2015), art. 1º; vale desde **2016** |
+| PI | 19/10 | Dia do Piauí | Lei estadual 176/1937, art. 1º, citada pelo Decreto 23.520/2025; o texto original **não** foi baixado |
 | RS | 20/9 | Revolução Farroupilha | Constituição do Rio Grande do Sul, art. 6º, parágrafo único (Emenda 11/1995) |
+| SE | 8/7 | Independência de Sergipe | Constituição de Sergipe, art. 269 (redação da EC 20/2000), lida no PDF oficial da Assembleia |
 | SP | 9/7 | Revolução Constitucionalista de 1932 | [Lei estadual 9.497/1997](https://www.al.sp.gov.br/repositorio/legislacao/lei/1997/compilacao-lei-9497-05.03.1997.html) |
 
 !!! note "Mudanças de um ano só"
     Em 2020, na pandemia de COVID-19, a Bahia
     ([Decreto 19.723/2020](https://www.ba.gov.br/agerba/noticias/162)) e São
     Paulo ([Lei 17.264/2020](https://www.al.sp.gov.br/repositorio/legislacao/lei/2020/lei-17264-22.05.2020.html))
-    anteciparam a data magna para 25 de maio, e o módulo segue isso. Não achei
+    anteciparam a data magna para 25 de maio, e o módulo segue isso. Também
+    anteciparam o Maranhão (28/7 para 15/5 em 2020 e para 26/3 em 2021, Leis
+    11.262/2020 e 11.431/2021), Sergipe (8/7 para 22/5, Lei 8.679/2020) e o
+    Piauí (19/10 para 15/5, só por notícia da Agência Brasil; o número do
+    decreto não foi conferido). Não achei
     mudança parecida no RS nem em MG (em MG o 21 de abril já é nacional).
 
 Em Minas Gerais a data magna cai no mesmo dia de Tiradentes: a lista traz os

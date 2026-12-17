@@ -31,11 +31,18 @@ def test_matches_holidays_library():
         assert ours == theirs, year
 
 
-# Mudanças de 2020 que a biblioteca holidays não registra; conferidas no
-# Decreto 19.723/2020 da Bahia e na Lei 17.264/2020 de São Paulo.
-MOVED_2020 = {
-    "BA": (date(2020, 7, 2), date(2020, 5, 25)),
-    "SP": (date(2020, 7, 9), date(2020, 5, 25)),
+# Mudanças de data de um ano só que a biblioteca holidays não registra:
+# (UF, ano) -> (dia de sempre, dia novo). Conferidas no Decreto 19.723/2020 da
+# Bahia, na Lei 17.264/2020 de São Paulo, nas Leis 11.262/2020 e 11.431/2021 do
+# Maranhão, na Lei 8.679/2020 de Sergipe e, no Piauí, em notícia da Agência
+# Brasil de 14/5/2020.
+MOVED = {
+    ("BA", 2020): (date(2020, 7, 2), date(2020, 5, 25)),
+    ("SP", 2020): (date(2020, 7, 9), date(2020, 5, 25)),
+    ("MA", 2020): (date(2020, 7, 28), date(2020, 5, 15)),
+    ("MA", 2021): (date(2021, 7, 28), date(2021, 3, 26)),
+    ("SE", 2020): (date(2020, 7, 8), date(2020, 5, 22)),
+    ("PI", 2020): (date(2020, 10, 19), date(2020, 5, 15)),
 }
 
 # A holidays põe alguns feriados estaduais em todos os anos; a lei de cada um só
@@ -70,7 +77,7 @@ def test_states_match_holidays_library(uf):
             if year >= STATE_SINCE.get((uf, d.month, d.day), FIRST_YEAR)
         }
         theirs = national | state
-        if year == 2020 and uf in MOVED_2020:
-            usual, moved = MOVED_2020[uf]
+        if (uf, year) in MOVED:
+            usual, moved = MOVED[uf, year]
             theirs = (theirs - {usual}) | {moved}
         assert ours == theirs, (uf, year)

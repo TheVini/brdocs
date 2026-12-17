@@ -169,7 +169,7 @@ feriados.is_holiday(date(2026, 9, 20), uf="RS")  # True (estadual)
 **Anos futuros assumem a lei de hoje**: se uma lei criar ou mudar um feriado,
 uma versão nova muda a resposta (como o 20 de novembro, nacional desde 2024).
 Carnaval e Corpus Christi são ponto facultativo, não feriado federal, e não
-entram. Com `uf=` entram os estaduais, por ora de **AM, BA, CE, ES, MG, PA, PB, RS e SP**
+entram. Com `uf=` entram os estaduais, por ora de **AM, BA, CE, ES, MA, MG, PA, PB, PI, RS, SE e SP**
 (as outras UFs virão aos poucos; uma UF sem regra lança `ValueError`).
 Municipais ficam de fora.
 
@@ -228,7 +228,7 @@ pandas, PySpark, Great Expectations e Pydantic, e o antes e depois do CNPJ alfan
 - **Nomes**: `brdocs.nome` só gera; não valida nomes. O sorteio é uniforme
   (não segue a frequência real) e qualquer nome comum pode coincidir com o de
   uma pessoa real. Use só em testes.
-- **Feriados**: nacionais e os estaduais de AM, BA, CE, ES, MG, PA, PB, RS e SP, de 2003 a 9999. Anos futuros seguem a lei
+- **Feriados**: nacionais e os estaduais de AM, BA, CE, ES, MA, MG, PA, PB, PI, RS, SE e SP, de 2003 a 9999. Anos futuros seguem a lei
   vigente quando a versão saiu.
 - **`generate`** não é criptograficamente seguro (nem precisa ser) e pode,
   por acaso, gerar o número de uma pessoa ou empresa real. Use só em testes.
