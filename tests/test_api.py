@@ -22,6 +22,7 @@ from brdocs import (
     cpf,
     ddd,
     ddi,
+    dias_uteis,
     feriados,
     inscricao_estadual,
     meses,
@@ -79,6 +80,7 @@ PUBLIC_API = {
         "cpf",
         "ddd",
         "ddi",
+        "dias_uteis",
         "exceptions",
         "feriados",
         "inscricao_estadual",
@@ -118,6 +120,13 @@ PUBLIC_API = {
     # Tabela de consulta, não documento: sem format nem protocolo (ADR 0017).
     ddi: ["countries", "is_valid", "validate"],
     ddd: ["is_valid", "ufs", "validate"],
+    # Não é documento: dias úteis a partir dos feriados (ADR 0023).
+    dias_uteis: [
+        "add_business_days",
+        "count_business_days",
+        "is_business_day",
+        "next_business_day",
+    ],
     # Dado de referência, não documento: não cumpre Document (ADR 0017).
     meses: ["Language", "abbreviation", "is_valid", "name", "number"],
     # Nome não é documento: só gera, fora do protocolo Document (ADR 0018).

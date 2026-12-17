@@ -401,6 +401,35 @@ Anos futuros assumem a lei de hoje: se uma lei mudar um feriado, uma versão
 nova muda a resposta. Carnaval e Corpus Christi são ponto facultativo e não
 entram ([detalhes](algoritmos/feriados.md)).
 
+## Dias úteis
+
+`brdocs.dias_uteis` anda e conta dias úteis: de segunda a sexta, fora dos
+feriados de `brdocs.feriados` (ADR 0023). Aceita `uf=`, como `feriados`.
+
+```python
+from datetime import date, timedelta
+
+from brdocs import dias_uteis, feriados
+
+dias_uteis.is_business_day(date(2026, 4, 3))  # False: Sexta-feira da Paixão
+dias_uteis.next_business_day(date(2026, 4, 2))  # datetime.date(2026, 4, 6)
+dias_uteis.add_business_days(date(2026, 4, 2), 5)  # datetime.date(2026, 4, 10)
+dias_uteis.add_business_days(date(2026, 4, 6), -1)  # datetime.date(2026, 4, 2)
+dias_uteis.count_business_days(date(2026, 4, 1), date(2026, 5, 1))  # 20
+dias_uteis.is_business_day(date(2026, 7, 9), uf="SP")  # False: 9 de julho
+```
+
+`count_business_days` conta de `start` até `end`, sem contar `end`, como
+`range`. `add_business_days` anda de -10.000 a 10.000 dias úteis.
+
+Carnaval e Corpus Christi não entram, porque não são feriados por lei federal.
+Se o seu caso os trata como dia sem expediente, some-os a partir da Páscoa:
+
+```python
+carnaval = feriados.easter(2026) - timedelta(days=47)  # terça-feira
+corpus_christi = feriados.easter(2026) + timedelta(days=60)
+```
+
 ## Limitações
 
 - **CEP:** só o formato. Saber se o CEP existe exige consultar os Correios ou
