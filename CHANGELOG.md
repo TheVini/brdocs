@@ -19,6 +19,13 @@ formato.
 
 ## [Não lançado]
 
+### Adicionado
+
+- Linha de comando: `pybrdocs <documento> <comando> [valores]` e `python -m pybrdocs`,
+  com `validar`, `formatar` e `gerar`, leitura da entrada padrão e códigos de
+  saída 0 (certo), 1 (algum inválido) e 2 (uso incorreto). Sem dependências
+  novas; a saída nunca repete o valor recebido (ADR 0025).
+
 ## [0.4.0] - 2026-12-17
 
 ### Alterado
