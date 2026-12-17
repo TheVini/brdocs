@@ -14,9 +14,12 @@ em **Alterado** ou **Removido** que possa quebrar código existente começa com
 **QUEBRA:** e diz como migrar. O teste `tests/test_changelog.py` confere este
 formato.
 
-> Nenhuma versão foi publicada no PyPI ainda.
+> As versões 0.1.0 e 0.2.0 nunca foram publicadas no PyPI; a primeira
+> publicação é a 0.3.0.
 
 ## [Não lançado]
+
+## [0.3.0] - 2026-12-17
 
 ### Adicionado
 
@@ -304,7 +307,8 @@ formato.
 <!--
 Links de comparação: ative quando o repositório estiver no GitHub,
 trocando <usuario> pelo seu usuário.
-[Não lançado]: https://github.com/<usuario>/brdocs/compare/v0.2.0...HEAD
+[Não lançado]: https://github.com/TheVini/brdocs/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/TheVini/brdocs/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/<usuario>/brdocs/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/<usuario>/brdocs/releases/tag/v0.1.0
 -->
