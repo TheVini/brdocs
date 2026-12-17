@@ -73,6 +73,24 @@ Benchmarks (opcional): `pip install -e ".[bench]"` e `pytest benchmarks --no-cov
    migrar.
 9. Decisão de arquitetura nova? Escreva um ADR em `docs/adr/`.
 
+## Conferir as tabelas de DDI e DDD
+
+As tabelas de `ddi` e `ddd` não se atualizam sozinhas (o pacote não usa rede).
+Um workflow mensal (`conferir-dados.yml`, ADR 0031) roda
+`python tools/conferir_dados.py`, que compara os **códigos** com o
+`libphonenumber` e abre uma issue se houver diferença. Você também pode rodar
+o script à mão. Ele é uma fonte **secundária**; a conferência oficial é manual:
+
+1. **DDI:** abra a lista da UIT (Anexo ao Boletim Operacional,
+   <https://www.itu.int/pub/T-SP-E.164D>) e compare os códigos de país com
+   `ddi.is_valid`. Última conferência: edição de 15/12/2016.
+2. **DDD:** abra o painel da Anatel
+   (<https://informacoes.anatel.gov.br/paineis/areas-tarifarias/codigos-nacionais>)
+   e compare os códigos e as UFs com `ddd.ufs`. Última conferência: Resolução
+   749/2022. O script não compara UFs.
+3. Se mudou algo, corrija a tabela, o docstring do módulo (fonte e data da
+   conferência) e o CHANGELOG ("Corrigido" ou "Adicionado"), com teste.
+
 ## Boas primeiras contribuições
 
 Melhorias na documentação e documentos novos que
