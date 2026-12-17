@@ -28,6 +28,9 @@ pública (ver a [política de versionamento](projeto/versionamento.md)).
 
 ::: brdocs.inscricao_estadual
 
+::: brdocs.ddd
+::: brdocs.meses
+
 ::: brdocs.nome
 
 ::: brdocs.uf

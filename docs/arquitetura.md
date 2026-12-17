@@ -49,7 +49,7 @@ O que o projeto **não** fará, para que o escopo não cresça sem controle:
 
 ```
 src/brdocs/
-├── __init__.py      # API pública: os módulos cpf, cnpj, cep, pis, placa, renavam, cnh, cns, titulo_eleitor, certidao, boleto, pix_aleatoria, inscricao_estadual, uf, types
+├── __init__.py      # API pública: os módulos cpf, cnpj, cep, pis, placa, renavam, cnh, cns, titulo_eleitor, certidao, boleto, pix_aleatoria, inscricao_estadual, meses, uf, types
 ├── types.py         # contrato (Protocol) que todo documento cumpre
 ├── cpf.py           # um módulo por documento
 ├── cnpj.py
@@ -65,6 +65,8 @@ src/brdocs/
 ├── boleto.py
 ├── pix_aleatoria.py
 ├── inscricao_estadual.py
+├── ddd.py           # tabela de consulta (DDD -> UFs), não documento
+├── meses.py        # dado de referência, não documento (ADR 0017)
 ├── nome.py          # nomes fictícios: só gera, não é documento (ADR 0018)
 ├── _name_data.py    # listas do IBGE usadas por nome.py (interno)
 ├── uf.py            # dado de referência: UFs e vizinhos (ADR 0017)
@@ -115,8 +117,10 @@ docstring (ver ADR 0010). Resumo, no pior caso, com n = tamanho da entrada:
 | `certidao.generate` | O(1) | O(1) | 7 sorteios (serventia, acervo, ano, livro, livro, folha e termo), sem nova tentativa: toda base sorteada é válida. |
 | `pix_aleatoria.generate` | O(1) | O(1) | Um sorteio de 128 bits, sem nova tentativa: todo UUID é uma chave válida. |
 | `inscricao_estadual.generate` | O(1) | O(1) | Um sorteio de prefixo (só GO) e até 13 sorteios de dígito, sem nova tentativa: os dígitos verificadores são recalculados sobre qualquer base. |
+| `ddd.is_valid`, `ddd.validate`, `ddd.ufs` | O(1) | O(1) | Mesma recusa antecipada pelo tamanho; a busca num dicionário de 67 entradas é O(1). |
 | `nome.first_name`, `nome.last_name` | O(1) | O(1) | Um ou dois sorteios em listas de tamanho fixo (200). |
 | `nome.full_name` | O(k) | O(k) | k = nomes + sobrenomes, limitado a 400; `random.sample` copia no máximo uma lista de 200. |
+| `meses.number`, `name`, `abbreviation`, `is_valid` | O(1) | O(1) | O tamanho é checado (≤ 64) antes de copiar a entrada; a busca é num dicionário fixo de cerca de 70 chaves. |
 | `uf.get`, `uf.is_valid`, `uf.neighbors` | O(1) | O(1) | Entrada acima de 64 caracteres é recusada por `len`; a normalização percorre no máximo 64 caracteres e a busca é num dicionário de tamanho fixo. |
 | `feriados.holidays`, `is_holiday`, `easter` | O(1) | O(1) | No máximo 10 feriados por ano, e a Páscoa são cerca de 20 operações inteiras, sem laço. |
 | `_utils.only_digits`, `only_alnum` | O(n) | O(n) | Uma passagem da regex, sem retrocesso. Só são chamadas depois da checagem de tamanho, então n <= 64 na prática. |

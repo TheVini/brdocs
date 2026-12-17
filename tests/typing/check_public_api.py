@@ -19,8 +19,10 @@ from brdocs import (
     cnpj,
     cns,
     cpf,
+    ddd,
     feriados,
     inscricao_estadual,
+    meses,
     nome,
     pis,
     pix_aleatoria,
@@ -72,6 +74,14 @@ old_plate: str = placa.generate(mercosul=False)
 ie_ok: bool = inscricao_estadual.is_valid("110.042.490.114", uf="SP")
 ie_masked: str = inscricao_estadual.format("110042490114", uf="SP")
 ie_ufs: tuple[str, ...] = inscricao_estadual.SUPPORTED_UFS
+ddd_ok: bool = ddd.is_valid("11")
+ddd_ufs: tuple[str, ...] = ddd.ufs("61")
+month_pt: str = meses.name("March")
+month_en: str = meses.name(3, lang="en")
+month_abbr: str = meses.abbreviation("set", lang="en", abnt=True)
+month_number: int = meses.number("dez.")
+month_ok: bool = meses.is_valid("fev")
+month_lang: meses.Language = "pt"
 person: str = nome.full_name(first_names=2, surnames=3, sex="F", rng=random.Random(1))
 given: str = nome.first_name(sex="M")
 family: str = nome.last_name(particles=False)
@@ -104,6 +114,11 @@ def year_must_be_int() -> list[feriados.Holiday]:
 
 
 cep_cannot_generate: GeneratableDocument = cep  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
+
+
+def month_language_is_checked() -> str:
+    # Nunca chamada: só o type checker olha. Só "pt" e "en" valem.
+    return meses.name(1, lang="es")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
 
 
 def name_sex_is_checked() -> str:
