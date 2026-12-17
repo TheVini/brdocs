@@ -4,14 +4,11 @@ name: Publicar no PyPI
 # CLAUDE.md: tag e publicação são decisão humana). Usa Trusted Publishing
 # (OIDC): nenhum token do PyPI fica salvo no repositório.
 #
-# ANTES DE MOVER para .github/workflows/:
-#  1. Troque cada <HASH-...> pelo hash do commit do tag indicado no comentário
-#     (regra do projeto: actions fixadas por hash; `zizmor --offline .github/`
-#     recusa o placeholder).
-#  2. No PyPI, cadastre o publicador pendente (pending publisher): projeto
+# ANTES DE PUBLICAR (uma vez):
+#  1. No PyPI, cadastre o publicador pendente (pending publisher): projeto
 #     `brdocs`, dono `TheVini`, repositório `brdocs`, workflow `publish.yml`,
 #     environment `pypi`.
-#  3. No GitHub, crie o environment `pypi` (Settings > Environments) e, se
+#  2. No GitHub, crie o environment `pypi` (Settings > Environments) e, se
 #     quiser, exija sua aprovação manual antes de publicar.
 on:
   push:
@@ -45,7 +42,7 @@ jobs:
           wheel = glob.glob("dist/*.whl")[0]
           assert f"-{tag}-" in wheel, (tag, wheel)
           PY
-      - uses: actions/upload-artifact@<HASH-upload-artifact> # v? (preencher)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
           path: dist/
@@ -62,8 +59,8 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@<HASH-download-artifact> # v? (preencher)
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
           path: dist/
-      - uses: pypa/gh-action-pypi-publish@<HASH-pypi-publish> # release/v1 (preencher)
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
