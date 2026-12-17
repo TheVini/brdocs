@@ -283,7 +283,7 @@ from brdocs import telefone
 
 telefone.is_valid("(11) 99999-9999")  # True, celular
 telefone.is_valid("+55 11 3333-4444")  # True, fixo, com o código do país
-telefone.is_valid("(11) 6333-4444")  # False: fixo começa de 2 a 5
+telefone.is_valid("(11) 7333-4444")  # False: fixo começa de 2 a 6
 telefone.format("11999999999")  # '(11) 99999-9999'
 telefone.to_e164("(11) 3333-4444")  # '+551133334444'
 telefone.validate("(20) 99999-9999")  # InvalidFormat: DDD que não existe
@@ -292,7 +292,7 @@ telefone.generate(mobile=False)  # fixo de teste
 ```
 
 Outros países, `0800`, `4004` e códigos curtos (`190`) ficam de fora. As
-regras de numeração foram escritas de memória (veja
+regras de numeração vêm da Resolução 749/2022 da Anatel (veja
 [como funciona](algoritmos/telefone.md)).
 
 ## Telefone: DDI

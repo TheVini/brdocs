@@ -2,7 +2,7 @@
 
 As regras de numeração foram escritas de memória (ver docstring do módulo),
 então os vetores aqui são os do próprio formato: celular de 9 dígitos
-começando em 9 e fixo de 8 dígitos começando de 2 a 5.
+começando em 9 e fixo de 8 dígitos começando de 2 a 6.
 """
 
 import random
@@ -41,6 +41,7 @@ NOT_STRINGS = [None, 11, 1.5, b"11999999999", ["11999999999"]]
         "11\u00a099999-9999",
         "(11) 2333-4444",
         "(11) 5333-4444",
+        "(11) 6333-4444",  # fixo vai até 6 (Res. 749, art. 11)
     ],
 )
 def test_valid(value):
@@ -68,8 +69,7 @@ def test_validate_returns_national_digits(value, expected):
         "1",
         "1199999999",  # 10 dígitos, mas o 1º é 9: celular sem o 9 do meio
         "119999999999",  # 12 dígitos sem ser DDI
-        "11 6333-4444",  # fixo não começa em 6
-        "11 7333-4444",
+        "11 7333-4444",  # fixo só vai até 6 (Res. 749, art. 11)
         "11 8333-4444",
         "11 1333-4444",
         "11 89999-9999",  # 9 dígitos que não começam em 9
@@ -115,7 +115,7 @@ def test_invalid(value):
         ("11999999999\n", InvalidFormat),
         ("(20) 99999-9999", InvalidFormat),
         ("+1 11 99999-9999", InvalidFormat),
-        ("11 6333-4444", InvalidFormat),
+        ("11 7333-4444", InvalidFormat),
         ("11 89999-9999", InvalidFormat),
         ("(11 99999-9999", InvalidFormat),
         ("11 +99999-9999", InvalidFormat),
@@ -255,9 +255,9 @@ _LENGTH = (
             "Celular com 9 dígitos deve começar com 9.",
         ),
         (
-            "11 6333-4444",
+            "11 7333-4444",
             InvalidFormat,
-            "Número de 8 dígitos deve ser de telefone fixo (começar com 2 a 5).",
+            "Número de 8 dígitos deve ser de telefone fixo (começar com 2 a 6).",
         ),
     ],
 )

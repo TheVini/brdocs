@@ -60,8 +60,8 @@ formato.
   fixo de 8 começando de 2 a 5, com DDD de `brdocs.ddd`; `+55` opcional).
   Aceita `(`, `)` e `+` na entrada, só neste módulo (ADR 0022). Não cobre
   outros países, `0800`, `4004` nem códigos curtos. As regras de numeração
-  foram escritas de memória: a Resolução 749/2022 da Anatel não pôde ser
-  conferida.
+  foram conferidas com a Resolução 749/2022 da Anatel (arts. 11 e 12); o
+  celular aceita só o 9, embora a norma também reserve 7 e 8.
 - `feriados`: `uf="PA"` (15 de agosto, Lei estadual 37/1947) e `uf="PB"`
   (5 de agosto, Lei estadual 10.601/2015, desde 2016).
 - Módulo `brdocs.ddi`: `countries("55")` diz a que países e territórios

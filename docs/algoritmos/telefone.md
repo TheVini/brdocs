@@ -6,18 +6,20 @@ número do assinante:
 | Tipo | Número | Começa com | Exemplo |
 |---|---|---|---|
 | Celular | 9 dígitos | `9` | `(11) 99999-9999` |
-| Fixo | 8 dígitos | `2` a `5` | `(11) 3333-4444` |
+| Fixo | 8 dígitos | `2` a `6` | `(11) 3333-4444` |
 
 O DDD tem de ser um dos 67 de [`brdocs.ddd`](../referencia.md). O código do
 país `+55` é opcional; outro código de país é inválido.
 
-!!! warning "Fonte não conferida"
-    Estas regras foram **escritas de memória**. O Regulamento de Numeração da
-    Anatel (Resolução 749/2022) já foi lido, mas as regras dos números de 8 e
-    9 dígitos ainda não foram alinhadas a ele. A tabela de DDDs, ao
-    contrário, foi conferida com o plano de códigos da mesma resolução (veja a
-    docstring de `brdocs.ddd`). Se algo estiver errado, corrija com o
-    texto da resolução em mãos.
+!!! note "Fonte"
+    As faixas vêm do [Regulamento de Numeração da Anatel](https://informacoes.anatel.gov.br/legislacao/resolucoes/2022/1641-resolucao-749)
+    (Resolução 749/2022): o art. 11 destina os números de 8 dígitos de `2` a
+    `6` ao fixo, e o art. 12 destina os de 9 dígitos que começam em `7`, `8` e
+    `9` ao celular. O módulo aceita **só o `9`** no celular: `7` e `8` estão
+    reservados na norma, mas não são emitidos. O texto lido é o compilado no
+    site da Anatel; mudanças posteriores não foram conferidas. A tabela de DDDs
+    foi conferida com o plano de códigos da mesma resolução (veja a docstring
+    de `brdocs.ddd`).
 
 ## Passo a passo
 
@@ -32,7 +34,7 @@ país `+55` é opcional; outro código de país é inválido.
 3. **Tamanho.** 10 ou 11 dígitos sem o `55`.
 4. **DDD.** Tem de existir em `brdocs.ddd`.
 5. **Número.** Com 9 dígitos, o primeiro é `9`. Com 8, o primeiro é de `2` a
-   `5` (fixo).
+   `6` (fixo).
 
 ```python
 from brdocs import telefone
