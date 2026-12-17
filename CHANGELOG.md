@@ -137,7 +137,8 @@ formato.
   compartilhados), e `is_valid` e `validate` conferem se é um dos 206 códigos
   de país. Códigos de serviços globais (800, 870, 881...) são recusados. Os
   nomes em português vêm do Unicode CLDR, e a relação de códigos do
-  `libphonenumber`, não da lista oficial da UIT.
+  `libphonenumber`; os códigos foram conferidos com a lista da UIT de
+  dezembro de 2016 (mudanças posteriores não foram conferidas).
 - Módulo `pybrdocs.ddd`: `ufs("61")` diz em que UFs um DDD é usado (tupla,
   porque o 61 cobre o DF e o entorno goiano), e `is_valid` e `validate`
   conferem se o código está entre os 67 do plano da Anatel. Não lista os
