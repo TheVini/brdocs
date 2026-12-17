@@ -144,7 +144,10 @@ def test_module_docstring_mentions_future_years():
 @pytest.mark.parametrize(
     ("uf", "day", "name"),
     [
+        ("AM", date(2026, 9, 5), "Elevação do Amazonas à categoria de Província"),
         ("BA", date(2026, 7, 2), "Independência da Bahia"),
+        ("CE", date(2026, 3, 25), "Data Magna do Ceará"),
+        ("ES", date(2026, 4, 13), "Nossa Senhora da Penha"),
         ("MG", date(2026, 4, 21), "Data Magna de Minas Gerais"),
         ("PA", date(2026, 8, 15), "Adesão do Grão-Pará à Independência do Brasil"),
         ("PB", date(2026, 8, 5), "Data Magna da Paraíba"),
@@ -155,7 +158,8 @@ def test_module_docstring_mentions_future_years():
 def test_state_holiday(uf, day, name):
     assert Holiday(day, name) in holidays(2026, uf=uf)
     assert is_holiday(day, uf=uf)
-    assert len(holidays(2026, uf=uf)) == 11
+    # AM tem dois feriados estaduais por ano (o 20/11 também); os outros, um.
+    assert len(holidays(2026, uf=uf)) == (12 if uf == "AM" else 11)
     other = "SP" if uf != "SP" else "BA"
     if uf != "MG":  # o 21/4 de MG também é nacional
         assert not is_holiday(day)
@@ -166,6 +170,40 @@ def test_paraiba_starts_in_2016():
     # Lei 10.601/2015, publicada em 17/12/2015: o primeiro 5 de agosto é o de 2016.
     assert not is_holiday(date(2015, 8, 5), uf="PB")
     assert is_holiday(date(2016, 8, 5), uf="PB")
+
+
+def test_amazonas_november_20_is_state_before_2024_and_both_after():
+    # Lei 84/2010 (estadual); a Lei 14.759/2023 torna nacional a partir de 2024.
+    assert not is_holiday(date(2009, 11, 20), uf="AM")
+    assert is_holiday(date(2010, 11, 20), uf="AM")
+    assert not is_holiday(date(2023, 11, 20))
+    assert is_holiday(date(2023, 11, 20), uf="AM")
+    names = [h.name for h in holidays(2026, uf="AM") if h.date == date(2026, 11, 20)]
+    assert names == [
+        "Dia Nacional da Consciência Negra",
+        "Dia Nacional de Zumbi e da Consciência Negra",
+    ]
+
+
+def test_ceara_starts_in_2012():
+    # Emenda Constitucional 73, de 1º/12/2011 (DOE de 6/12/2011).
+    assert not is_holiday(date(2011, 3, 25), uf="CE")
+    assert is_holiday(date(2012, 3, 25), uf="CE")
+    # O 19/3 (São José) é ponto facultativo (Decreto 31.168/2013): não entra.
+    assert not is_holiday(date(2026, 3, 19), uf="CE")
+
+
+def test_espirito_santo_penha_is_the_monday_eight_days_after_easter():
+    # Lei 11.010, de 3/7/2019: "segunda-feira, oitavo dia posterior ao
+    # domingo de Páscoa". A lei saiu depois da Páscoa de 2019.
+    assert not is_holiday(date(2019, 4, 29), uf="ES")
+    for year in range(2020, 2100):
+        day = easter(year) + timedelta(days=8)
+        assert day.weekday() == 0
+        penha = Holiday(day, "Nossa Senhora da Penha")
+        assert penha in holidays(year, uf="ES")
+        assert penha not in holidays(year)
+    assert is_holiday(date(2026, 4, 13), uf="ES")
 
 
 def test_minas_gerais_lists_both_names_on_april_21():
@@ -196,7 +234,9 @@ def test_uf_is_normalized(uf):
 
 @pytest.mark.parametrize("uf", ["XX", "", "São Paulo", "RJ"])
 def test_unsupported_uf_raises(uf):
-    with pytest.raises(ValueError, match="UFs suportadas são BA, MG, PA, PB, RS, SP"):
+    with pytest.raises(
+        ValueError, match="UFs suportadas são AM, BA, CE, ES, MG, PA, PB, RS, SP"
+    ):
         holidays(2026, uf=uf)
     with pytest.raises(ValueError, match="UF sem feriados"):
         is_holiday(date(2026, 1, 1), uf=uf)
@@ -216,4 +256,14 @@ def test_uf_is_keyword_only():
 
 
 def test_supported_ufs_is_sorted_tuple():
-    assert feriados.SUPPORTED_UFS == ("BA", "MG", "PA", "PB", "RS", "SP")
+    assert feriados.SUPPORTED_UFS == (
+        "AM",
+        "BA",
+        "CE",
+        "ES",
+        "MG",
+        "PA",
+        "PB",
+        "RS",
+        "SP",
+    )

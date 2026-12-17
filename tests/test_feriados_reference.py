@@ -38,19 +38,38 @@ MOVED_2020 = {
     "SP": (date(2020, 7, 9), date(2020, 5, 25)),
 }
 
-# A holidays põe o 5 de agosto da PB em todos os anos; a Lei 10.601/2015 só
-# vale a partir de 2016.
-STATE_SINCE = {"PB": 2016}
-STATE_DAY = {"PB": (8, 5)}
+# A holidays põe alguns feriados estaduais em todos os anos; a lei de cada um só
+# vale a partir de certo ano: (UF, mês, dia) -> primeiro ano. PB: Lei
+# 10.601/2015 (2016). CE: Emenda Constitucional 73/2011 (2012). AM: Lei 84/2010
+# (2010).
+STATE_SINCE = {
+    ("PB", 8, 5): 2016,
+    ("CE", 3, 25): 2012,
+    ("AM", 11, 20): 2010,
+}
+
+# O que a holidays lista e o brdocs não modela de propósito, por UF.
+# CE 19/3 (São José): ponto facultativo pelo Decreto 31.168/2013, art. 1º.
+# CE 15/8 (Assunção): sem lei estadual conferida, então não entra.
+STATE_OMITTED = {"CE": {(3, 19), (8, 15)}}
 
 
 @pytest.mark.parametrize("uf", feriados.SUPPORTED_UFS)
 def test_states_match_holidays_library(uf):
     for year in range(FIRST_YEAR, 2101):
         ours = {h.date for h in holidays(year, uf=uf)}
-        theirs = set(reference.Brazil(years=year, subdiv=uf, categories=("public",)))
-        if year < STATE_SINCE.get(uf, FIRST_YEAR):
-            theirs = {d for d in theirs if (d.month, d.day) != STATE_DAY[uf]}
+        national = set(reference.Brazil(years=year, categories=("public",)))
+        state = set(reference.Brazil(years=year, subdiv=uf, categories=("public",)))
+        # Só o que é estadual passa pelos filtros; os nacionais ficam sempre
+        # (o 25/3 de 2005 é Sexta-feira da Paixão e fica, mesmo antes de 2012).
+        state -= national
+        state = {d for d in state if (d.month, d.day) not in STATE_OMITTED.get(uf, ())}
+        state = {
+            d
+            for d in state
+            if year >= STATE_SINCE.get((uf, d.month, d.day), FIRST_YEAR)
+        }
+        theirs = national | state
         if year == 2020 and uf in MOVED_2020:
             usual, moved = MOVED_2020[uf]
             theirs = (theirs - {usual}) | {moved}

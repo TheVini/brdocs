@@ -101,10 +101,29 @@ _FIXED: tuple[tuple[int, int, str, int], ...] = (
 # Feriados estaduais de data fixa, por UF: (mês, dia, nome, primeiro ano),
 # como em _FIXED. Conferidos nas fontes citadas, de 2026-12-16 a 2026-12-17.
 _STATE: dict[str, tuple[tuple[int, int, str, int], ...]] = {
+    # Lei (promulgada pela Assembleia) nº 25/1977 do Amazonas, de 9/12/1977
+    # (DOE de 21/12/1977), art. 1º: "É feriado estadual o dia 05 de setembro,
+    # data em que se comemora a elevação do Amazonas à categoria de
+    # Província." E Lei nº 84, de 8/7/2010 (ementa no SAPL da Aleam):
+    # "INSTITUI no Calendário Oficial do Estado do Amazonas o dia 20 de
+    # novembro, data de aniversário da morte de Zumbi dos Palmares e Dia
+    # Nacional da Consciência Negra, como feriado estadual". Desde 2024 o 20 de
+    # novembro também é nacional e aparece duas vezes, como o 21/4 de MG.
+    "AM": (
+        (9, 5, "Elevação do Amazonas à categoria de Província", FIRST_YEAR),
+        (11, 20, "Dia Nacional da Consciência Negra", 2010),
+    ),
     # Constituição da Bahia, art. 6º, § 3º: "O Dois de Julho, data magna da
     # Bahia e da consolidação da Independência do Brasil, é feriado em todo
     # território do Estado." (Em 2020, ver _MOVED.)
     "BA": ((7, 2, "Independência da Bahia", FIRST_YEAR),),
+    # Emenda Constitucional nº 73, de 1º/12/2011 (DOE de 6/12/2011), do Ceará:
+    # acrescenta ao art. 18 da Constituição Estadual o parágrafo único "O dia
+    # 25 de março fica estabelecido como data magna do Estado do Ceará". O
+    # Decreto 31.168/2013 a trata como feriado civil estadual. O primeiro 25
+    # de março depois da publicação é o de 2012. O 19 de março (São José) é
+    # ponto facultativo pelo mesmo decreto, e por isso não entra.
+    "CE": ((3, 25, "Data Magna do Ceará", 2012),),
     # Constituição de Minas Gerais, art. 256 (Emenda 22/1997): "É considerado
     # data magna do Estado o dia 21 de abril, Dia de Tiradentes". Cai no mesmo
     # dia do feriado nacional; o 16 de julho (Dia do Estado) não é feriado.
@@ -130,6 +149,19 @@ _STATE: dict[str, tuple[tuple[int, int, str, int], ...]] = {
     "SP": ((7, 9, "Revolução Constitucionalista de 1932", FIRST_YEAR),),
 }
 
+# Feriados estaduais que andam com a Páscoa, por UF: (dias depois do domingo
+# de Páscoa, nome, primeiro ano).
+_STATE_EASTER: dict[str, tuple[tuple[int, str, int], ...]] = {
+    # Lei estadual 11.010, de 3/7/2019, do Espírito Santo (DOE de 4/7/2019):
+    # "Data Magna do Estado do Espírito Santo o dia dedicado à Padroeira do
+    # Estado, Nossa Senhora da Penha, sendo considerado feriado estadual", a
+    # ser comemorada "sempre na segunda-feira, oitavo dia posterior ao domingo
+    # de Páscoa" (o texto citado vem da imprensa, Folha da Vila e A Gazeta, e
+    # da Prefeitura de Aracruz; o texto integral da lei não foi baixado). A lei
+    # saiu depois da Páscoa de 2019, então o primeiro é o de 2020.
+    "ES": ((8, "Nossa Senhora da Penha", 2020),),
+}
+
 # Mudanças de data num ano só, por lei ou decreto: (UF, ano, mês, dia
 # original) -> (mês, dia) novo. Em 2020, na pandemia de COVID-19, vários
 # estados anteciparam feriados para maio.
@@ -142,7 +174,7 @@ _MOVED: dict[tuple[str, int, int, int], tuple[int, int]] = {
     ("SP", 2020, 7, 9): (5, 25),
 }
 
-SUPPORTED_UFS: tuple[str, ...] = tuple(sorted(_STATE))
+SUPPORTED_UFS: tuple[str, ...] = tuple(sorted({*_STATE, *_STATE_EASTER}))
 """Siglas das UFs com feriados estaduais modelados, em ordem alfabética."""
 
 
@@ -165,7 +197,7 @@ def _check_uf(uf: object) -> str | None:
     if not isinstance(uf, str):
         raise TypeError(f"uf deve ser str ou None, não {type(uf).__name__}.")
     code = uf.strip().upper()
-    if code not in _STATE:
+    if code not in SUPPORTED_UFS:
         raise ValueError(
             "UF sem feriados estaduais modelados; as UFs suportadas são "
             f"{', '.join(SUPPORTED_UFS)}."
@@ -275,14 +307,18 @@ def holidays(year: int, *, uf: str | None = None) -> list[Holiday]:
         for month, day, name, since in _FIXED
         if year >= since
     ]
+    sunday = easter(year)
     if code is not None:
-        for month, day, name, since in _STATE[code]:
+        for month, day, name, since in _STATE.get(code, ()):
             if year >= since:
                 month, day = _MOVED.get((code, year, month, day), (month, day))
                 result.append(Holiday(date(year, month, day), name))
+        for offset, name, since in _STATE_EASTER.get(code, ()):
+            if year >= since:
+                result.append(Holiday(sunday + timedelta(days=offset), name))
     # Sexta-feira da Paixão: dois dias antes do domingo de Páscoa (Lei
     # 9.093/1995, art. 2º; nome da Portaria MGI 11.460/2025).
-    result.append(Holiday(easter(year) - timedelta(days=2), "Paixão de Cristo"))
+    result.append(Holiday(sunday - timedelta(days=2), "Paixão de Cristo"))
     # A Sexta-feira Santa cai entre 20/3 e 23/4, então às vezes coincide com
     # Tiradentes (21/4, como em 2079 e 2152). Os dois ficam na lista, como
     # dois feriados no mesmo dia; ordenar põe cada um no seu lugar.

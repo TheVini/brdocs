@@ -57,7 +57,7 @@ que lista os feriados nacionais de 2026. Os nomes são os da Portaria.
 Com `uf="SP"`, `holidays` e `is_holiday` somam os feriados da UF aos
 nacionais. A [Lei 9.093/1995](https://www.planalto.gov.br/ccivil_03/leis/l9093.htm),
 art. 1º, II, diz que o feriado civil estadual é "a data magna do Estado
-fixada em lei estadual". UFs suportadas por ora: **BA, MG, PA, PB, RS e SP**
+fixada em lei estadual". UFs suportadas por ora: **AM, BA, CE, ES, MG, PA, PB, RS e SP**
 (`feriados.SUPPORTED_UFS`); as outras entram aos poucos. Uma UF sem regra
 lança `ValueError`, como na inscrição estadual, para não devolver só os
 nacionais em silêncio.
@@ -70,7 +70,11 @@ feriados.holidays(2026, uf="PE")  # ValueError: UF ainda sem regra
 
 | UF | Data | Feriado | Fonte |
 |---|---|---|---|
+| AM | 5/9 | Elevação do Amazonas à categoria de Província | Lei (promulgada) 25/1977, art. 1º ([Legisla.AM](https://legisla.imprensaoficial.am.gov.br/diario_am/12/1977/12/8777)) |
+| AM | 20/11 | Dia Nacional da Consciência Negra | [Lei 84/2010](https://sapl.al.am.leg.br/norma/2873), feriado estadual desde **2010**; nacional também desde 2024, e então aparece duas vezes |
 | BA | 2/7 | Independência da Bahia | Constituição da Bahia, art. 6º, § 3º |
+| CE | 25/3 | Data Magna do Ceará | [Emenda Constitucional 73/2011](https://belt.al.ce.gov.br/index.php/constituicao-do-ceara/emendas-a-constituicao-do-ceara/item/5643-emenda-constitucional-n-73-de-1-de-dezembro-de-2011-d-o-06-12-11) (art. 18, parágrafo único), publicada em 6/12/2011; vale desde **2012**. O Decreto 31.168/2013 a chama de feriado civil estadual |
+| ES | segunda-feira, 8 dias depois da Páscoa | Nossa Senhora da Penha | Lei estadual 11.010/2019 (publicada em 4/7/2019); vale desde **2020**. O texto citado vem da imprensa e da Prefeitura de Aracruz, **não** do texto integral da lei |
 | MG | 21/4 | Data Magna de Minas Gerais | Constituição de Minas Gerais, art. 256 ([Emenda 22/1997](https://www.almg.gov.br/legislacao-mineira/texto/EMC/22/1997/)) |
 | PA | 15/8 | Adesão do Grão-Pará à Independência do Brasil | [Lei estadual 37/1947](https://bancodeleis.alepa.pa.gov.br/arquivos/lei37_1947_31943.pdf), art. 1º; ainda listado no Decreto 4.464/2025 |
 | PB | 5/8 | Data Magna da Paraíba | Lei estadual 10.601/2015 (Diário Oficial de 17/12/2015), art. 1º; vale desde **2016** |
@@ -88,7 +92,7 @@ Em Minas Gerais a data magna cai no mesmo dia de Tiradentes: a lista traz os
 dois nomes no 21 de abril. O 16 de julho (Dia do Estado de Minas Gerais) é
 comemorativo, não feriado. O São João, na Bahia, é feriado municipal, não
 estadual. Os testes conferem as UFs com a biblioteca `holidays` de 2003 a 2100, que
-só difere nas mudanças de 2020 e no 5 de agosto da Paraíba antes de 2016.
+só difere nas mudanças de 2020 e nos anos anteriores à lei de cada feriado estadual (5 de agosto da Paraíba, 25 de março do Ceará, 20 de novembro do Amazonas). Ela também lista, no Ceará, o 19 de março (São José) e o 15 de agosto (Assunção), que o módulo não modela: o 19 de março é ponto facultativo pelo Decreto 31.168/2013, e o 15 de agosto não tem lei estadual conferida.
 
 ## O que fica de fora
 

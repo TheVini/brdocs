@@ -50,7 +50,7 @@ código do IBGE, região e UFs vizinhas), com dados do IBGE (ver
   [guia](guia.md#meses-portugues-e-ingles)).
 
 Além dos documentos, `brdocs.feriados` calcula os **feriados nacionais** (e os
-estaduais de BA, MG, PA, PB, RS e SP) de 2003 a 9999 por regra, sem tabela (ver [como funciona](algoritmos/feriados.md)).
+estaduais de AM, BA, CE, ES, MG, PA, PB, RS e SP) de 2003 a 9999 por regra, sem tabela (ver [como funciona](algoritmos/feriados.md)).
 
 ## Por que usar
 
