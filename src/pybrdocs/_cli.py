@@ -256,7 +256,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         0
     """
     parser = _build_parser()
-    args = parser.parse_args(argv)
+    args = parser.parse_intermixed_args(argv)
     name: str = args.documento
     command: str = args.comando
     if command == "gerar":
