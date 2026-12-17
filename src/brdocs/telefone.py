@@ -5,7 +5,7 @@ aceita o código do país ``+55``. O que vale, em resumo:
 
 - **Celular:** DDD mais 9 dígitos, o primeiro sendo ``9``
   (``(11) 99999-9999``).
-- **Fixo:** DDD mais 8 dígitos, o primeiro de ``2`` a ``5``
+- **Fixo:** DDD mais 8 dígitos, o primeiro de ``2`` a ``6``
   (``(11) 3333-4444``).
 - **DDD:** um dos 67 códigos de :mod:`brdocs.ddd`.
 
@@ -19,11 +19,15 @@ Entrada: este módulo é o único que aceita ``(``, ``)`` e ``+`` além do que o
 ADR 0008 permite (ADR 0022). O ``+`` só pode ser o primeiro caractere (depois
 de espaços), e os parênteses, no máximo um par em volta do DDD.
 
-Fontes: as regras de numeração (9 dígitos para celular, 8 para fixo, faixas
-iniciais) foram **escritas de memória** e não conferidas em documento oficial:
-o site da Anatel (Regulamento de Numeração, Resolução 749/2022) pede captcha e
-não pôde ser baixado daqui. A tabela de DDDs é a de :mod:`brdocs.ddd`, que
-também não tem conferência oficial completa. Ver ``docs/algoritmos/telefone.md``.
+Fontes: o Regulamento de Numeração da Anatel (Resolução 749/2022,
+https://informacoes.anatel.gov.br/legislacao/resolucoes/2022/1641-resolucao-749).
+O art. 11 destina os números de 8 dígitos que começam de 2 a 6 ao fixo (STFC e
+SCM); o art. 12 destina os de 9 dígitos que começam em 7, 8 e 9 ao celular
+(SMP). Este módulo aceita **só o 9** no celular de propósito: 7 e 8 estão
+reservados na norma, mas não são emitidos, e aceitá-los deixaria passar número
+que não existe. O texto lido é o da versão compilada no site da Anatel; o que
+mudou depois não foi conferido. A tabela de DDDs é a de :mod:`brdocs.ddd`
+(conferida com o PGCN da mesma resolução). Ver ``docs/algoritmos/telefone.md``.
 
 Examples:
     >>> from brdocs import telefone
@@ -49,7 +53,7 @@ __all__ = ["format", "generate", "is_valid", "to_e164", "validate"]
 _COUNTRY_CODE = "55"
 _LANDLINE_LENGTH = 8
 _MOBILE_LENGTH = 9
-_LANDLINE_FIRST = "2345"
+_LANDLINE_FIRST = "23456"
 _MOBILE_FIRST = "9"
 
 # DDDs usados no Brasil, em ordem, para o sorteio de generate. A tabela é a de
@@ -109,7 +113,7 @@ def _national_parts(value: object) -> tuple[str, str]:
             raise InvalidFormat("Celular com 9 dígitos deve começar com 9.")
     elif number[0] not in _LANDLINE_FIRST:
         raise InvalidFormat(
-            "Número de 8 dígitos deve ser de telefone fixo (começar com 2 a 5)."
+            "Número de 8 dígitos deve ser de telefone fixo (começar com 2 a 6)."
         )
     return code, number
 
@@ -132,22 +136,22 @@ def validate(value: str) -> str:
         TypeError: Se ``value`` não for ``str``.
         InvalidFormat: Se tiver caracteres ou parênteses ou ``+`` mal
             colocados, DDD inexistente, código de país diferente de ``55`` ou
-            número que não começa como celular (9) nem como fixo (2 a 5).
+            número que não começa como celular (9) nem como fixo (2 a 6).
         InvalidLength: Se tiver mais de 64 caracteres ou não tiver 10 ou 11
             dígitos (sem o ``55``).
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso. O tamanho é limitado
         a ``MAX_INPUT_LENGTH`` (64) antes de qualquer varredura; as buscas são
-        numa string de 4 caracteres e num dicionário de 67 entradas.
+        numa string de 5 caracteres e num dicionário de 67 entradas.
 
     Examples:
         >>> validate("+55 (11) 99999-9999")
         '11999999999'
-        >>> validate("(11) 6333-4444")
+        >>> validate("(11) 7333-4444")
         Traceback (most recent call last):
             ...
-        brdocs.exceptions.InvalidFormat: Número de 8 dígitos deve ser de telefone fixo (começar com 2 a 5).
+        brdocs.exceptions.InvalidFormat: Número de 8 dígitos deve ser de telefone fixo (começar com 2 a 6).
     """  # noqa: E501 - a saída do doctest precisa ficar numa linha.
     code, number = _national_parts(value)
     return code + number
@@ -165,7 +169,7 @@ def is_valid(value: object) -> bool:
 
     Returns:
         ``True`` se for um celular (DDD mais 9 dígitos, começando em 9) ou um
-        fixo (DDD mais 8 dígitos, começando de 2 a 5) de um DDD existente.
+        fixo (DDD mais 8 dígitos, começando de 2 a 6) de um DDD existente.
 
     Note:
         Complexidade: tempo e espaço O(1) no pior caso, pelo mesmo motivo de
