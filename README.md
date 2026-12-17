@@ -228,7 +228,11 @@ cat cpfs.txt | pybrdocs cpf validar -q  # sem valores, lê uma linha por valor
 Comandos: `validar`, `formatar` e `gerar` (`--mascara`, `--semente`, `-n`,
 `--alfanumerico` no CNPJ). Códigos de saída: **0** tudo certo, **1** algum valor
 inválido, **2** uso incorreto. A saída nunca repete o valor recebido (LGPD).
-Documentos: os mesmos que têm `is_valid` e `format`, menos a inscrição estadual.
+Documentos: os mesmos que têm `is_valid` e `format`, mais a inscrição estadual,
+que exige `--uf` (`pybrdocs inscricao_estadual validar --uf SP 110.042.490.114`;
+maiúsculas ou minúsculas; UF ausente ou desconhecida é uso incorreto, saída 2).
+Em algumas UFs a regra tem lacunas na fonte oficial (veja a página da inscrição
+estadual).
 
 Idioma: o padrão é o português. `--lang en` (ou `PYBRDOCS_LANG=en`; a opção vence a
 variável) troca a ajuda e as mensagens para inglês, e o sistema nunca escolhe
@@ -254,6 +258,12 @@ pybrdocs cnpj formatar 12abc34501de35             # 12.ABC.345/01DE-35
 pybrdocs --lang en cpf generate -n 3 --mask --seed 7   # 3 masked, reproducible CPFs
 cat cpfs.txt | PYBRDOCS_LANG=en pybrdocs cpf validate -q   # reads one value per line
 ```
+
+The `inscricao_estadual` document also takes a required `--uf` (alias `--state`):
+`pybrdocs --lang en inscricao_estadual validate --uf SP 110.042.490.114`. A
+missing or unknown state is incorrect usage (exit 2); the help notes that some
+states' rules have gaps in the official source. See
+[ADR 0028](docs/adr/0028-cli-inscricao-estadual.md).
 
 Exit codes: **0** all good, **1** some value invalid, **2** incorrect usage
 (same in both languages). The output never echoes the input value (privacy). In

@@ -33,3 +33,4 @@ Modelo: copie [`0000-modelo.md`](https://github.com/TheVini/pybrdocs/blob/main/d
 | [0025](0025-linha-de-comando.md) | Linha de comando: `pybrdocs <documento> <comando>` | Aceito |
 | [0026](0026-cli-bilingue.md) | Linha de comando bilíngue (português e inglês) | Aceito |
 | [0027](0027-dias-uteis-pontos-facultativos.md) | Dias úteis: ponto facultativo opcional com `optional_days` | Aceito |
+| [0028](0028-cli-inscricao-estadual.md) | Linha de comando: inscrição estadual com `--uf` | Aceito |
