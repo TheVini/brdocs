@@ -1,5 +1,8 @@
 """brdocs: validação, formatação e geração de documentos brasileiros.
 
+O módulo :mod:`brdocs.nome` gera nomes fictícios para completar os dados de
+teste; ele não é documento e não segue o contrato abaixo (ADR 0018).
+
 Cada documento é um módulo com a mesma API: ``is_valid``, ``format`` e,
 quando faz sentido, ``generate``. O contrato está em :mod:`brdocs.types`.
 
@@ -24,12 +27,14 @@ from . import (
     exceptions,
     inscricao_estadual,
     meses,
+    nome,
     pis,
     pix_aleatoria,
     placa,
     renavam,
     titulo_eleitor,
     types,
+    uf,
 )
 
 __all__ = [
@@ -44,11 +49,13 @@ __all__ = [
     "exceptions",
     "inscricao_estadual",
     "meses",
+    "nome",
     "pis",
     "pix_aleatoria",
     "placa",
     "renavam",
     "titulo_eleitor",
     "types",
+    "uf",
 ]
 __version__ = "0.2.0"

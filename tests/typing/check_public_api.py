@@ -20,11 +20,13 @@ from brdocs import (
     cpf,
     inscricao_estadual,
     meses,
+    nome,
     pis,
     pix_aleatoria,
     placa,
     renavam,
     titulo_eleitor,
+    uf,
 )
 from brdocs.exceptions import InvalidChecksum, ValidationError
 from brdocs.types import Document, GeneratableDocument
@@ -75,6 +77,15 @@ month_abbr: str = meses.abbreviation("set", lang="en", abnt=True)
 month_number: int = meses.number("dez.")
 month_ok: bool = meses.is_valid("fev")
 month_lang: meses.Language = "pt"
+person: str = nome.full_name(first_names=2, surnames=3, sex="F", rng=random.Random(1))
+given: str = nome.first_name(sex="M")
+family: str = nome.last_name(particles=False)
+state: uf.UF = uf.get("SP")
+state_code: int = uf.get(35).ibge_code
+state_name: str = state.name
+borders: tuple[str, ...] = uf.neighbors("DF")
+abbreviations: tuple[str, ...] = uf.ABBREVIATIONS
+is_abbreviation: bool = uf.is_valid("SP")
 
 # Usos errados que o type checker precisa rejeitar.
 not_a_str: int = cpf.format("15881399803")  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
@@ -85,9 +96,23 @@ def ie_needs_a_uf() -> bool:
     return inscricao_estadual.is_valid("110.042.490.114")  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue, reportUnknownVariableType]
 
 
+uf_not_a_document: Document = uf  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
 cep_cannot_generate: GeneratableDocument = cep  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
 
 
 def month_language_is_checked() -> str:
     # Nunca chamada: só o type checker olha. Só "pt" e "en" valem.
     return meses.name(1, lang="es")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
+
+
+def name_sex_is_checked() -> str:
+    # Nunca chamada: o sexo só aceita "F", "M" ou None.
+    return nome.first_name(sex="X")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
+
+
+def name_params_are_keyword_only() -> str:
+    # Nunca chamada: os parâmetros de nome são só por nome (ADR 0018).
+    return nome.full_name(2)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue, reportUnknownVariableType]
+
+
+name_is_not_a_document: Document = nome  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
