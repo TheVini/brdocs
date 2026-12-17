@@ -21,6 +21,14 @@ formato.
 
 ### Adicionado
 
+- `feriados`: `uf="GO"` (26 de julho e 28 de outubro, art. 269, II, da Lei
+  20.756/2020, desde 2020) e `uf="SC"` (Data Magna: o 11 de agosto vai para o
+  domingo seguinte, Lei 17.335/2017, desde 2018). **Avisos:** em Goiás o
+  governador transfere os dois feriados por decreto todo ano (em 2026, o de
+  julho foi para 20/7) e o módulo **não** modela isso; o texto da lei de SC não
+  foi baixado, a regra vem do calendário anual do governo, que a cita (ADR
+  0030). Vale também para `dias_uteis` e para a linha de comando (`--uf`). AL,
+  AP, MT, PR, RR e TO seguem de fora, sem data estadual confirmada.
 - `feriados`: `uf="PE"` (6 de março, Data Magna, art. 49 da Lei 16.241/2017,
   desde 2018). Vale também para `dias_uteis` e para a linha de comando
   (`--uf PE`). AL, AP, GO, MT, PR, RR, SC e TO seguem de fora, sem lei
