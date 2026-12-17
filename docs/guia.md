@@ -110,8 +110,9 @@ placa.format("abc1234")  # 'ABC-1234' (a Mercosul fica sem hífen: 'ABC1C34')
 
 !!! warning "CNPJ com letra nos dígitos verificadores"
     Os 2 últimos caracteres do CNPJ são sempre números. Se vierem letras,
-    `cnpj.format` emite `DeprecationWarning` (desde a 0.3.0) e passará a
-    lançar `ValueError` na 0.4.0. Valide com `cnpj.is_valid` antes de formatar.
+    `cnpj.format` lança `InvalidFormat` (`ValueError`) desde a 0.4.0 (na 0.3.x
+    só emitia `DeprecationWarning`). Valide com `cnpj.is_valid` antes de
+    formatar.
 
 Erros de uso lançam exceções com mensagens claras, que nunca repetem o valor
 recebido (para não vazar dados pessoais em logs):

@@ -19,12 +19,18 @@ formato.
 
 ## [Não lançado]
 
+## [0.4.0] - 2026-12-17
+
 ### Alterado
 
 - **QUEBRA:** o import passa de `brdocs` para `pybrdocs`, o mesmo nome do
   pacote no PyPI (ADR 0024). Não há alias nem aviso: troque `from brdocs
   import cpf` por `from pybrdocs import cpf` (e `import brdocs` por `import
   pybrdocs`) em todo o seu código.
+- **QUEBRA:** `cnpj.format` com letras nos 2 últimos caracteres (os dígitos
+  verificadores) agora lança `InvalidFormat` (`ValueError`), como anunciado
+  na 0.3.0. Antes só emitia `DeprecationWarning`. Valide com `cnpj.is_valid`
+  antes de formatar.
 - A página do PyPI ganha uma descrição própria (`PYPI.md`, em vez do README
   do repositório) e um resumo mais completo, com links absolutos. Só
   metadados: o código não muda. Aparece no PyPI a partir da próxima
@@ -325,7 +331,8 @@ formato.
 <!--
 Links de comparação: ative quando o repositório estiver no GitHub,
 trocando <usuario> pelo seu usuário.
-[Não lançado]: https://github.com/TheVini/pybrdocs/compare/v0.3.0...HEAD
+[Não lançado]: https://github.com/TheVini/pybrdocs/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/TheVini/pybrdocs/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/TheVini/pybrdocs/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/TheVini/pybrdocs/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/TheVini/pybrdocs/releases/tag/v0.1.0

@@ -23,6 +23,7 @@ from pybrdocs import (
     renavam,
     titulo_eleitor,
 )
+from pybrdocs.exceptions import InvalidFormat
 
 NOT_STRINGS = [None, 15881399803, 1.5, b"15881399803", ["158.813.998-03"]]
 
@@ -195,19 +196,14 @@ class TestCNPJ:
     @pytest.mark.parametrize(
         "value", ["GMX1TF3A7NUFA1", "gmx1tf3a7nuf1a", "12ABC34501DEAB"]
     )
-    def test_format_letters_in_check_digits_is_deprecated(self, value):
+    def test_format_letters_in_check_digits_raises(self, value):
         # Valor sem sentido, só para o formato; os DV não podem ter letra.
-        with pytest.warns(DeprecationWarning, match="0.4.0") as caught:
-            result = cnpj.format(value)
-        v = value.upper()
-        assert result == f"{v[:2]}.{v[2:5]}.{v[5:8]}/{v[8:12]}-{v[12:]}"
-        # O aviso aponta para quem chamou (este arquivo), não para a biblioteca.
-        assert caught[0].filename == __file__
+        with pytest.raises(InvalidFormat, match="dígitos verificadores") as exc:
+            cnpj.format(value)
         # A mensagem não repete o valor recebido (LGPD, ADR 0006).
-        assert value not in str(caught[0].message)
+        assert value not in str(exc.value)
 
-    def test_format_numeric_check_digits_does_not_warn(self):
-        # O pytest roda com filterwarnings=error: qualquer aviso falharia aqui.
+    def test_format_numeric_check_digits_is_accepted(self):
         assert cnpj.format("GMX1TF3A7NUF19") == "GM.X1T.F3A/7NUF-19"
 
     def test_generate_is_reproducible(self):

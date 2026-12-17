@@ -52,7 +52,7 @@ I/O, e as mensagens de erro nunca repetem o número recebido (LGPD).
   documentação, o que vem de fonte oficial e o que foi escrito de memória.
 - `generate` serve só para testes: pode, por acaso, gerar o número de uma
   pessoa ou empresa real.
-- Enquanto a versão for `0.x`, fixe a minor (`pybrdocs>=0.3,<0.4`).
+- Enquanto a versão for `0.x`, fixe a minor (`pybrdocs>=0.4,<0.5`).
 
 ## Links
 
