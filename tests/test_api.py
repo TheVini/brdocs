@@ -21,6 +21,7 @@ from brdocs import (
     cns,
     cpf,
     inscricao_estadual,
+    meses,
     nome,
     pis,
     pix_aleatoria,
@@ -72,6 +73,7 @@ PUBLIC_API = {
         "cpf",
         "exceptions",
         "inscricao_estadual",
+        "meses",
         "nome",
         "pis",
         "pix_aleatoria",
@@ -101,6 +103,8 @@ PUBLIC_API = {
     pix_aleatoria: ["format", "generate", "is_valid", "validate"],
     # A UF é parâmetro obrigatório: não cumpre o protocolo Document (ADR 0014).
     inscricao_estadual: ["SUPPORTED_UFS", "format", "generate", "is_valid", "validate"],
+    # Dado de referência, não documento: não cumpre Document (ADR 0017).
+    meses: ["Language", "abbreviation", "is_valid", "name", "number"],
     # Nome não é documento: só gera, fora do protocolo Document (ADR 0018).
     nome: ["first_name", "full_name", "last_name"],
     brdocs.types: ["Document", "GeneratableDocument"],

@@ -43,6 +43,12 @@ Além dos documentos, o módulo `uf` traz a tabela das 27 UFs (sigla, nome,
 código do IBGE, região e UFs vizinhas), com dados do IBGE (ver
 [UFs e vizinhos](algoritmos/uf.md)).
 
+## Dados de referência
+
+- **Meses:** `meses.name("March")` dá `'março'`, `meses.abbreviation(9, lang="en")`
+  dá `'Sep'`. Aceita número, nome ou abreviação em português ou inglês (ver o
+  [guia](guia.md#meses-portugues-e-ingles)).
+
 ## Por que usar
 
 - **Zero dependências:** instalar o `brdocs` não traz nenhum outro pacote.
