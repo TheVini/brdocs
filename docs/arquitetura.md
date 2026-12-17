@@ -178,6 +178,30 @@ e deixar de fora (`-k`) os testes de aviso de descontinuação e os de entradas
 com quebra de linha no nome, que o `mutmut` não consegue reexecutar de dentro
 da pasta `mutants/`. Esses testes seguem rodando no `pytest` normal.
 
+### Testes de mutação nos módulos antigos (2026-12-17, antes da primeira publicação)
+
+Rodada nos módulos de CPF, CNPJ, CEP, PIS, placa, RENAVAM, CNH, CNS, título de
+eleitor, certidão, boleto, chave Pix, inscrição estadual, `_utils` e `uf`:
+1.885 mutantes mortos, 4 por *timeout* e 101 sobreviventes. Para rodar foi preciso
+o mesmo `also_copy` e os mesmos `-k` da rodada anterior, mais `--ignore` de
+`tests/test_complexity.py` (o `mutmut` não reencontra os testes com acento no
+nome). Os sobreviventes:
+
+- **Equivalentes** (já conhecidos): `digits[0]` trocado por `digits[1]` na
+  checagem de sequência repetida (15), `zip(strict=...)` (29), `index` por
+  `rindex` em `placa.to_old`, `10119997` por `10119998` em `_fill_go`, `or`
+  por `and` em `cnpj.is_valid`, `digits[33:48]` no `boleto` (a linha tem 47
+  dígitos) e o padrão de `masked` em `generate` (CNH e RENAVAM).
+- **Avisos de descontinuação de `cnpj.format`** (14): o `-k` da rodada
+  deixa de fora os testes de aviso; no `pytest` normal eles rodam.
+- **Texto das mensagens de erro** (28): só a caixa ou o prefixo muda (ex.:
+  `cpf inválido`). O texto não é API (`VERSIONAMENTO.md`, seção 2).
+- **Gaps reais, de baixo risco**: o limite superior de `randint` mais 1 em
+  `certidao.generate` (serventia, livro, termo) e `titulo_eleitor.generate`
+  (probabilidade de cerca de 1 em 10^5 a 10^8 por sorteio, e só um RNG falso
+  mata o mutante), e `continue` trocado por `break` na repetição do
+  `generate` de CNH, RENAVAM, PIS e CPF (chance de 10^-8 a 10^-9).
+
 ### Resultado dos testes de mutação (2026-12-15, após a revisão de segurança)
 
 282 mutantes: 275 mortos, 2 por *timeout* (laço infinito, também detectados) e
