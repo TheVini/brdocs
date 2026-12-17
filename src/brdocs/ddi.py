@@ -16,13 +16,24 @@ Só entram códigos de **país ou território**. Os códigos de serviços globai
 (800, 808, 870, 878, 881, 882, 883, 888 e 979, como o 0800 internacional e os
 telefones por satélite) não têm país e são recusados.
 
-Fontes: a lista oficial da UIT não pôde ser baixada daqui (o PDF de 2016 foi
-lido em parte); a relação de códigos e territórios foi extraída do
+Fontes: a relação de códigos e territórios foi extraída do
 ``libphonenumber`` do Google (versão 9.0.45 do pacote ``phonenumbers``, licença
 Apache 2.0), que acompanha os boletins da UIT. Os nomes em português vêm do
 Unicode CLDR (``cldr-json``, ``pt/territories.json``), sob a licença Unicode
 v3: Copyright © 1991-2025 Unicode, Inc. Os nomes são os do CLDR, não uma
 tradução oficial da UIT, que publica só em inglês, francês e espanhol.
+
+Conferência: os códigos foram comparados com a lista oficial da UIT de 15 de
+dezembro de 2016 (Anexo ao Boletim Operacional nº 1114,
+https://www.itu.int/dms_pub/itu-t/opb/sp/T-SP-E.164D-2016-PDF-E.pdf). Todo
+código de país da lista está aqui, exceto o 379 (Cidade do Vaticano, atribuído
+mas sem uso: o Vaticano é atendido pelo +39), o 388 (grupo de países, código
+compartilhado) e o 991 (teste), além dos serviços globais já citados. O 970 está
+aqui e, na lista da UIT, aparece como "reservado para a Autoridade Palestina".
+A UIT lista uma entidade por código (por exemplo, só o Reino Unido no +44); a
+divisão em territórios (Guernsey, Jersey, Ilha de Man...) vem do
+``libphonenumber`` e não foi conferida com a UIT. Mudanças depois de 2016 não
+foram conferidas.
 
 Examples:
     >>> from brdocs import ddi

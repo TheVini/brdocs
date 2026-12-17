@@ -90,8 +90,9 @@ ddi.is_valid("+55")  # False: informe sem o "+" (entrada estrita)
 ```
 
 Só códigos de país: os de serviços globais (800, 870, 881...) são recusados.
-Os nomes em português vêm do Unicode CLDR, e a relação de códigos do
-`libphonenumber`, porque a lista oficial da UIT não pôde ser baixada inteira.
+Os nomes em português vêm do Unicode CLDR e a divisão em territórios do
+`libphonenumber`; os códigos foram conferidos com a lista da UIT de dezembro de
+2016 (mudanças posteriores não foram conferidas).
 ## Telefone: DDD
 
 `ddd.ufs` diz em que UF um DDD é usado; `ddd.is_valid` e `ddd.validate`

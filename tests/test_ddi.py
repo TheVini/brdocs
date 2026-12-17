@@ -145,3 +145,14 @@ def test_oversized_input_is_rejected_without_scanning(size, monkeypatch):
     assert ddi.is_valid(value) is False
     with pytest.raises(InvalidLength, match="longo demais"):
         ddi.validate(value)
+
+
+# Atribuídos pela UIT em 2016, mas que não são país com uso: Vaticano (+379,
+# atendido pelo +39), grupo de países (+388) e teste (+991).
+@pytest.mark.parametrize("code", ["379", "388", "991"])
+def test_itu_assigned_codes_without_a_country_in_use_are_invalid(code):
+    assert not ddi.is_valid(code)
+
+
+def test_palestine_uses_970_reserved_by_the_itu():
+    assert ddi.countries("970") == ("Territórios palestinos",)
