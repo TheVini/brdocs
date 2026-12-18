@@ -414,7 +414,7 @@ Detalhes em [`docs/arquitetura.md`](docs/arquitetura.md).
 O `pybrdocs` segue o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 Nenhuma função some ou muda de comportamento sem antes emitir um
 `DeprecationWarning` por um período, dizendo o que usar no lugar. Enquanto a
-versão for `0.x`, fixe a minor (`pybrdocs>=0.5,<0.6`). As regras completas
+versão for `0.x`, fixe a minor (`pybrdocs>=0.6,<0.7`). As regras completas
 estão em [`VERSIONAMENTO.md`](VERSIONAMENTO.md), e o que mudou em cada versão,
 no [`CHANGELOG.md`](CHANGELOG.md).
 

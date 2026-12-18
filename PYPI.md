@@ -176,7 +176,7 @@ English the reason is only a category (`wrong length`, `wrong check digit`,
   documentação, o que vem de fonte oficial e o que foi escrito de memória.
 - `generate` serve só para testes: pode, por acaso, gerar o número de uma
   pessoa ou empresa real.
-- Enquanto a versão for `0.x`, fixe a minor (`pybrdocs>=0.5,<0.6`).
+- Enquanto a versão for `0.x`, fixe a minor (`pybrdocs>=0.6,<0.7`).
 
 ## Links
 
