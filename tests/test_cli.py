@@ -1068,3 +1068,210 @@ def test_find_command_file_is_read_as_utf8(capsys, tmp_path):
     path.write_bytes(f"ação: {VALID_CPF}".encode())
     code, out, _ = run(["extrair", "achar", "--arquivo", str(path)], capsys)
     assert (code, out) == (0, f"cpf\t{VALID_CPF}\t6\t17\n")
+
+
+# --- Boleto e Pix (ADR 0038) ---------------------------------------------
+
+BOLETO_LINHA = "10499.00127 00200.001287 70000.000128 1 10990000016000"  # Caixa
+BOLETO_BARRAS = "10491109900000160009001200200001287000000012"
+PIX_ESTATICO = (  # exemplo do Manual de Padrões para Iniciação do Pix (CRC 1D3D)
+    "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-426655440000"
+    "5204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D"
+)
+
+
+def test_boleto_parse_line_and_reference(capsys):
+    argv = ["boleto", "interpretar", "--referencia", "2026-12-18", BOLETO_LINHA]
+    assert run(argv, capsys) == (0, "104\t9\t160.00\t2025-06-01\n", "")
+    argv = ["boleto", "interpretar", "--referencia", "2000-10-01", BOLETO_LINHA]
+    assert run(argv, capsys) == (0, "104\t9\t160.00\t2000-10-10\n", "")
+
+
+def test_boleto_parse_barcode_equals_line(capsys):
+    base = ["boleto", "interpretar", "--referencia", "2026-12-18"]
+    assert run([*base, BOLETO_BARRAS], capsys) == run([*base, BOLETO_LINHA], capsys)
+
+
+def test_boleto_parse_defaults_to_today(capsys, monkeypatch):
+    import datetime
+
+    class FakeDate(datetime.date):
+        @classmethod
+        def today(cls):
+            return cls(2000, 10, 1)
+
+    monkeypatch.setattr(_cli, "date", FakeDate)
+    code, out, _ = run(["boleto", "interpretar", BOLETO_LINHA], capsys)
+    assert (code, out) == (0, "104\t9\t160.00\t2000-10-10\n")
+
+
+def test_boleto_parse_json_english_aliases(capsys):
+    argv = [
+        "--lang", "en", "boleto", "parse", "--json", "--reference", "2026-12-18",
+        BOLETO_LINHA,
+    ]  # fmt: skip
+    code, out, _ = run(argv, capsys)
+    assert code == 0
+    assert json.loads(out) == {
+        "bank": "104",
+        "currency": "9",
+        "amount": "160.00",
+        "due_date": "2025-06-01",
+    }
+
+
+def test_boleto_parse_without_amount_and_due_date(capsys):
+    # Linha digitável de 47 dígitos com valor e fator zerados (DVs recalculados).
+    from pybrdocs import boleto
+
+    digits = "1049" + "0" + "0000" + "0000000000" + "0" * 25
+    digits = digits[:4] + str(boleto._mod11(digits[:4] + digits[5:])) + digits[5:]
+    assert boleto.is_valid(digits)
+    base = ["boleto", "interpretar", "--referencia", "2026-12-18"]
+    assert run([*base, digits], capsys) == (0, "104\t9\t\t\n", "")
+    _, out, _ = run([*base, "--json", digits], capsys)
+    assert json.loads(out)["amount"] is None
+    assert json.loads(out)["due_date"] is None
+
+
+def test_boleto_parse_invalid_exit_1_without_the_value(capsys):
+    bad = BOLETO_LINHA[:-1] + "1"
+    argv = ["boleto", "interpretar", "--referencia", "2026-12-18", bad, BOLETO_LINHA]
+    code, out, err = run(argv, capsys)
+    assert code == 1
+    assert out == "104\t9\t160.00\t2025-06-01\n"
+    assert err.startswith("valor 1: ")
+    assert bad not in err and BOLETO_LINHA[:5] not in err
+
+
+def test_boleto_parse_from_stdin(capsys, monkeypatch):
+    argv = ["boleto", "interpretar", "--referencia", "2026-12-18"]
+    code, out, _ = run(argv, capsys, f"{BOLETO_LINHA}\n{BOLETO_BARRAS}\n", monkeypatch)
+    assert (code, out.count("\t2025-06-01")) == (0, 2)
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["boleto", "interpretar", "--referencia", "18/12/2026", BOLETO_LINHA],
+        ["boleto", "interpretar", "--referencia", "0000-01-01", BOLETO_LINHA],
+        ["boleto", "interpretar", "-q", BOLETO_LINHA],
+        ["boleto", "interpretar", "--mascara", BOLETO_LINHA],
+        ["boleto", "interpretar", "--arquivo", "x", BOLETO_LINHA],
+        ["cpf", "interpretar", VALID_CPF],
+        ["pix_copia_e_cola", "interpretar", PIX_ESTATICO],
+        ["boleto", "validar", "--referencia", "2026-12-18", BOLETO_LINHA],
+        ["cpf", "validar", "--json", VALID_CPF],
+        ["boleto", "formatar", "--json", BOLETO_LINHA],
+    ],
+)
+def test_boleto_parse_misuse_exits_2(argv, capsys):
+    with pytest.raises(SystemExit) as info:
+        _cli.main(argv)
+    assert info.value.code == 2
+    capsys.readouterr()
+
+
+def test_pix_validate_valid_and_invalid(capsys):
+    assert run(["pix_copia_e_cola", "validar", PIX_ESTATICO], capsys) == (
+        0,
+        "válido\n",
+        "",
+    )
+    bad = PIX_ESTATICO[:-4] + "0000"
+    code, out, err = run(["pix-copia-e-cola", "validar", bad], capsys)
+    assert code == 1 and out.startswith("inválido: ") and err == ""
+    assert bad not in out and "Fulano" not in out
+
+
+def test_pix_validate_english_quiet_and_alias(capsys):
+    argv = ["--lang", "en", "pix_copia_e_cola", "validate", "-q", PIX_ESTATICO]
+    assert run(argv, capsys) == (0, "", "")
+    bad = PIX_ESTATICO[:-4] + "0000"
+    argv = ["--lang", "en", "pix_copia_e_cola", "validate", bad]
+    assert run(argv, capsys)[1] == "invalid: wrong check digit\n"
+
+
+def test_pix_validate_from_stdin_accepts_512_not_64(capsys, monkeypatch):
+    assert len(PIX_ESTATICO) > 64  # passa do limite dos documentos, e vale aqui
+    code, out, _ = run(
+        ["pix_copia_e_cola", "validar"], capsys, PIX_ESTATICO + "\n", monkeypatch
+    )
+    assert (code, out) == (0, "válido\n")
+
+
+def test_pix_validate_long_stdin_line_is_refused_and_discarded(capsys, monkeypatch):
+    from pybrdocs.pix_copia_e_cola import MAX_PAYLOAD_LENGTH
+
+    stdin = "a" * (MAX_PAYLOAD_LENGTH + 100) + "\n" + PIX_ESTATICO + "\n"
+    code, out, _ = run(["pix_copia_e_cola", "validar"], capsys, stdin, monkeypatch)
+    assert code == 1
+    assert out.splitlines()[1] == "válido" and out.startswith("inválido")
+
+
+def test_pix_validate_line_at_the_limit_is_read_whole(capsys, monkeypatch):
+    from pybrdocs.pix_copia_e_cola import MAX_PAYLOAD_LENGTH
+
+    line = "a" * MAX_PAYLOAD_LENGTH  # inválido, mas lido inteiro e não cortado
+    argv = ["pix_copia_e_cola", "validar"]
+    code, out, _ = run(argv, capsys, line + "\n", monkeypatch)
+    assert code == 1 and "CRC" not in out and out.count("\n") == 1
+
+
+@pytest.mark.parametrize("command", ["formatar", "gerar"])
+def test_pix_only_has_validate(command, capsys):
+    with pytest.raises(SystemExit) as info:
+        _cli.main(["pix_copia_e_cola", command])
+    assert info.value.code == 2
+    assert "pix_copia_e_cola usa só" in capsys.readouterr().err
+
+
+def test_boleto_and_pix_appear_in_help_in_both_languages(capsys):
+    for lang, word in (("pt", "interpretar"), ("en", "parse")):
+        with pytest.raises(SystemExit):
+            _cli.main(["--lang", lang, "--help"])
+        out = capsys.readouterr().out
+        assert word in out and "pix_copia_e_cola" in out and "--referencia" in out
+
+
+def test_default_read_lines_limit_is_still_64(capsys, monkeypatch):
+    code, out, _ = run(["cpf", "validar"], capsys, "1" * 100 + "\n", monkeypatch)
+    assert code == 1 and "64" in out
+
+
+@pytest.mark.parametrize(
+    ("lang", "argv", "message"),
+    [
+        ("pt", ["boleto", "interpretar", "--referencia", "x", "1"], "data inválida"),
+        ("en", ["boleto", "parse", "--reference", "x", "1"], "invalid date"),
+        (
+            "pt",
+            ["boleto", "validar", "--referencia", "2026-12-18", "1"],
+            "--referencia",
+        ),
+        ("en", ["boleto", "validate", "--reference", "2026-12-18", "1"], "--reference"),
+        ("pt", ["cpf", "validar", "--json", "1"], "--json só vale em 'achar' e"),
+        ("en", ["cpf", "validate", "--json", "1"], "--json only applies to"),
+        ("pt", ["cpf", "validar", "--arquivo", "x"], "--arquivo só vale em"),
+        ("en", ["cpf", "validate", "--file", "x"], "--file only applies to"),
+        ("pt", ["cpf", "interpretar", "1"], "cpf usa os comandos"),
+        ("en", ["pix_copia_e_cola", "format", "1"], "uses only the command validate"),
+    ],
+)
+def test_boleto_and_pix_usage_messages(lang, argv, message, capsys):
+    with pytest.raises(SystemExit) as info:
+        _cli.main(["--lang", lang, *argv])
+    assert info.value.code == 2
+    err = capsys.readouterr().err
+    assert message in err and "None" not in err
+
+
+@pytest.mark.parametrize(
+    ("lang", "reason"),
+    [("pt", "Boleto deve ter 44"), ("en", "wrong length")],
+)
+def test_boleto_parse_invalid_reason_in_both_languages(lang, reason, capsys):
+    argv = ["--lang", lang, "boleto", "interpretar", "123"]
+    code, _, err = run(argv, capsys)
+    prefix = "valor 1: " if lang == "pt" else "value 1: "
+    assert code == 1 and err.startswith(prefix) and reason in err

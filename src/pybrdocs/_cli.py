@@ -20,6 +20,10 @@ Máscara e extração (ADR 0035): ``pybrdocs mascara mascarar <valores>`` escond
 parte de CPF e CNPJ; ``pybrdocs extrair achar [texto]`` acha CPF, CNPJ e CEP num
 texto (argumentos, ``--arquivo`` ou entrada padrão), com ``--json`` e
 ``--mascara`` opcionais. ``achar`` sai com 1 se não achar nada.
+
+Boleto e Pix (ADR 0038): ``pybrdocs boleto interpretar [--referencia DATA]`` lê
+banco, moeda, valor e vencimento (``--json`` opcional) e ``pybrdocs
+pix_copia_e_cola validar`` confere o Pix copia e cola (até 512 caracteres).
 """
 
 from __future__ import annotations
@@ -62,7 +66,11 @@ _IE = "inscricao_estadual"
 _DU = "dias_uteis"  # grupo de comandos próprio, fora de _DOCUMENTS (ADR 0029)
 _MASK = "mascara"  # grupo de comandos próprio, fora de _DOCUMENTS (ADR 0035)
 _FIND = "extrair"  # idem
+_PIX = "pix_copia_e_cola"  # não é documento (ADR 0037); só validar (ADR 0038)
+_BOLETO = "boleto"
 _COMMANDS = ("validar", "formatar", "gerar")
+_PARSE = "interpretar"  # só no boleto (ADR 0038)
+_PIX_COMMANDS = ("validar",)
 _DU_COMMANDS = ("verificar", "proximo", "somar", "contar")
 _MASK_COMMANDS = ("mascarar",)
 _FIND_COMMANDS = ("achar",)
@@ -77,6 +85,7 @@ _COMMAND_ALIASES = {
     "count": "contar",
     "mask": "mascarar",
     "find": "achar",
+    "parse": "interpretar",
 }
 _LANGS = ("pt", "en")
 _DEFAULT_LANG = "pt"
@@ -109,20 +118,23 @@ _TEXT: dict[str, dict[str, str]] = {
             "  pybrdocs dias_uteis somar --dias 5 --uf SP 2026-04-02\n"
             "  pybrdocs mascara mascarar 158.813.998-03\n"
             "  pybrdocs extrair achar --json --arquivo observacoes.txt\n"
+            "  pybrdocs boleto interpretar --referencia 2026-12-18 --json <linha>\n"
+            "  pybrdocs pix_copia_e_cola validar '<codigo>'\n"
             "  cat cpfs.txt | pybrdocs cpf validar"
         ),
         "document_metavar": "documento",
         "document_help": (
             "um de: {documents}. inscricao_estadual exige --uf. dias_uteis é um "
             "grupo de comandos próprio: verificar, proximo, somar e contar. mascara "
-            "(mascarar) e extrair (achar) também são grupos próprios."
+            "(mascarar) e extrair (achar) também são grupos próprios. "
+            "pix_copia_e_cola só tem o comando validar."
         ),
         "command_metavar": "",
         "command_help": (
             "validar (saída 1 se algum for inválido), formatar ou gerar; em "
             "dias_uteis: verificar (saída 1 se algum não for dia útil), proximo, "
             "somar ou contar; em mascara: mascarar; em extrair: achar (saída 1 se "
-            "não achar nada)."
+            "não achar nada); em boleto, também interpretar."
         ),
         "values_metavar": "valores",
         "values_help": (
@@ -136,7 +148,15 @@ _TEXT: dict[str, dict[str, str]] = {
             "gerar: devolve o número com máscara; achar: mostra CPF e CNPJ "
             "mascarados (ADR 0033)."
         ),
-        "json_help": "só para achar: escreve uma lista JSON (kind, value, start, end).",
+        "json_help": (
+            "achar: escreve uma lista JSON (kind, value, start, end); "
+            "interpretar: um objeto JSON por linha (bank, currency, amount, "
+            "due_date)."
+        ),
+        "reference_help": (
+            "só para interpretar: data de referência AAAA-MM-DD, que escolhe o "
+            "ciclo do fator de vencimento (padrão: hoje)."
+        ),
         "file_help": (
             "só para achar: lê o texto deste arquivo (UTF-8; '-' é a entrada "
             "padrão). Sem texto nos argumentos nem --arquivo, lê a entrada padrão."
@@ -174,7 +194,10 @@ _TEXT: dict[str, dict[str, str]] = {
         "quiet_only": "--silencioso só vale em 'validar', 'verificar' e 'achar'.",
         "mask_commands": "mascara usa só o comando mascarar.",
         "find_commands": "extrair usa só o comando achar.",
-        "find_only": "--json e --arquivo só valem em 'achar'.",
+        "find_only": "--arquivo só vale em 'achar'.",
+        "json_only": "--json só vale em 'achar' e 'interpretar'.",
+        "reference_only": "--referencia só vale em 'interpretar'.",
+        "pix_commands": "pix_copia_e_cola usa só o comando validar.",
         "find_source": "use o texto nos argumentos ou --arquivo, não os dois.",
         "text_too_long": "texto longo demais: no máximo {max} caracteres.",
         "file_error": "não foi possível ler o arquivo.",
@@ -215,6 +238,8 @@ _TEXT: dict[str, dict[str, str]] = {
             "  pybrdocs --lang en dias_uteis add --days 5 --uf SP 2026-04-02\n"
             "  pybrdocs --lang en mascara mask 158.813.998-03\n"
             "  pybrdocs --lang en extrair find --json --file notes.txt\n"
+            "  pybrdocs --lang en boleto parse --reference 2026-12-18 --json <line>\n"
+            "  pybrdocs --lang en pix_copia_e_cola validate '<code>'\n"
             "  cat cpfs.txt | PYBRDOCS_LANG=en pybrdocs cpf validate"
         ),
         "document_metavar": "document",
@@ -222,7 +247,8 @@ _TEXT: dict[str, dict[str, str]] = {
             "one of: {documents}. inscricao_estadual requires --uf. dias_uteis "
             "(business days) is a command group of its own: check, next, add "
             "and count. mascara (mask: hides part of a CPF or CNPJ) and extrair "
-            "(find: finds documents in free text) are groups of their own."
+            "(find: finds documents in free text) are groups of their own. "
+            "pix_copia_e_cola (Pix copy and paste) only has the command validate."
         ),
         "command_metavar": "command",
         "command_help": (
@@ -230,7 +256,8 @@ _TEXT: dict[str, dict[str, str]] = {
             "dias_uteis: check (exit 1 if any is not a business day), next, add "
             "or count. Also the Portuguese names (validar, formatar, gerar, "
             "verificar, proximo, somar, contar, mascarar, achar); in mascara: "
-            "mask; in extrair: find (exit 1 if nothing is found)."
+            "mask; in extrair: find (exit 1 if nothing is found); in boleto, also "
+            "parse (Portuguese: interpretar)."
         ),
         "values_metavar": "values",
         "values_help": (
@@ -242,7 +269,14 @@ _TEXT: dict[str, dict[str, str]] = {
             "generate: return the number with its mask; find: show CPF and "
             "CNPJ masked (ADR 0033)."
         ),
-        "json_help": "find only: print a JSON list (kind, value, start, end).",
+        "json_help": (
+            "find: print a JSON list (kind, value, start, end); parse: one JSON "
+            "object per line (bank, currency, amount, due_date)."
+        ),
+        "reference_help": (
+            "parse only: reference date YYYY-MM-DD, which picks the cycle of the "
+            "due-date factor (default: today)."
+        ),
         "file_help": (
             "find only: read the text from this file (UTF-8; '-' is standard "
             "input). With no text in the arguments and no --file, reads "
@@ -281,7 +315,10 @@ _TEXT: dict[str, dict[str, str]] = {
         "quiet_only": "--quiet only applies to 'validate', 'check' and 'find'.",
         "mask_commands": "mascara uses only the command mask.",
         "find_commands": "extrair uses only the command find.",
-        "find_only": "--json and --file only apply to 'find'.",
+        "find_only": "--file only applies to 'find'.",
+        "json_only": "--json only applies to 'find' and 'parse'.",
+        "reference_only": "--reference only applies to 'parse'.",
+        "pix_commands": "pix_copia_e_cola uses only the command validate.",
         "find_source": "use the text in the arguments or --file, not both.",
         "text_too_long": "text too long: at most {max} characters.",
         "file_error": "could not read the file.",
@@ -418,16 +455,16 @@ def _build_parser(lang: str) -> _Parser:
     parser.add_argument(
         "documento",
         type=lambda value: value.lower().replace("-", "_"),
-        choices=(*_DOCUMENTS, _IE, _DU, _MASK, _FIND),
+        choices=(*_DOCUMENTS, _IE, _DU, _MASK, _FIND, _PIX),
         metavar=text["document_metavar"],
         help=text["document_help"].format(
-            documents=", ".join((*_DOCUMENTS, _IE, _DU, _MASK, _FIND))
+            documents=", ".join((*_DOCUMENTS, _IE, _DU, _MASK, _FIND, _PIX))
         ),
     )
     parser.add_argument(
         "comando",
         type=_command,
-        choices=(*_COMMANDS, *_DU_COMMANDS, *_MASK_COMMANDS, *_FIND_COMMANDS),
+        choices=(*_COMMANDS, _PARSE, *_DU_COMMANDS, *_MASK_COMMANDS, *_FIND_COMMANDS),
         metavar=text["command_metavar"] or None,
         help=text["command_help"],
     )
@@ -464,6 +501,12 @@ def _build_parser(lang: str) -> _Parser:
     )
     parser.add_argument("--json", action="store_true", help=text["json_help"])
     parser.add_argument("--arquivo", "--file", metavar="ARQ", help=text["file_help"])
+    parser.add_argument(
+        "--referencia",
+        "--reference",
+        metavar="DATA",
+        help=text["reference_help"],
+    )
     parser.add_argument("--uf", "--state", metavar="UF", help=text["uf_help"])
     parser.add_argument("--dias", "--days", type=int, help=text["days_help"])
     parser.add_argument(
@@ -477,17 +520,18 @@ def _build_parser(lang: str) -> _Parser:
     return parser
 
 
-def _read_lines(stream: TextIO) -> Iterator[str]:
+def _read_lines(stream: TextIO, max_length: int = MAX_INPUT_LENGTH) -> Iterator[str]:
     """Lê o ``stream`` linha a linha, sem guardar linhas gigantes.
 
-    Linha mais longa que ``MAX_INPUT_LENGTH`` vira uma entrada longa demais
-    (que a validação recusa) e o resto dela é descartado (ADR 0008).
+    Linha mais longa que ``max_length`` (64, ou 512 no Pix copia e cola) vira
+    uma entrada longa demais (que a validação recusa) e o resto dela é
+    descartado (ADR 0008 e 0038).
 
     Note:
         Tempo O(t) e espaço O(1), com t = tamanho total lido; cada pedaço
-        tem no máximo ``MAX_INPUT_LENGTH + 3`` caracteres.
+        tem no máximo ``max_length + 3`` caracteres.
     """
-    limit = MAX_INPUT_LENGTH + 3  # 64 + "\r\n" + 1 para detectar o excesso
+    limit = max_length + 3  # o limite + "\r\n" + 1 para detectar o excesso
     while True:
         chunk = stream.readline(limit)
         if not chunk:
@@ -497,19 +541,19 @@ def _read_lines(stream: TextIO) -> Iterator[str]:
                 rest = stream.readline(limit)
                 if not rest or rest.endswith("\n"):
                     break
-            yield "x" * (MAX_INPUT_LENGTH + 1)
+            yield "x" * (max_length + 1)
         else:
             yield chunk.rstrip("\r\n")
 
 
-def _inputs(values: Sequence[str]) -> Iterator[str]:
+def _inputs(values: Sequence[str], max_length: int = MAX_INPUT_LENGTH) -> Iterator[str]:
     """Devolve os valores dos argumentos, ou as linhas da entrada padrão.
 
     Note:
         Tempo O(t) e espaço O(1) além dos argumentos; ver ``_read_lines``.
     """
     if not values or list(values) == ["-"]:
-        return _read_lines(sys.stdin)
+        return _read_lines(sys.stdin, max_length)
     return iter(values)
 
 
@@ -520,6 +564,7 @@ def _validate_all(
     quiet: bool,
     lang: str,
     options: dict[str, str],
+    max_length: int = MAX_INPUT_LENGTH,
 ) -> int:
     """Valida cada valor; escreve "válido" ou "inválido: motivo" por linha.
 
@@ -531,7 +576,7 @@ def _validate_all(
     """
     text = _TEXT[lang]
     status = 0
-    for value in _inputs(values):
+    for value in _inputs(values, max_length):
         try:
             module.validate(value, **options)
         except ValidationError as erro:
@@ -630,11 +675,13 @@ class _DateError(Exception):
         self.key = key
 
 
-def _parse_date(value: str) -> date:
+def _parse_date(value: str, *, holiday_years: bool = True) -> date:
     """Lê uma data estrita ``AAAA-MM-DD`` (só dígitos ASCII e dois hífens).
 
     Não usa ``date.fromisoformat``, que aceita outras formas conforme a versão
-    do Python. Os anos aceitos são os de ``pybrdocs.feriados`` (2003 a 9999).
+    do Python. Os anos aceitos são os de ``pybrdocs.feriados`` (2003 a 9999),
+    ou todos os de 1 a 9999 com ``holiday_years=False`` (a data de referência
+    do boleto, ADR 0038).
 
     Note:
         Tempo e espaço O(1): a entrada tem 10 caracteres ou é recusada na hora.
@@ -655,7 +702,7 @@ def _parse_date(value: str) -> date:
     ):
         raise _DateError("bad_date")
     year = int(value[:4])
-    if not FIRST_YEAR <= year <= LAST_YEAR:
+    if holiday_years and not FIRST_YEAR <= year <= LAST_YEAR:
         raise _DateError("year_range")
     try:
         return date(year, int(value[5:7]), int(value[8:]))
@@ -885,6 +932,59 @@ def _find_all(args: argparse.Namespace, *, lang: str) -> int:
     return 0 if found else 1
 
 
+def _parse_boleto(parser: _Parser, args: argparse.Namespace) -> int:
+    """Lê banco, moeda, valor e vencimento de cada boleto (ADR 0038).
+
+    Saída: uma linha por boleto, ``banco<TAB>moeda<TAB>valor<TAB>vencimento``
+    (valor como ``160.00`` e vencimento ``AAAA-MM-DD``; campo vazio se o boleto
+    não traz o dado), ou um objeto JSON por linha com ``--json`` (``bank``,
+    ``currency``, ``amount`` em texto, ``due_date``; ``null`` se não houver).
+    ``--referencia`` escolhe o ciclo do fator de vencimento; sem ela vale a
+    data de hoje, lida aqui na borda (a biblioteca não lê o relógio, ADR 0036).
+    Boleto recusado vai para o stderr como "valor N: motivo", sem repetir o
+    valor (ADR 0006), e a saída é 1.
+
+    Note:
+        Tempo O(k) e espaço O(1), k = quantidade de valores; cada ``parse`` é
+        O(1) (ADR 0008 e 0036).
+    """
+    from . import boleto
+
+    lang = parser.lang
+    text = _TEXT[lang]
+    if args.referencia is None:
+        reference = date.today()
+    else:
+        try:
+            reference = _parse_date(args.referencia, holiday_years=False)
+        except _DateError as erro:
+            parser.error(_date_problem(erro.key, lang))
+    status = 0
+    for number, value in enumerate(_inputs(args.valores), start=1):
+        try:
+            info = boleto.parse(value, reference=reference)
+        except ValidationError as erro:
+            status = 1
+            message = text["bad_value"].format(
+                number=number, reason=_reason(erro, lang)
+            )
+            print(message, file=sys.stderr)
+            continue
+        amount = None if info.amount is None else str(info.amount)
+        due = None if info.due_date is None else info.due_date.isoformat()
+        if args.json:
+            row = {
+                "bank": info.bank,
+                "currency": info.currency,
+                "amount": amount,
+                "due_date": due,
+            }
+            print(json.dumps(row, ensure_ascii=False))
+        else:
+            print("\t".join((info.bank, info.currency, amount or "", due or "")))
+    return status
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Executa a linha de comando e devolve o código de saída.
 
@@ -918,11 +1018,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         _DU: (_DU_COMMANDS, "du_commands"),
         _MASK: (_MASK_COMMANDS, "mask_commands"),
         _FIND: (_FIND_COMMANDS, "find_commands"),
+        _PIX: (_PIX_COMMANDS, "pix_commands"),
+        _BOLETO: ((*_COMMANDS, _PARSE), "doc_commands"),
     }.get(name, (_COMMANDS, "doc_commands"))
     if command not in commands:
         parser.error(text[key].format(name=name))
-    if (args.json or args.arquivo is not None) and command != "achar":
+    if args.arquivo is not None and command != "achar":
         parser.error(text["find_only"])
+    if args.json and command not in {"achar", _PARSE}:
+        parser.error(text["json_only"])
+    if args.referencia is not None and command != _PARSE:
+        parser.error(text["reference_only"])
     if args.arquivo is not None and args.valores:
         parser.error(text["find_source"])
     options = _uf_options(parser, name, args.uf)
@@ -943,6 +1049,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error(text["generate_only"])
     if args.silencioso and command not in {"validar", "verificar", "achar"}:
         parser.error(text["quiet_only"])
+    if command == _PARSE:
+        return _parse_boleto(parser, args)
     if name == _MASK:
         return _mask_all(args.valores, lang=lang)
     if name == _FIND:
@@ -951,7 +1059,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _run_dias(parser, command, args, options)
     module = cast(_Module, importlib.import_module(f"pybrdocs.{name}"))
     if command == "validar":
+        # O Pix copia e cola tem limite próprio de entrada (ADR 0037 e 0038).
+        limit = MAX_INPUT_LENGTH
+        if name == _PIX:
+            from .pix_copia_e_cola import MAX_PAYLOAD_LENGTH
+
+            limit = MAX_PAYLOAD_LENGTH
         return _validate_all(
-            module, args.valores, quiet=args.silencioso, lang=lang, options=options
+            module,
+            args.valores,
+            quiet=args.silencioso,
+            lang=lang,
+            options=options,
+            max_length=limit,
         )
     return _format_all(module, args.valores, lang=lang, options=options)

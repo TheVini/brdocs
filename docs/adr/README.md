@@ -43,4 +43,5 @@ Modelo: copie [`0000-modelo.md`](https://github.com/TheVini/pybrdocs/blob/main/d
 | [0035](0035-cli-mascara-e-extrair.md) | Linha de comando: `mascara mascarar` e `extrair achar` | Aceito |
 | [0036](0036-boleto-valor-e-vencimento.md) | Boleto: ler banco, moeda, valor e vencimento com `parse` | Aceito |
 | [0037](0037-pix-copia-e-cola.md) | Pix copia e cola: conferir formato e CRC16 num módulo fora do contrato | Aceito |
+| [0038](0038-cli-boleto-e-pix.md) | Linha de comando: `boleto interpretar` e `pix_copia_e_cola validar` | Aceito |
 | [0039](0039-boleto-de-arrecadacao.md) | Boleto de arrecadação num módulo próprio | Aceito |
