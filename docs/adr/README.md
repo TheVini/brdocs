@@ -40,3 +40,4 @@ Modelo: copie [`0000-modelo.md`](https://github.com/TheVini/pybrdocs/blob/main/d
 | [0032](0032-sbom-no-ci.md) | SBOM CycloneDX gerado no CI de publicação, fora do pacote | Aceito |
 | [0033](0033-mascaramento-de-documentos.md) | Mascaramento de CPF e CNPJ em módulo próprio | Aceito |
 | [0034](0034-extracao-de-texto-livre.md) | Extração de CPF, CNPJ e CEP de texto livre, com limite de texto próprio | Aceito |
+| [0035](0035-cli-mascara-e-extrair.md) | Linha de comando: `mascara mascarar` e `extrair achar` | Aceito |

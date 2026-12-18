@@ -5,6 +5,7 @@ exemplo oficial da Receita (LGPD): nenhum dado pessoal real.
 """
 
 import io
+import json
 import random
 import subprocess
 import sys
@@ -867,3 +868,203 @@ def test_other_documents_do_not_load_holidays_or_business_days():
         check=False,
     )
     assert result.stdout.strip().endswith("[]")
+
+
+# --- mascara mascarar e extrair achar (ADR 0035) ---------------------------
+
+TEXT_WITH_DOCS = f"CPF {VALID_CPF}, CNPJ {VALID_CNPJ} e CEP 01001-000."
+
+
+def _cpf_masked(value):
+    digits = "".join(ch for ch in value if ch.isdigit())
+    return f"***.{digits[3:6]}.{digits[6:9]}-**"
+
+
+def test_mask_command_masks_cpf_and_cnpj(capsys):
+    code, out, err = run(["mascara", "mascarar", VALID_CPF, VALID_CNPJ], capsys)
+    assert (code, err) == (0, "")
+    assert out.splitlines() == [_cpf_masked(VALID_CPF), "**.***.345/01DE-**"]
+
+
+def test_mask_command_english_alias_and_group(capsys):
+    code, out, _ = run(["--lang", "en", "mascara", "mask", VALID_CPF], capsys)
+    assert (code, out) == (0, _cpf_masked(VALID_CPF) + "\n")
+
+
+def test_mask_command_reads_stdin(capsys, monkeypatch):
+    code, out, _ = run(["mascara", "mascarar"], capsys, f"{VALID_CPF}\n", monkeypatch)
+    assert (code, out) == (0, _cpf_masked(VALID_CPF) + "\n")
+
+
+@pytest.mark.parametrize(
+    ("lang", "reason"), [("pt", "11 dígitos"), ("en", "wrong length")]
+)
+def test_mask_command_refused_value_exits_1_without_echo(lang, reason, capsys):
+    bad = "98765"
+    code, out, err = run(["--lang", lang, "mascara", "mascarar", bad], capsys)
+    assert (code, out) == (1, "")
+    assert err.startswith(("valor 1: ", "value 1: ")) and reason in err
+    assert bad not in err
+
+
+def test_mask_command_refuses_already_masked_value(capsys):
+    code, out, err = run(["mascara", "mascarar", "***.813.998-**"], capsys)
+    assert (code, out) == (1, "")
+    assert "813" not in err
+
+
+def test_find_command_plain_output(capsys):
+    code, out, err = run(["extrair", "achar", TEXT_WITH_DOCS], capsys)
+    assert (code, err) == (0, "")
+    rows = [line.split("\t") for line in out.splitlines()]
+    assert [r[0] for r in rows] == ["cpf", "cnpj", "cep"]
+    assert rows[0][1] == VALID_CPF
+    start, end = int(rows[0][2]), int(rows[0][3])
+    assert TEXT_WITH_DOCS[start:end] == VALID_CPF
+
+
+def test_find_command_joins_arguments_with_a_space(capsys):
+    code, out, _ = run(["extrair", "find", "CEP", "01001-000"], capsys)
+    assert code == 0
+    assert out == "cep\t01001-000\t4\t13\n"
+
+
+def test_find_command_json(capsys):
+    code, out, _ = run(
+        ["--lang", "en", "extrair", "find", "--json", TEXT_WITH_DOCS], capsys
+    )
+    assert code == 0
+    data = json.loads(out)
+    assert [item["kind"] for item in data] == ["cpf", "cnpj", "cep"]
+    assert set(data[0]) == {"kind", "value", "start", "end"}
+    assert TEXT_WITH_DOCS[data[1]["start"] : data[1]["end"]] == data[1]["value"]
+
+
+def test_find_command_mask_hides_cpf_and_cnpj_but_not_cep(capsys):
+    code, out, _ = run(
+        ["extrair", "achar", "--mascara", "--json", TEXT_WITH_DOCS], capsys
+    )
+    assert code == 0
+    values = [item["value"] for item in json.loads(out)]
+    assert values == [_cpf_masked(VALID_CPF), "**.***.345/01DE-**", "01001-000"]
+    assert VALID_CPF not in out
+
+
+def test_find_command_nothing_found_exits_1(capsys):
+    assert run(["extrair", "achar", "sem documentos"], capsys) == (1, "", "")
+    code, out, _ = run(["extrair", "achar", "--json", "nada"], capsys)
+    assert (code, out) == (1, "[]\n")
+
+
+def test_find_command_quiet(capsys):
+    assert run(["extrair", "achar", "-q", TEXT_WITH_DOCS], capsys) == (0, "", "")
+    assert run(["extrair", "achar", "-q", "nada"], capsys) == (1, "", "")
+
+
+def test_find_command_reads_stdin_with_and_without_dash(capsys, monkeypatch):
+    for argv in (["extrair", "achar"], ["extrair", "achar", "-"]):
+        code, out, _ = run(argv, capsys, TEXT_WITH_DOCS + "\n", monkeypatch)
+        assert code == 0
+        assert out.count("\n") == 3
+
+
+def test_find_command_reads_file(capsys, tmp_path):
+    path = tmp_path / "obs.txt"
+    path.write_text(f"linha 1\nCPF {VALID_CPF}\n", encoding="utf-8")
+    code, out, _ = run(["extrair", "achar", "--file", str(path)], capsys)
+    assert code == 0
+    assert out.startswith(f"cpf\t{VALID_CPF}\t12\t")
+
+
+def test_find_command_file_dash_means_stdin(capsys, monkeypatch):
+    code, out, _ = run(
+        ["extrair", "achar", "--arquivo", "-"], capsys, TEXT_WITH_DOCS, monkeypatch
+    )
+    assert code == 0 and out.count("\n") == 3
+
+
+def test_find_command_unreadable_file_exits_2_without_the_path(capsys, tmp_path):
+    missing = tmp_path / "segredo-nao-existe.txt"
+    code, out, err = run(["extrair", "achar", "--arquivo", str(missing)], capsys)
+    assert (code, out) == (2, "")
+    assert err == "não foi possível ler o arquivo.\n"
+    code, out, err = run(
+        ["--lang", "en", "extrair", "find", "--file", str(missing)], capsys
+    )
+    assert (code, out, err) == (2, "", "could not read the file.\n")
+
+
+@pytest.mark.parametrize("lang", ["pt", "en"])
+def test_find_command_text_too_long_exits_2(lang, capsys, tmp_path):
+    from pybrdocs.extrair import MAX_TEXT_LENGTH
+
+    path = tmp_path / "grande.txt"
+    path.write_text("a" * (MAX_TEXT_LENGTH + 1), encoding="utf-8")
+    code, out, err = run(
+        ["--lang", lang, "extrair", "achar", "--arquivo", str(path)], capsys
+    )
+    assert (code, out) == (2, "")
+    assert str(MAX_TEXT_LENGTH) in err
+
+
+def test_find_command_text_at_the_limit_is_accepted(capsys, tmp_path):
+    from pybrdocs.extrair import MAX_TEXT_LENGTH
+
+    path = tmp_path / "limite.txt"
+    path.write_text(
+        "a" * (MAX_TEXT_LENGTH - len(VALID_CPF) - 1) + " " + VALID_CPF, encoding="utf-8"
+    )
+    assert len(path.read_text(encoding="utf-8")) == MAX_TEXT_LENGTH
+    code, out, _ = run(["extrair", "achar", "--arquivo", str(path)], capsys)
+    assert code == 0 and VALID_CPF in out
+
+
+def test_find_command_invalid_utf8_file_does_not_crash(capsys, tmp_path):
+    path = tmp_path / "bin.txt"
+    path.write_bytes(b"\xff\xfe " + VALID_CPF.encode() + b" \xff")
+    code, out, _ = run(["extrair", "achar", "--arquivo", str(path)], capsys)
+    assert code == 0 and VALID_CPF in out
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["mascara", "validar", "1"],
+        ["extrair", "validar", "1"],
+        ["cpf", "mascarar", "1"],
+        ["cpf", "achar", "1"],
+        ["extrair", "achar", "--arquivo", "x", "texto"],
+        ["cpf", "validar", "--json", "1"],
+        ["cpf", "validar", "--arquivo", "x"],
+        ["mascara", "mascarar", "--mascara", "1"],
+        ["mascara", "mascarar", "-q", "1"],
+        ["extrair", "achar", "--semente", "1", "x"],
+        ["extrair", "achar", "--uf", "SP", "x"],
+    ],
+)
+def test_new_groups_misuse_exits_2(argv, capsys):
+    with pytest.raises(SystemExit) as info:
+        _cli.main(argv)
+    assert info.value.code == 2
+    capsys.readouterr()
+
+
+def test_new_groups_appear_in_help_in_both_languages(capsys):
+    for lang, word in (("pt", "mascarar"), ("en", "mask")):
+        with pytest.raises(SystemExit):
+            _cli.main(["--lang", lang, "--help"])
+        out = capsys.readouterr().out
+        assert word in out and "extrair" in out and "--json" in out
+
+
+def test_stdin_for_find_is_read_once_not_per_line(capsys, monkeypatch):
+    text = f"{VALID_CPF}\n{VALID_CPF}\n"
+    code, out, _ = run(["extrair", "achar"], capsys, text, monkeypatch)
+    assert code == 0 and out.count("cpf\t") == 2
+
+
+def test_find_command_file_is_read_as_utf8(capsys, tmp_path):
+    path = tmp_path / "acentos.txt"
+    path.write_bytes(f"ação: {VALID_CPF}".encode())
+    code, out, _ = run(["extrair", "achar", "--arquivo", str(path)], capsys)
+    assert (code, out) == (0, f"cpf\t{VALID_CPF}\t6\t17\n")

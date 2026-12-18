@@ -248,6 +248,22 @@ pybrdocs dias_uteis somar --dias 5 --uf SP 2026-04-02   # 2026-04-10
 pybrdocs dias_uteis contar --facultativos 2026-02-01 2026-03-01   # 18
 ```
 
+Máscara e extração: `pybrdocs mascara mascarar <valores>` esconde parte de CPF
+e CNPJ (`pybrdocs.mascara.mask`) e `pybrdocs extrair achar [texto]` acha CPF,
+CNPJ e CEP num texto (`pybrdocs.extrair.find`). O texto vem dos argumentos, de
+`--arquivo ARQ` (UTF-8) ou da entrada padrão (até 1.000.000 de caracteres). A
+saída é `tipo`, `valor`, `início` e `fim` separados por tabulação, ou uma lista
+JSON com `--json`; `--mascara` mascara CPF e CNPJ achados. `achar` sai com **1**
+se não achar nada (como o `grep`) e com **2** se o texto for longo demais ou o
+arquivo não puder ser lido. Os achados são dado pessoal: a CLI só os escreve na
+saída, e o cuidado com eles é de quem chama.
+
+```bash
+pybrdocs mascara mascarar 158.813.998-03            # ***.813.998-**
+pybrdocs extrair achar --mascara --json --arquivo observacoes.txt
+echo "CEP 01001-000" | pybrdocs extrair achar       # cep<TAB>01001-000<TAB>4<TAB>13
+```
+
 Idioma: o padrão é o português. `--lang en` (ou `PYBRDOCS_LANG=en`; a opção vence a
 variável) troca a ajuda e as mensagens para inglês, e o sistema nunca escolhe
 por você. Em inglês valem também `validate`, `format` e `generate` e as opções
@@ -284,6 +300,14 @@ The `dias_uteis` group (business days) takes ISO dates: `check` (also
 (-10000 to 10000) and `count START END`, with `--uf` and `--optional-days`
 (Carnival and Corpus Christi). An invalid date, or one outside 2003 to 9999, is
 incorrect usage (exit 2). See [ADR 0029](docs/adr/0029-cli-dias-uteis.md).
+
+The `mascara` group (`mask`, also `mascarar`) hides part of a CPF or CNPJ, and the
+`extrair` group (`find`, also `achar`) finds CPF, CNPJ and CEP in free text taken
+from the arguments, `--file` or standard input (up to 1,000,000 characters). The
+output is tab-separated `kind`, `value`, `start`, `end`, or a JSON list with
+`--json`; `--mask` masks the CPF and CNPJ found. `find` exits 1 when nothing is
+found (like `grep`) and 2 when the text is too long or the file cannot be read.
+See [ADR 0035](docs/adr/0035-cli-mascara-e-extrair.md).
 
 Exit codes: **0** all good, **1** some value invalid, **2** incorrect usage
 (same in both languages). The output never echoes the input value (privacy). In
