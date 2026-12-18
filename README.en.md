@@ -389,7 +389,7 @@ installed package. Validating a CPF takes about 4 µs. Details in
 `pybrdocs` follows [Semantic Versioning](https://semver.org/). No function
 disappears or changes behavior without first emitting a `DeprecationWarning` for
 a period, saying what to use instead. While the version is `0.x`, pin the minor
-(`pybrdocs>=0.5,<0.6`). The full rules are in
+(`pybrdocs>=0.6,<0.7`). The full rules are in
 [`VERSIONAMENTO.md`](VERSIONAMENTO.md), and what changed in each version, in
 [`CHANGELOG.md`](CHANGELOG.md) (both in Portuguese).
 
