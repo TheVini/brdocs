@@ -271,3 +271,163 @@ def test_built_codes_are_valid_and_a_wrong_crc_is_not(name, city, cents):
 @given(st.text(max_size=600))
 def test_never_raises_on_arbitrary_text(text):
     assert isinstance(is_valid(text), bool)
+
+
+# --- Rodada de mutação (mutmut) em pix_copia_e_cola -------------------------
+
+PIX_ACCOUNT = tlv("00", "br.gov.bcb.pix") + tlv("01", KEY)
+
+
+def test_pix_account_range_is_26_to_51_inclusive():
+    # 26 e 51 são as pontas da faixa; 25 e 80 ficam de fora.
+    assert is_valid(build(f26=PIX_ACCOUNT))
+    assert is_valid(build(drop="26", f51=PIX_ACCOUNT))
+    for outside in ("f25", "f80"):
+        code = build(drop="26", **{outside: PIX_ACCOUNT})
+        with pytest.raises(InvalidFormat, match="GUI"):
+            validate(code)
+
+
+def test_boundary_values_are_accepted():
+    assert is_valid(build(f54="1234567890.12"))  # 13 caracteres
+    assert is_valid(build(f59="a" * 25))
+    assert is_valid(build(f60="a" * 15))
+    assert is_valid(build(f62=tlv("05", "a" * 25)))
+
+
+def test_field_00_must_come_first():
+    # Campo 00 com valor 01, mas depois dos outros: o código não começa com
+    # 000201 e deve ser recusado, mesmo com o CRC certo.
+    body = build()[6:-8] + "000201" + "6304"
+    code = body + crc(body)
+    assert not is_valid(code)
+    with pytest.raises(InvalidFormat, match="000201"):
+        validate(code)
+
+
+def test_outer_length_check_allows_64_extra_whitespace_characters():
+    padded = STATIC + " " * (MAX_PAYLOAD_LENGTH + 64 - len(STATIC))
+    assert len(padded) == MAX_PAYLOAD_LENGTH + 64
+    assert validate(padded) == STATIC
+    with pytest.raises(InvalidLength):
+        validate(padded + " ")
+
+
+@pytest.mark.parametrize("suffix", ["\x0b", "\x0c", "\x85", "\u00a0"])
+def test_only_space_tab_cr_lf_are_stripped(suffix):
+    assert not is_valid(STATIC + suffix)
+    assert not is_valid(suffix + STATIC)
+
+
+def test_only_whitespace_is_stripped_not_other_characters():
+    assert not is_valid("X" + STATIC)
+    assert not is_valid(STATIC + "X")
+
+
+def test_type_error_message_names_the_type():
+    with pytest.raises(TypeError) as error:
+        validate(123)  # type: ignore[arg-type]
+    assert str(error.value) == "Pix copia e cola deve ser str, mas recebeu int."
+    with pytest.raises(TypeError) as error:
+        validate(None)  # type: ignore[arg-type]
+    assert str(error.value) == "Pix copia e cola deve ser str, mas recebeu NoneType."
+
+
+_PREFIX = "Pix copia e cola inválido: "
+_PIX_ONLY_URL_AND_KEY = tlv("00", "br.gov.bcb.pix") + tlv("01", "a") + tlv("25", "b")
+
+
+@pytest.mark.parametrize(
+    ("code", "message"),
+    [
+        ("ab" + STATIC, _PREFIX + "campo mal formado em código."),
+        (
+            build(f26="0014br.gov.bcb.pixzz"),
+            _PREFIX + "campo mal formado em campo 26.",
+        ),
+        (build(f62="zz"), _PREFIX + "campo mal formado em campo 62."),
+        (STATIC.replace("5204", "52xx"), _PREFIX + "campo mal formado em código."),
+        (
+            "00990",
+            _PREFIX + "tamanho do campo 00 (código) passa do fim do código.",
+        ),
+        (
+            build(f62=tlv("05", "***") + tlv("05", "***")),
+            _PREFIX + "campo 05 repetido (campo 62).",
+        ),
+        ("a\nb", _PREFIX + "só caracteres ASCII imprimíveis."),
+        (build(f00="02"), _PREFIX + "o código deve começar com 000201."),
+        (build(f01="13"), _PREFIX + "o campo 01 deve ser 11 ou 12."),
+        (
+            build(drop="26"),
+            _PREFIX + "falta o campo 26 a 51 com o GUI br.gov.bcb.pix.",
+        ),
+        (
+            build(f26=tlv("00", "br.gov.bcb.pix")),
+            _PREFIX + "o campo do Pix deve ter a chave (01) ou a URL (25), e só um "
+            "deles.",
+        ),
+        (
+            build(f26=_PIX_ONLY_URL_AND_KEY),
+            _PREFIX + "o campo do Pix deve ter a chave (01) ou a URL (25), e só um "
+            "deles.",
+        ),
+        (
+            build(f26=tlv("00", "br.gov.bcb.pix") + tlv("01", "")),
+            _PREFIX + "chave ou URL vazia.",
+        ),
+        (
+            build(f26=tlv("00", "br.gov.bcb.pix") + tlv("25", "")),
+            _PREFIX + "chave ou URL vazia.",
+        ),
+        (build(f52="12"), _PREFIX + "o campo 52 deve ter 4 dígitos."),
+        (build(drop="52"), _PREFIX + "o campo 52 deve ter 4 dígitos."),
+        (build(f53="840"), _PREFIX + "o campo 53 deve ser 986 (real)."),
+        (build(f54="1,50"), _PREFIX + "o campo 54 (valor) está mal formado."),
+        (build(f58="US"), _PREFIX + "o campo 58 deve ser BR."),
+        (
+            build(f59=""),
+            _PREFIX + "o campo 59 (nome) deve ter 1 a 25 caracteres.",
+        ),
+        (
+            build(f60="a" * 16),
+            _PREFIX + "o campo 60 (cidade) deve ter 1 a 15 caracteres.",
+        ),
+        (build(drop="62"), _PREFIX + "falta o campo 62 (dados adicionais)."),
+        (
+            build(f62=tlv("05", "a b")),
+            _PREFIX + "o txid (62-05) deve ter 1 a 25 letras e dígitos, ou ***.",
+        ),
+        (
+            build(f62=tlv("06", "x")),
+            _PREFIX + "o txid (62-05) deve ter 1 a 25 letras e dígitos, ou ***.",
+        ),
+    ],
+)
+def test_error_messages_are_exact(code, message):
+    with pytest.raises(InvalidFormat) as error:
+        validate(code)
+    assert str(error.value) == message
+
+
+def test_last_field_and_crc_format_messages_are_exact():
+    # Campo 63 que não é o último, e CRC com letras fora de A-F.
+    body = build()[:-8]
+    not_last = body + "6304" + "1D3D" + tlv("99", "x")
+    with pytest.raises(InvalidFormat) as error:
+        validate(not_last)
+    assert str(error.value) == _PREFIX + "o campo 63 (CRC16) deve ser o último."
+    with pytest.raises(InvalidFormat) as error:
+        validate(body + "6304" + "ZZZZ")
+    assert str(error.value) == _PREFIX + "o CRC16 deve ter 4 dígitos hexadecimais."
+
+
+def test_checksum_and_length_messages_are_exact():
+    with pytest.raises(InvalidChecksum) as checksum:
+        validate(STATIC[:-4] + "0000")
+    assert str(checksum.value) == _PREFIX + "o CRC16 não confere."
+    expected = "Pix copia e cola deve ter no máximo 512 caracteres."
+    for text in ("0" * 10_000_000, "0" * (MAX_PAYLOAD_LENGTH + 1)):
+        with pytest.raises(InvalidLength) as length:
+            validate(text)
+        assert str(length.value) == expected

@@ -205,6 +205,25 @@ codec; o omitido só difere em sistemas com outro codec padrão), e
 `ensure_ascii` e `strict` do `zip` (os valores achados são ASCII e as tuplas têm
 sempre 4 itens).
 
+### Testes de mutação: Pix copia e cola (2026-12-18)
+
+Rodada em `pix_copia_e_cola` (ADR 0037), só com `tests/test_pix_copia_e_cola.py`
+(284 mutantes: 221 mortos e 63 sobreviventes). Os testes novos mataram 58:
+as pontas da faixa 26 a 51 (o 51 entra, o 80 não), o limite de `MAX_PAYLOAD_LENGTH + 64`
+na checagem antes do `strip`, os caracteres que o `strip` tira (`\v`, `\f`, `X`),
+os valores no limite (valor de 13 caracteres, nome de 25), o campo 00 fora do
+início e o texto inteiro de cada mensagem de erro. Sobraram 5 sobreviventes
+**equivalentes**:
+
+- `_crc16`: `"ascii"` trocado por `"ASCII"` (o mesmo codec).
+- `_check_pix_account`: o padrão de `account.get("25", "")` trocado por `None`,
+  omitido ou `"XXXX"` (3 mutantes): o laço só chega lá quando existe exatamente
+  um entre o 01 e o 25, então o padrão nunca é usado.
+- `_check_structure`: `fields.get("52", "")` trocado por `"XXXX"`: o `XXXX`
+  também não passa por `[0-9]{4}`, e o resultado é o mesmo erro.
+
+Para rodar aqui foi preciso o mesmo `also_copy` das rodadas anteriores.
+
 ### Testes de mutação nos módulos antigos (2026-12-17, antes da primeira publicação)
 
 Rodada nos módulos de CPF, CNPJ, CEP, PIS, placa, RENAVAM, CNH, CNS, título de
