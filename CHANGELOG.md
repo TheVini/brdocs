@@ -19,6 +19,8 @@ formato.
 
 ## [Não lançado]
 
+## [0.7.0] - 2026-12-18
+
 ### Adicionado
 
 - Linha de comando: o documento `boleto_arrecadacao` (também `boleto-arrecadacao`)
@@ -32,8 +34,7 @@ formato.
 ### Alterado
 
 - A página do PyPI (`PYPI.md`) ganhou uma versão em inglês na mesma página, depois
-  do texto em português, que continua a referência (ADR 0041). Só aparece no PyPI
-  na próxima versão publicada.
+  do texto em português, que continua a referência (ADR 0041).
 
 ## [0.6.0] - 2026-12-18
 
@@ -472,7 +473,8 @@ formato.
 <!--
 Links de comparação: ative quando o repositório estiver no GitHub,
 trocando <usuario> pelo seu usuário.
-[Não lançado]: https://github.com/TheVini/pybrdocs/compare/v0.6.0...HEAD
+[Não lançado]: https://github.com/TheVini/pybrdocs/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/TheVini/pybrdocs/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/TheVini/pybrdocs/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/TheVini/pybrdocs/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/TheVini/pybrdocs/compare/v0.3.0...v0.4.0
