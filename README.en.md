@@ -298,9 +298,16 @@ characters; quote it because of the spaces; with no arguments it reads one code
 per line from standard input) and exits 1 if any is invalid. See
 [ADR 0038](docs/adr/0038-cli-boleto-e-pix.md).
 
+The `boleto_arrecadacao` document (48-digit line or 44-digit barcode) has `validate`,
+`format` and `parse` (also `validar`, `formatar`, `interpretar`); `parse` prints
+segment, value id and amount (tab-separated or JSON) and has no `--reference`,
+because it does not read a due date. See [ADR 0042](docs/adr/0042-cli-boleto-de-arrecadacao.md).
+
 ```bash
 pybrdocs boleto interpretar --referencia 2026-12-18 "10499.00127 00200.001287 70000.000128 1 10990000016000"
 # 104<TAB>9<TAB>160.00<TAB>2025-06-01
+pybrdocs boleto_arrecadacao interpretar "84670000000-9 10991042202-0 31231000000-4 00000054321-5"
+# 4<TAB>6<TAB>10.99
 pybrdocs pix_copia_e_cola validar "$CODE"         # valid
 ```
 

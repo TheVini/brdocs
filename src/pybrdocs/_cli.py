@@ -24,6 +24,11 @@ texto (argumentos, ``--arquivo`` ou entrada padrão), com ``--json`` e
 Boleto e Pix (ADR 0038): ``pybrdocs boleto interpretar [--referencia DATA]`` lê
 banco, moeda, valor e vencimento (``--json`` opcional) e ``pybrdocs
 pix_copia_e_cola validar`` confere o Pix copia e cola (até 512 caracteres).
+
+Boleto de arrecadação (ADR 0042): ``pybrdocs boleto_arrecadacao <validar|formatar|
+interpretar>``, com a linha de 48 dígitos ou o código de barras de 44;
+``interpretar`` escreve segmento, identificador de valor e valor, e não pede
+``--referencia`` (o vencimento não é lido).
 """
 
 from __future__ import annotations
@@ -49,6 +54,7 @@ __all__ = ["main"]
 # dados de referência ficam de fora.
 _DOCUMENTS = (
     "boleto",
+    "boleto_arrecadacao",
     "cep",
     "certidao",
     "cnh",
@@ -68,6 +74,7 @@ _MASK = "mascara"  # grupo de comandos próprio, fora de _DOCUMENTS (ADR 0035)
 _FIND = "extrair"  # idem
 _PIX = "pix_copia_e_cola"  # não é documento (ADR 0037); só validar (ADR 0038)
 _BOLETO = "boleto"
+_ARRECADACAO = "boleto_arrecadacao"  # documento comum + interpretar (ADR 0042)
 _COMMANDS = ("validar", "formatar", "gerar")
 _PARSE = "interpretar"  # só no boleto (ADR 0038)
 _PIX_COMMANDS = ("validar",)
@@ -119,6 +126,7 @@ _TEXT: dict[str, dict[str, str]] = {
             "  pybrdocs mascara mascarar 158.813.998-03\n"
             "  pybrdocs extrair achar --json --arquivo observacoes.txt\n"
             "  pybrdocs boleto interpretar --referencia 2026-12-18 --json <linha>\n"
+            "  pybrdocs boleto_arrecadacao interpretar <linha>\n"
             "  pybrdocs pix_copia_e_cola validar '<codigo>'\n"
             "  cat cpfs.txt | pybrdocs cpf validar"
         ),
@@ -134,7 +142,7 @@ _TEXT: dict[str, dict[str, str]] = {
             "validar (saída 1 se algum for inválido), formatar ou gerar; em "
             "dias_uteis: verificar (saída 1 se algum não for dia útil), proximo, "
             "somar ou contar; em mascara: mascarar; em extrair: achar (saída 1 se "
-            "não achar nada); em boleto, também interpretar."
+            "não achar nada); em boleto e boleto_arrecadacao, também interpretar."
         ),
         "values_metavar": "valores",
         "values_help": (
@@ -150,12 +158,12 @@ _TEXT: dict[str, dict[str, str]] = {
         ),
         "json_help": (
             "achar: escreve uma lista JSON (kind, value, start, end); "
-            "interpretar: um objeto JSON por linha (bank, currency, amount, "
-            "due_date)."
+            "interpretar: um objeto JSON por linha (boleto: bank, currency, "
+            "amount, due_date; boleto_arrecadacao: segment, value_id, amount)."
         ),
         "reference_help": (
-            "só para interpretar: data de referência AAAA-MM-DD, que escolhe o "
-            "ciclo do fator de vencimento (padrão: hoje)."
+            "só para interpretar no boleto: data de referência AAAA-MM-DD, que "
+            "escolhe o ciclo do fator de vencimento (padrão: hoje)."
         ),
         "file_help": (
             "só para achar: lê o texto deste arquivo (UTF-8; '-' é a entrada "
@@ -196,7 +204,7 @@ _TEXT: dict[str, dict[str, str]] = {
         "find_commands": "extrair usa só o comando achar.",
         "find_only": "--arquivo só vale em 'achar'.",
         "json_only": "--json só vale em 'achar' e 'interpretar'.",
-        "reference_only": "--referencia só vale em 'interpretar'.",
+        "reference_only": "--referencia só vale em 'interpretar' do boleto.",
         "pix_commands": "pix_copia_e_cola usa só o comando validar.",
         "find_source": "use o texto nos argumentos ou --arquivo, não os dois.",
         "text_too_long": "texto longo demais: no máximo {max} caracteres.",
@@ -239,6 +247,7 @@ _TEXT: dict[str, dict[str, str]] = {
             "  pybrdocs --lang en mascara mask 158.813.998-03\n"
             "  pybrdocs --lang en extrair find --json --file notes.txt\n"
             "  pybrdocs --lang en boleto parse --reference 2026-12-18 --json <line>\n"
+            "  pybrdocs --lang en boleto_arrecadacao parse <line>\n"
             "  pybrdocs --lang en pix_copia_e_cola validate '<code>'\n"
             "  cat cpfs.txt | PYBRDOCS_LANG=en pybrdocs cpf validate"
         ),
@@ -274,8 +283,8 @@ _TEXT: dict[str, dict[str, str]] = {
             "object per line (bank, currency, amount, due_date)."
         ),
         "reference_help": (
-            "parse only: reference date YYYY-MM-DD, which picks the cycle of the "
-            "due-date factor (default: today)."
+            "parse in boleto only: reference date YYYY-MM-DD, which picks the cycle "
+            "of the due-date factor (default: today)."
         ),
         "file_help": (
             "find only: read the text from this file (UTF-8; '-' is standard "
@@ -317,7 +326,7 @@ _TEXT: dict[str, dict[str, str]] = {
         "find_commands": "extrair uses only the command find.",
         "find_only": "--file only applies to 'find'.",
         "json_only": "--json only applies to 'find' and 'parse'.",
-        "reference_only": "--reference only applies to 'parse'.",
+        "reference_only": "--reference only applies to 'parse' of boleto.",
         "pix_commands": "pix_copia_e_cola uses only the command validate.",
         "find_source": "use the text in the arguments or --file, not both.",
         "text_too_long": "text too long: at most {max} characters.",
@@ -933,36 +942,60 @@ def _find_all(args: argparse.Namespace, *, lang: str) -> int:
 
 
 def _parse_boleto(parser: _Parser, args: argparse.Namespace) -> int:
-    """Lê banco, moeda, valor e vencimento de cada boleto (ADR 0038).
+    """Lê cada boleto: cobrança (ADR 0038) ou arrecadação (ADR 0042).
 
-    Saída: uma linha por boleto, ``banco<TAB>moeda<TAB>valor<TAB>vencimento``
-    (valor como ``160.00`` e vencimento ``AAAA-MM-DD``; campo vazio se o boleto
-    não traz o dado), ou um objeto JSON por linha com ``--json`` (``bank``,
-    ``currency``, ``amount`` em texto, ``due_date``; ``null`` se não houver).
-    ``--referencia`` escolhe o ciclo do fator de vencimento; sem ela vale a
-    data de hoje, lida aqui na borda (a biblioteca não lê o relógio, ADR 0036).
+    Boleto de cobrança: uma linha por boleto, ``banco<TAB>moeda<TAB>valor<TAB>
+    vencimento`` (valor como ``160.00`` e vencimento ``AAAA-MM-DD``; campo vazio
+    se o boleto não traz o dado), ou um objeto JSON por linha com ``--json``
+    (``bank``, ``currency``, ``amount`` em texto, ``due_date``; ``null`` se não
+    houver). ``--referencia`` escolhe o ciclo do fator de vencimento; sem ela
+    vale a data de hoje, lida aqui na borda (a biblioteca não lê o relógio, ADR
+    0036).
+
+    Boleto de arrecadação: ``segmento<TAB>identificador<TAB>valor`` ou JSON com
+    ``segment``, ``value_id`` e ``amount`` (``null`` se não houver valor em
+    reais); não há vencimento nem referência.
+
     Boleto recusado vai para o stderr como "valor N: motivo", sem repetir o
     valor (ADR 0006), e a saída é 1.
 
     Note:
         Tempo O(k) e espaço O(1), k = quantidade de valores; cada ``parse`` é
-        O(1) (ADR 0008 e 0036).
+        O(1) (ADR 0008, 0036 e 0039).
     """
-    from . import boleto
+    from . import boleto, boleto_arrecadacao
 
     lang = parser.lang
     text = _TEXT[lang]
-    if args.referencia is None:
-        reference = date.today()
-    else:
+    collection = args.documento == _ARRECADACAO
+    reference = date.today()
+    if args.referencia is not None:
         try:
             reference = _parse_date(args.referencia, holiday_years=False)
         except _DateError as erro:
             parser.error(_date_problem(erro.key, lang))
     status = 0
     for number, value in enumerate(_inputs(args.valores), start=1):
+        row: dict[str, str | None]
         try:
-            info = boleto.parse(value, reference=reference)
+            if collection:
+                found = boleto_arrecadacao.parse(value)
+                amount = None if found.amount is None else str(found.amount)
+                row = {
+                    "segment": found.segment,
+                    "value_id": found.value_id,
+                    "amount": amount,
+                }
+            else:
+                info = boleto.parse(value, reference=reference)
+                amount = None if info.amount is None else str(info.amount)
+                due = None if info.due_date is None else info.due_date.isoformat()
+                row = {
+                    "bank": info.bank,
+                    "currency": info.currency,
+                    "amount": amount,
+                    "due_date": due,
+                }
         except ValidationError as erro:
             status = 1
             message = text["bad_value"].format(
@@ -970,18 +1003,10 @@ def _parse_boleto(parser: _Parser, args: argparse.Namespace) -> int:
             )
             print(message, file=sys.stderr)
             continue
-        amount = None if info.amount is None else str(info.amount)
-        due = None if info.due_date is None else info.due_date.isoformat()
         if args.json:
-            row = {
-                "bank": info.bank,
-                "currency": info.currency,
-                "amount": amount,
-                "due_date": due,
-            }
             print(json.dumps(row, ensure_ascii=False))
         else:
-            print("\t".join((info.bank, info.currency, amount or "", due or "")))
+            print("\t".join(item or "" for item in row.values()))
     return status
 
 
@@ -1020,6 +1045,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         _FIND: (_FIND_COMMANDS, "find_commands"),
         _PIX: (_PIX_COMMANDS, "pix_commands"),
         _BOLETO: ((*_COMMANDS, _PARSE), "doc_commands"),
+        _ARRECADACAO: ((*_COMMANDS, _PARSE), "doc_commands"),
     }.get(name, (_COMMANDS, "doc_commands"))
     if command not in commands:
         parser.error(text[key].format(name=name))
@@ -1027,7 +1053,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error(text["find_only"])
     if args.json and command not in {"achar", _PARSE}:
         parser.error(text["json_only"])
-    if args.referencia is not None and command != _PARSE:
+    if args.referencia is not None and (command != _PARSE or name == _ARRECADACAO):
         parser.error(text["reference_only"])
     if args.arquivo is not None and args.valores:
         parser.error(text["find_source"])

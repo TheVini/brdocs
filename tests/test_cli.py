@@ -188,7 +188,7 @@ def test_main_uses_sys_argv(capsys, monkeypatch):
 
 @pytest.mark.parametrize("doc", _cli._DOCUMENTS)
 def test_every_document_roundtrips(doc, capsys):
-    if doc in {"cep", "boleto"}:
+    if doc in {"cep", "boleto", "boleto_arrecadacao"}:
         pytest.skip("não gera")
     code, out, _ = run([doc, "gerar", "--semente", "3"], capsys)
     assert code == 0
@@ -1303,3 +1303,93 @@ def test_boleto_parse_invalid_reason_in_both_languages(lang, reason, capsys):
     code, _, err = run(argv, capsys)
     prefix = "valor 1: " if lang == "pt" else "value 1: "
     assert code == 1 and err.startswith(prefix) and reason in err
+
+
+# --- Boleto de arrecadação (ADR 0042) ------------------------------------
+
+ARRECADACAO_LINHA = "84670000000-9 10991042202-0 31231000000-4 00000054321-5"
+ARRECADACAO_BARRAS = "84670000000109910422023123100000000000054321"
+ARRECADACAO_DIGITOS = "846700000009109910422020312310000004000000543215"
+
+
+def test_arrecadacao_validate_and_format(capsys):
+    code, out, _ = run(
+        ["boleto_arrecadacao", "validar", ARRECADACAO_LINHA, ARRECADACAO_BARRAS],
+        capsys,
+    )
+    assert (code, out) == (0, "válido\nválido\n")
+    code, out, _ = run(["boleto-arrecadacao", "formatar", ARRECADACAO_DIGITOS], capsys)
+    assert (code, out) == (0, ARRECADACAO_LINHA + "\n")
+
+
+def test_arrecadacao_validate_invalid_exit_1(capsys):
+    bad = ARRECADACAO_LINHA[:-1] + "0"
+    code, out, _ = run(["boleto_arrecadacao", "validar", bad], capsys)
+    assert code == 1 and out.startswith("inválido: ") and bad not in out
+
+
+def test_arrecadacao_parse_line_and_barcode(capsys):
+    base = ["boleto_arrecadacao", "interpretar"]
+    code, out, _ = run([*base, ARRECADACAO_LINHA], capsys)
+    assert (code, out) == (0, "4\t6\t10.99\n")
+    assert run([*base, ARRECADACAO_BARRAS], capsys)[1] == out
+
+
+def test_arrecadacao_parse_json_english_alias(capsys):
+    argv = ["--lang", "en", "boleto_arrecadacao", "parse", "--json"]
+    code, out, _ = run([*argv, ARRECADACAO_BARRAS], capsys)
+    assert code == 0
+    assert json.loads(out) == {"segment": "4", "value_id": "6", "amount": "10.99"}
+
+
+def test_arrecadacao_parse_without_amount(capsys):
+    # Identificador 7: valor de referência, não em reais.
+    barcode = "84770000000" + ARRECADACAO_BARRAS[11:]
+    from pybrdocs import boleto_arrecadacao
+
+    mod = boleto_arrecadacao._mod10
+    barcode = barcode[:3] + str(mod(barcode[:3] + barcode[4:])) + barcode[4:]
+    assert boleto_arrecadacao.is_valid(barcode)
+    code, out, _ = run(["boleto_arrecadacao", "interpretar", barcode], capsys)
+    assert (code, out) == (0, "4\t7\t\n")
+    code, out, _ = run(["boleto_arrecadacao", "interpretar", "--json", barcode], capsys)
+    assert json.loads(out)["amount"] is None
+
+
+def test_arrecadacao_parse_invalid_exit_1_without_the_value(capsys):
+    bad = ARRECADACAO_LINHA[:-1] + "0"
+    code, out, err = run(
+        ["boleto_arrecadacao", "interpretar", bad, ARRECADACAO_LINHA], capsys
+    )
+    assert code == 1 and out == "4\t6\t10.99\n"
+    assert err.startswith("valor 1: ") and bad not in err
+
+
+def test_arrecadacao_parse_from_stdin(capsys, monkeypatch):
+    stdin = f"{ARRECADACAO_LINHA}\n{ARRECADACAO_BARRAS}\n"
+    argv = ["boleto_arrecadacao", "interpretar"]
+    code, out, _ = run(argv, capsys, stdin, monkeypatch)
+    assert (code, out) == (0, "4\t6\t10.99\n" * 2)
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["boleto_arrecadacao", "gerar"],
+        ["boleto_arrecadacao", "interpretar", "--referencia", "2026-12-18", "1"],
+        ["boleto_arrecadacao", "interpretar", "-q", ARRECADACAO_LINHA],
+        ["boleto_arrecadacao", "interpretar", "--mascara", ARRECADACAO_LINHA],
+        ["boleto_arrecadacao", "validar", "--json", ARRECADACAO_LINHA],
+    ],
+)
+def test_arrecadacao_misuse_exits_2(argv, capsys):
+    with pytest.raises(SystemExit) as info:
+        _cli.main(argv)
+    assert info.value.code == 2
+
+
+def test_arrecadacao_appears_in_help(capsys):
+    for lang in ("pt", "en"):
+        with pytest.raises(SystemExit):
+            _cli.main(["--lang", lang, "--help"])
+        assert "boleto_arrecadacao" in capsys.readouterr().out
