@@ -282,9 +282,16 @@ cola, que tem até 512 caracteres (entre aspas, por causa dos espaços; sem
 argumentos, lê um código por linha da entrada padrão). Sai com **1** se algum
 for inválido.
 
+Boleto de arrecadação: `pybrdocs boleto_arrecadacao <validar|formatar|interpretar>`
+aceita a linha de 48 dígitos ou o código de barras de 44; `interpretar` escreve
+`segmento`, `identificador` e `valor` (vazio se não houver valor em reais), ou JSON
+com `--json`. Não lê vencimento, então não há `--referencia` (ADR 0042).
+
 ```bash
 pybrdocs boleto interpretar --referencia 2026-12-18 "10499.00127 00200.001287 70000.000128 1 10990000016000"
 # 104<TAB>9<TAB>160.00<TAB>2025-06-01
+pybrdocs boleto_arrecadacao interpretar "84670000000-9 10991042202-0 31231000000-4 00000054321-5"
+# 4<TAB>6<TAB>10.99
 pybrdocs pix_copia_e_cola validar "$CODIGO"       # válido
 ```
 
@@ -339,6 +346,11 @@ and due date, tab-separated or as one JSON object per line with `--json`;
 `pix_copia_e_cola validate` (also `validar`) checks the Pix copy-and-paste code
 (format and CRC16, up to 512 characters). See
 [ADR 0038](https://github.com/TheVini/pybrdocs/blob/main/docs/adr/0038-cli-boleto-e-pix.md).
+
+The `boleto_arrecadacao` document (48-digit line or 44-digit barcode) has `validate`,
+`format` and `parse` (also `validar`, `formatar`, `interpretar`); `parse` prints
+segment, value id and amount (tab-separated or JSON) and has no `--reference`,
+because it does not read a due date. See [ADR 0042](https://github.com/TheVini/pybrdocs/blob/main/docs/adr/0042-cli-boleto-de-arrecadacao.md).
 
 Exit codes: **0** all good, **1** some value invalid, **2** incorrect usage
 (same in both languages). The output never echoes the input value (privacy). In

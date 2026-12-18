@@ -47,3 +47,4 @@ Modelo: copie [`0000-modelo.md`](https://github.com/TheVini/pybrdocs/blob/main/d
 | [0039](0039-boleto-de-arrecadacao.md) | Boleto de arrecadação num módulo próprio | Aceito |
 | [0040](0040-readme-em-ingles.md) | README em inglês como tradução do README em português | Aceito |
 | [0041](0041-pypi-bilingue.md) | Página do PyPI em português e inglês | Aceito |
+| [0042](0042-cli-boleto-de-arrecadacao.md) | Linha de comando: `boleto_arrecadacao` (`validar`, `formatar`, `interpretar`) | Aceito |
