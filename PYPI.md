@@ -1,5 +1,8 @@
 # pybrdocs
 
+> 🇬🇧 [Read in English](#pybrdocs-english) (below, after the Portuguese text).
+> Esta página tem duas partes: português (esta) e inglês (no fim).
+
 Biblioteca Python para **validar, formatar e gerar documentos brasileiros**,
 sem nenhuma dependência. Instale e importe `pybrdocs`.
 
@@ -104,7 +107,84 @@ por você. Em inglês valem também `validate`, `format` e `generate` e as opç�
 
 Veja `pybrdocs --help` (ou `pybrdocs --lang en --help`, para a ajuda em inglês).
 
-### Command line (English)
+## Como se comporta
+
+- `is_valid(valor)` devolve `True` ou `False` e nunca lança exceção. Aceita
+  com ou sem máscara; recusa qualquer outro caractere e entradas com mais de
+  64 caracteres.
+- `validate(valor)` lança `InvalidLength`, `InvalidFormat` ou `InvalidChecksum`
+  (todas `ValueError`), que dizem o motivo.
+- `format(valor)` devolve a máscara padrão.
+- `generate(rng=random.Random(42))` cria números válidos e reproduzíveis.
+
+## Limites que você precisa saber
+
+- Valida o **formato e os dígitos verificadores**; não confirma que o CPF, o
+  CNPJ, o CEP, a placa ou a linha existem.
+- **Nem toda regra tem fonte oficial.** O CNPJ alfanumérico foi conferido com a
+  Receita e o Serpro. Para CPF e CEP não há especificação oficial publicada;
+  PIS, CNH, certidão e o título de eleitor seguem implementações de
+  referência em partes que a norma não detalha. Cada módulo diz, na sua
+  documentação, o que vem de fonte oficial e o que foi escrito de memória.
+- `generate` serve só para testes: pode, por acaso, gerar o número de uma
+  pessoa ou empresa real.
+- Enquanto a versão for `0.x`, fixe a minor (`pybrdocs>=0.6,<0.7`).
+
+## Links
+
+- [Documentação](https://thevini.github.io/pybrdocs/)
+- [Código-fonte e README completo](https://github.com/TheVini/pybrdocs)
+- [Changelog](https://github.com/TheVini/pybrdocs/blob/main/CHANGELOG.md)
+- [Política de versionamento](https://github.com/TheVini/pybrdocs/blob/main/VERSIONAMENTO.md)
+- [Reportar um problema](https://github.com/TheVini/pybrdocs/issues)
+- [Falhas de segurança](https://github.com/TheVini/pybrdocs/blob/main/SECURITY.md)
+
+Licença MIT.
+
+---
+
+# pybrdocs (English)
+
+> 🇧🇷 [Leia em português](#pybrdocs). This is a translation of the Portuguese
+> text above, which is the reference: if they ever differ, the Portuguese one
+> wins (ADR 0041). The project documentation (guide, ADRs, docstrings) is in
+> Portuguese only.
+
+Python library to **validate, format and generate Brazilian documents**, with no
+dependencies. Install and import `pybrdocs`.
+
+```bash
+pip install pybrdocs
+```
+
+```python
+from pybrdocs import cep, cnpj, cpf
+
+cpf.is_valid("158.813.998-03")  # True
+cpf.format("15881399803")  # '158.813.998-03'
+cnpj.is_valid("12.ABC.345/01DE-35")  # True (alphanumeric, official Receita example)
+cnpj.generate(alphanumeric=True)  # fictitious CNPJ, for tests
+cep.format("01001000")  # '01001-000'
+```
+
+## What is included
+
+- **Documents**, each in a module with the same API (`is_valid`, `format` and,
+  where it makes sense, `generate`): CPF, CNPJ (numeric and the new
+  **alphanumeric** format, issued by the Receita Federal since July 2026), CEP,
+  PIS/PASEP/NIS/NIT, vehicle plate (old and Mercosul), RENAVAM, CNH, CNS, voter
+  ID (título de eleitor), certificate (certidão), boleto (billing and tax/utility
+  collection), random Pix key, Pix copy and paste (format and CRC16), state
+  registration (inscrição estadual, all 27 states) and phone numbers.
+- **Reference data**: states (UFs), area codes (DDD), country codes (DDI),
+  months, national holidays and those of some states, and business days (with
+  optional Carnival and Corpus Christi). All built in, no network.
+- **Fictitious names** (`pybrdocs.nome`) for test data. Not a document.
+
+Also: typed (`py.typed`, `mypy --strict`), Python 3.10 or newer, no I/O, and
+error messages never repeat the number received (privacy, LGPD).
+
+## Command line
 
 The package installs a `pybrdocs` command (also `python -m pybrdocs`):
 `pybrdocs <document> <command> [values]`. Help and messages are in Portuguese
@@ -155,36 +235,37 @@ English the reason is only a category (`wrong length`, `wrong check digit`,
 `invalid format`); the Portuguese text keeps the full message. See
 [ADR 0026](https://github.com/TheVini/pybrdocs/blob/main/docs/adr/0026-cli-bilingue.md).
 
-## Como se comporta
+## How it behaves
 
-- `is_valid(valor)` devolve `True` ou `False` e nunca lança exceção. Aceita
-  com ou sem máscara; recusa qualquer outro caractere e entradas com mais de
-  64 caracteres.
-- `validate(valor)` lança `InvalidLength`, `InvalidFormat` ou `InvalidChecksum`
-  (todas `ValueError`), que dizem o motivo.
-- `format(valor)` devolve a máscara padrão.
-- `generate(rng=random.Random(42))` cria números válidos e reproduzíveis.
+- `is_valid(value)` returns `True` or `False` and never raises. It accepts
+  input with or without punctuation; it rejects any other character and inputs
+  longer than 64 characters.
+- `validate(value)` raises `InvalidLength`, `InvalidFormat` or `InvalidChecksum`
+  (all `ValueError`), which say why.
+- `format(value)` returns the standard mask.
+- `generate(rng=random.Random(42))` creates valid, reproducible numbers.
 
-## Limites que você precisa saber
+## Limits you need to know
 
-- Valida o **formato e os dígitos verificadores**; não confirma que o CPF, o
-  CNPJ, o CEP, a placa ou a linha existem.
-- **Nem toda regra tem fonte oficial.** O CNPJ alfanumérico foi conferido com a
-  Receita e o Serpro. Para CPF e CEP não há especificação oficial publicada;
-  PIS, CNH, certidão e o título de eleitor seguem implementações de
-  referência em partes que a norma não detalha. Cada módulo diz, na sua
-  documentação, o que vem de fonte oficial e o que foi escrito de memória.
-- `generate` serve só para testes: pode, por acaso, gerar o número de uma
-  pessoa ou empresa real.
-- Enquanto a versão for `0.x`, fixe a minor (`pybrdocs>=0.6,<0.7`).
+- It validates the **format and check digits**; it does not confirm that the
+  CPF, CNPJ, CEP, plate or line exist.
+- **Not every rule has an official source.** The alphanumeric CNPJ was checked
+  against the Receita and Serpro. For CPF and CEP there is no published official
+  specification; PIS, CNH, certidão and the voter ID follow reference
+  implementations where the standard gives no detail. Each module's
+  documentation says what comes from an official source and what was written
+  from memory.
+- `generate` is for tests only: it may, by chance, produce the number of a real
+  person or company.
+- While the version is `0.x`, pin the minor (`pybrdocs>=0.6,<0.7`).
 
 ## Links
 
-- [Documentação](https://thevini.github.io/pybrdocs/)
-- [Código-fonte e README completo](https://github.com/TheVini/pybrdocs)
-- [Changelog](https://github.com/TheVini/pybrdocs/blob/main/CHANGELOG.md)
-- [Política de versionamento](https://github.com/TheVini/pybrdocs/blob/main/VERSIONAMENTO.md)
-- [Reportar um problema](https://github.com/TheVini/pybrdocs/issues)
-- [Falhas de segurança](https://github.com/TheVini/pybrdocs/blob/main/SECURITY.md)
+- [Documentation](https://thevini.github.io/pybrdocs/) (Portuguese)
+- [Source code and full README](https://github.com/TheVini/pybrdocs) ([English README](https://github.com/TheVini/pybrdocs/blob/main/README.en.md))
+- [Changelog](https://github.com/TheVini/pybrdocs/blob/main/CHANGELOG.md) (Portuguese)
+- [Versioning policy](https://github.com/TheVini/pybrdocs/blob/main/VERSIONAMENTO.md) (Portuguese)
+- [Report a problem](https://github.com/TheVini/pybrdocs/issues)
+- [Security issues](https://github.com/TheVini/pybrdocs/blob/main/SECURITY.md)
 
-Licença MIT.
+MIT License.

@@ -39,7 +39,8 @@ def test_pypi_description_has_no_relative_links():
     text = (Path(__file__).parent.parent / "PYPI.md").read_text(encoding="utf-8")
     targets = re.findall(r"\]\(([^)]+)\)", text)
     assert targets
-    assert all(t.startswith("https://") for t in targets)
+    # Âncoras internas (#...) funcionam no PyPI; o resto precisa ser absoluto.
+    assert all(t.startswith(("https://", "#")) for t in targets)
 
 
 def test_pypi_description_mentions_install_and_import():
@@ -58,3 +59,19 @@ def test_license_metadata_is_spdx_mit_with_license_file():
 def test_readme_warns_not_to_use_real_personal_data():
     text = (Path(__file__).parent.parent / "README.md").read_text(encoding="utf-8")
     assert "não use CPF, CNPJ ou outros números" in text
+
+
+def test_pypi_description_has_english_part_with_same_python_examples():
+    # ADR 0041: o PYPI.md tem português e inglês, com exemplos iguais.
+    text = (Path(__file__).parent.parent / "PYPI.md").read_text(encoding="utf-8")
+    pt, sep, en = text.partition("\n# pybrdocs (English)\n")
+    assert sep
+
+    def blocks(part: str) -> list[str]:
+        found = re.findall(r"```python\n(.*?)```", part, flags=re.DOTALL)
+        return [
+            "\n".join(x.split("  #")[0].rstrip() for x in b.splitlines()) for b in found
+        ]
+
+    assert blocks(pt) == blocks(en)
+    assert "pip install pybrdocs" in en

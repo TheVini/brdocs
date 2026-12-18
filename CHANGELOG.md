@@ -19,6 +19,12 @@ formato.
 
 ## [Não lançado]
 
+### Alterado
+
+- A página do PyPI (`PYPI.md`) ganhou uma versão em inglês na mesma página, depois
+  do texto em português, que continua a referência (ADR 0041). Só aparece no PyPI
+  na próxima versão publicada.
+
 ## [0.6.0] - 2026-12-18
 
 ### Adicionado
