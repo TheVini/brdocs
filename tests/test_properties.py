@@ -6,6 +6,7 @@ procura uma que quebre a propriedade.
 
 import random
 import uuid
+from datetime import date, timedelta
 
 from hypothesis import given
 from hypothesis import strategies as st
@@ -360,3 +361,20 @@ def test_is_valid_never_raises_on_any_text(text):
 @given(st.text(alphabet="0123456789", min_size=8, max_size=8))
 def test_cep_format_round_trip(digits):
     assert cep.format(digits).replace("-", "") == digits
+
+
+@given(
+    day=st.dates(min_value=date(2000, 7, 3), max_value=date(2300, 1, 1)),
+    shift=st.integers(min_value=-4000, max_value=4000),
+)
+def test_boleto_due_date_round_trips_near_the_reference(day, shift):
+    # Com a referência a menos de meio ciclo (4.500 dias) do vencimento, o
+    # fator de vencimento volta à mesma data: sem ambiguidade.
+    factor = (day - date(1997, 10, 7)).days
+    while factor > 9999:
+        factor -= 9000
+    rest = f"{factor:04d}0000012345" + "9" * 25
+    head = "1049"
+    barcode = f"{head}{boleto._mod11(head + rest)}{rest}"
+    reference = day + timedelta(days=shift)
+    assert boleto.parse(barcode, reference=reference).due_date == day
