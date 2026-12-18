@@ -21,6 +21,15 @@ formato.
 
 ### Adicionado
 
+- `pybrdocs.extrair.find`: acha CPF, CNPJ (numérico e alfanumérico) e CEP
+  dentro de um texto livre, para limpeza de dados, e devolve `Match(kind, value,
+  start, end)` em ordem de posição. Só devolve candidatos com os dígitos
+  verificadores corretos (o CEP, só com hífen) e que não estejam colados em
+  outros caracteres nem dentro de um número maior. Aceita textos de até
+  `MAX_TEXT_LENGTH` (1.000.000) caracteres, exceção ao limite de 64 das funções
+  dos documentos, que continua valendo; acima disso lança `InvalidLength`. Só
+  acha, não altera o texto. Não é documento: fica fora do contrato `Document` e
+  da linha de comando (ADR 0034).
 - `pybrdocs.mascara.mask`: esconde parte de um CPF ou CNPJ (numérico ou
   alfanumérico) para logs e relatórios. `mask("158.813.998-03")` devolve
   `'***.813.998-**'` e `mask("12.ABC.345/01DE-35")` devolve
