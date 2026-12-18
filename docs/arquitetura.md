@@ -207,6 +207,24 @@ codec; o omitido só difere em sistemas com outro codec padrão), e
 `ensure_ascii` e `strict` do `zip` (os valores achados são ASCII e as tuplas têm
 sempre 4 itens).
 
+### Testes de mutação: CLI de boleto e Pix (2026-12-18)
+
+Rodada em `_cli.py` (ADR 0038), só com `tests/test_cli.py`. No arquivo todo
+sobraram 115 mutantes; 21 estão em linhas que o ADR 0038 criou ou mudou. Os
+testes novos mataram 3: a chave de mensagem do `boleto` em `main` (um comando de
+outro grupo caía em `KeyError`) e o limite de `_read_lines` trocado por
+`max_length - 3`. Sobraram 18 sobreviventes, **equivalentes** ou só de texto:
+
+- `_parse_boleto`: `holiday_years=None` no lugar de `False` (os dois são falsos)
+  e `ensure_ascii` `None`, omitido ou `True` (os campos do JSON são ASCII).
+- `_read_lines`: `limit` como `None` ou `max_length + 4` (a linha longa continua
+  recusada; só muda quanto se lê) e o enchimento `"x" * (max_length + 1)`
+  trocado por outro texto ou por `max_length + 2` (a checagem de tamanho recusa
+  antes de olhar os caracteres).
+- `_build_parser`: `metavar` e `help` de `--referencia`, a lista de documentos
+  na ajuda e o `choices` do comando (o `main` recusa em seguida, com saída 2).
+  Só mudam a ajuda e a mensagem, que não são API.
+
 ### Testes de mutação: Pix copia e cola (2026-12-18)
 
 Rodada em `pix_copia_e_cola` (ADR 0037), só com `tests/test_pix_copia_e_cola.py`
