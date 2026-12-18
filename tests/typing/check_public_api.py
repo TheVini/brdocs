@@ -30,6 +30,7 @@ from pybrdocs import (
     nome,
     pis,
     pix_aleatoria,
+    pix_copia_e_cola,
     placa,
     renavam,
     telefone,
@@ -86,6 +87,12 @@ ddi_countries: tuple[str, ...] = ddi.countries("1")
 ddd_ok: bool = ddd.is_valid("11")
 ddd_ufs: tuple[str, ...] = ddd.ufs("61")
 hidden: str = mascara.mask("158.813.998-03")
+pix_ok: bool = pix_copia_e_cola.is_valid("00020126")
+pix_code: str = pix_copia_e_cola.validate(
+    "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-426655440000"
+    "5204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D"
+)
+pix_limit: int = pix_copia_e_cola.MAX_PAYLOAD_LENGTH
 found: tuple[extrair.Match, ...] = extrair.find("CPF 158.813.998-03")
 found_kind: str = found[0].kind if found else ""
 month_pt: str = meses.name("March")

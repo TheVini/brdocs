@@ -3,7 +3,7 @@
 Valide, formate e gere documentos brasileiros em Python: **CPF**, **CNPJ**
 (inclusive o novo formato **alfanumérico**, que a Receita Federal emite desde
 julho de 2026), **CEP**, **PIS/PASEP/NIS/NIT**, **placa de veículo** (antiga e
-Mercosul), **RENAVAM**, **CNH**, **CNS**, **título de eleitor**, **certidão** (matrícula), **boleto** (linha digitável), **chave Pix aleatória** **inscrição estadual** (algumas UFs) e **telefone**. Sem dependências,
+Mercosul), **RENAVAM**, **CNH**, **CNS**, **título de eleitor**, **certidão** (matrícula), **boleto** (linha digitável), **chave Pix aleatória** e o **Pix copia e cola** (formato e CRC16), **inscrição estadual** (algumas UFs) e **telefone**. Sem dependências,
 tipada e testada.
 
 ```bash
@@ -37,6 +37,7 @@ cep.format("01001000")  # '01001-000'
 | Certidão (matrícula de 32 dígitos) | ✅ | ✅ | ✅ | Estrutura do Provimento CNJ 149/2023; o cálculo do DV **não tem fonte oficial** e não foi conferido com uma segunda biblioteca (ver [algoritmo](algoritmos/certidao.md)). |
 | Boleto de cobrança (linha digitável e código de barras) | ✅ | ✅ | | Só tamanho e dígitos verificadores; regra de uma especificação bancária que segue o padrão Febraban (ver [como funciona](algoritmos/boleto.md)). |
 | Chave Pix aleatória | ✅ (só formato) | ✅ | ✅ | UUID do DICT, formato do Banco Central (ver [como funciona](algoritmos/pix_aleatoria.md)). Só esta chave: as outras têm módulo próprio ou não têm regra única. |
+| Pix copia e cola | ✅ (formato e CRC16) | | | Não é documento: confere o código do BR Code (ver [como funciona](algoritmos/pix_copia_e_cola.md)). Até 512 caracteres. Não confirma se a chave ou a cobrança existe. |
 | Inscrição estadual (todas as 27 UFs) | ✅ | ✅ | ✅ | A UF é obrigatória (`uf="SP"`); as outras UFs entram aos poucos. Regras do Sintegra, com lacunas sinalizadas (ver [como funciona](algoritmos/inscricao_estadual.md)). |
 
 Além dos documentos, o módulo `uf` traz a tabela das 27 UFs (sigla, nome,

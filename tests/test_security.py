@@ -274,3 +274,25 @@ def test_find_huge_text_is_rejected_before_scanning(monkeypatch):
     )
     with pytest.raises(ValueError):
         extrair.find("1" * (extrair.MAX_TEXT_LENGTH + 1))
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        "<script>alert(1)</script>",
+        "00020126\n63041D3D",
+        "00" * 5_000_000,
+        "0" * 513,
+        "\x00" * 10,
+        "9" * 600,
+    ],
+)
+def test_pix_copia_e_cola_rejects_hostile_input_without_echo(payload):
+    # pybrdocs.pix_copia_e_cola segue o ADR 0037: limite próprio de 512
+    # caracteres, só ASCII imprimível, e erros que não repetem a entrada.
+    from pybrdocs import pix_copia_e_cola
+
+    assert pix_copia_e_cola.is_valid(payload) is False
+    with pytest.raises(ValueError) as error:
+        pix_copia_e_cola.validate(payload)
+    assert "script" not in str(error.value)

@@ -18,7 +18,15 @@ acrescente aqui com o link.
 
 import pytest
 
-from pybrdocs import boleto, cnh, cnpj, pix_aleatoria, placa, titulo_eleitor
+from pybrdocs import (
+    boleto,
+    cnh,
+    cnpj,
+    pix_aleatoria,
+    pix_copia_e_cola,
+    placa,
+    titulo_eleitor,
+)
 from pybrdocs.cnpj import _FIRST_WEIGHTS, _SECOND_WEIGHTS, _check_digit, _value
 
 # Serpro, tabela de conversão do exemplo: valor = ASCII - 48.
@@ -149,3 +157,22 @@ def test_bcb_pix_random_key_example():
     assert pix_aleatoria.is_valid(example)
     assert pix_aleatoria.format(example) == example
     assert len(example) == 36
+
+
+def test_bcb_pix_copia_e_cola_examples():
+    # BCB, Manual de Padrões para Iniciação do Pix 2.10.0 (link no topo): o QR
+    # Code estático da seção 2.6.3 (CRC 1D3D) e o dinâmico da seção 2.7 (CRC
+    # 64E4). A URL do segundo vem partida em duas linhas no PDF.
+    static = (
+        "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-426655440000"
+        "5204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D"
+    )
+    dynamic = (
+        "00020101021226700014br.gov.bcb.pix2548pix.example.com/"
+        "8b3da2f39a4140d1a91abd93113bd4415204000053039865802BR5913Fulano de Tal"
+        "6008BRASILIA62070503***630464E4"
+    )
+    assert pix_copia_e_cola.is_valid(static)
+    assert pix_copia_e_cola.is_valid(dynamic)
+    # A chave do exemplo estático também é uma chave Pix aleatória válida.
+    assert pix_aleatoria.is_valid("123e4567-e12b-12d1-a456-426655440000")

@@ -479,6 +479,26 @@ for m in extrair.find(texto):
 O texto pode ter até 1.000.000 de caracteres; acima disso, `InvalidLength`. Veja
 [Extração de texto livre](algoritmos/extrair.md).
 
+## Pix copia e cola
+
+`pix_copia_e_cola` confere o código do BR Code (o texto do QR Code do Pix):
+campos, GUI `br.gov.bcb.pix`, moeda, país e o CRC16. Aceita até 512
+caracteres e ignora espaços e quebras de linha nas pontas. Não é documento
+(sem `format` nem `generate`) e só confere o formato.
+
+```python
+from pybrdocs import pix_copia_e_cola
+
+codigo = (
+    "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-426655440000"
+    "5204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D"
+)
+pix_copia_e_cola.is_valid(codigo)  # True
+pix_copia_e_cola.validate(codigo[:-4] + "0000")  # InvalidChecksum: o CRC16 não confere
+```
+
+Veja [Pix copia e cola](algoritmos/pix_copia_e_cola.md).
+
 ## Meses: português e inglês {#meses-portugues-e-ingles}
 
 O módulo `meses` traduz o nome do mês entre português e inglês e dá a

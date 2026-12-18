@@ -23,7 +23,7 @@ cep.format("01001000")  # '01001-000'
   quando faz sentido, `generate`): CPF, CNPJ (numérico e o novo **alfanumérico**,
   que a Receita emite desde julho de 2026), CEP, PIS/PASEP/NIS/NIT, placa de
   veículo (antiga e Mercosul), RENAVAM, CNH, CNS, título de eleitor, certidão,
-  boleto, chave Pix aleatória, inscrição estadual (as 27 UFs) e telefone.
+  boleto, chave Pix aleatória, Pix copia e cola (formato e CRC16), inscrição estadual (as 27 UFs) e telefone.
 - **Dados de referência**: UFs, DDD, DDI, meses, feriados nacionais e de
   algumas UFs, e dias úteis (com Carnaval e Corpus Christi opcionais). Tudo embutido, sem rede.
 - **Nomes fictícios** (`pybrdocs.nome`) para dados de teste. Não é documento.
