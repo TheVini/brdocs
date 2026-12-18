@@ -43,6 +43,16 @@ formato.
   ciclo mais próximo, sem ler o relógio. **Aviso:** essa regra de escolha é do
   projeto, sem fonte oficial pública. Arrecadação (começa com 8) segue sem
   suporte e nada que já existe muda (ADR 0036).
+- Linha de comando: `pybrdocs boleto interpretar [valores]` (apelido `parse`)
+  lê banco, moeda, valor e vencimento de linhas digitáveis ou códigos de barras
+  (`boleto.parse`), em colunas separadas por tabulação ou, com `--json`, um
+  objeto JSON por linha (`bank`, `currency`, `amount` em texto, `due_date`).
+  `--referencia AAAA-MM-DD` (`--reference`) escolhe o ciclo do fator de
+  vencimento; **sem ela vale a data de hoje**. `pybrdocs pix_copia_e_cola
+  validar` (apelido `validate`) confere o Pix copia e cola (formato e CRC16),
+  com limite de 512 caracteres por código, e só aceita esse comando. Valor
+  recusado sai com código 1 e uso incorreto com 2, sem repetir o valor. Nada que
+  já existe muda (ADR 0038).
 - Linha de comando: `pybrdocs mascara mascarar <valores>` (apelido `mask`) esconde
   parte de CPF e CNPJ, e `pybrdocs extrair achar [texto]` (apelido `find`) acha
   CPF, CNPJ e CEP num texto vindo dos argumentos, de `--arquivo` (`--file`) ou da

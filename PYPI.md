@@ -81,6 +81,22 @@ pybrdocs extrair achar --mascara --json --arquivo observacoes.txt
 echo "CEP 01001-000" | pybrdocs extrair achar       # cep<TAB>01001-000<TAB>4<TAB>13
 ```
 
+Boleto e Pix: `pybrdocs boleto interpretar <valores>` (`boleto.parse`) escreve
+`banco`, `moeda`, `valor` e `vencimento` separados por tabulação, ou um objeto
+JSON por linha com `--json`. O fator de vencimento se repete a cada 9.000 dias,
+então `--referencia AAAA-MM-DD` escolhe o ciclo; **sem ela vale a data de hoje**
+(passe a data para um resultado que não muda com o dia). `pybrdocs
+pix_copia_e_cola validar '<código>'` confere o formato e o CRC16 do Pix copia e
+cola, que tem até 512 caracteres (entre aspas, por causa dos espaços; sem
+argumentos, lê um código por linha da entrada padrão). Sai com **1** se algum
+for inválido.
+
+```bash
+pybrdocs boleto interpretar --referencia 2026-12-18 "10499.00127 00200.001287 70000.000128 1 10990000016000"
+# 104<TAB>9<TAB>160.00<TAB>2025-06-01
+pybrdocs pix_copia_e_cola validar "$CODIGO"       # válido
+```
+
 Idioma: o padrão é o português. `--lang en` (ou `PYBRDOCS_LANG=en`; a opção vence a
 variável) troca a ajuda e as mensagens para inglês, e o sistema nunca escolhe
 por você. Em inglês valem também `validate`, `format` e `generate` e as opções
@@ -125,6 +141,13 @@ output is tab-separated `kind`, `value`, `start`, `end`, or a JSON list with
 `--json`; `--mask` masks the CPF and CNPJ found. `find` exits 1 when nothing is
 found (like `grep`) and 2 when the text is too long or the file cannot be read.
 See [ADR 0035](https://github.com/TheVini/pybrdocs/blob/main/docs/adr/0035-cli-mascara-e-extrair.md).
+
+The `boleto parse` command (also `interpretar`) prints bank, currency, amount
+and due date, tab-separated or as one JSON object per line with `--json`;
+`--reference YYYY-MM-DD` picks the cycle of the due-date factor (default: today).
+`pix_copia_e_cola validate` (also `validar`) checks the Pix copy-and-paste code
+(format and CRC16, up to 512 characters). See
+[ADR 0038](https://github.com/TheVini/pybrdocs/blob/main/docs/adr/0038-cli-boleto-e-pix.md).
 
 Exit codes: **0** all good, **1** some value invalid, **2** incorrect usage
 (same in both languages). The output never echoes the input value (privacy). In
