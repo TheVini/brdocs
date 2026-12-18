@@ -24,7 +24,8 @@ nem de versão.
    `docs/`, `CHANGELOG.md`) **continua só em português**; o README em inglês avisa
    isso onde aponta para esses arquivos.
 3. **Não há tradução do `PYPI.md`** (a página do PyPI segue em português) nem do
-   site. Quem quiser isso pede um ADR novo.
+   site. Quem quiser isso pede um ADR novo. *(O `PYPI.md` foi traduzido depois,
+   pelo [ADR 0041](0041-pypi-bilingue.md); o site segue só em português.)*
 4. O teste `tests/test_readme_en.py` confere que os blocos de código dos dois
    READMEs são idênticos e que as seções têm a mesma quantidade, para a tradução
    não ficar para trás sem aviso.
