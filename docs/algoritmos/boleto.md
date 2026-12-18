@@ -14,11 +14,11 @@ bancária:
     só manda os bancos convencionarem o modelo entre si, sem trazer a regra.
 
 !!! note "O que não é conferido"
-    Só o tamanho e os dígitos verificadores. O `pybrdocs` não olha se o fator de
-    vencimento é uma data possível (ele conta dias desde uma data base e já
-    foi reiniciado), nem o valor, nem o campo livre (que cada banco define), nem se o
-    boleto existe ou foi pago. Boletos de **arrecadação** (contas de consumo e
-    tributos), que começam com 8, usam outro padrão e **não** são suportados.
+    `is_valid` e `validate` só conferem o tamanho e os dígitos verificadores.
+    Nenhuma função olha o campo livre (que cada banco define) nem diz se o
+    boleto existe, venceu ou foi pago. Boletos de **arrecadação** (contas de
+    consumo e tributos), que começam com 8, usam outro padrão e **não** são
+    suportados.
 
 ## Código de barras (44 dígitos)
 
@@ -72,3 +72,42 @@ boleto.format("10499001270020000128770000000128110990000016000")
 
 `format` devolve a linha digitável como se imprime no boleto, em cinco campos.
 O código de barras não tem máscara e volta só com os dígitos.
+
+## Valor e vencimento (`parse`)
+
+`boleto.parse(valor, *, reference=...)` confere o boleto como `validate` e lê os
+campos de posição fixa do código de barras (a linha digitável é reorganizada
+antes), devolvendo um `BoletoInfo(bank, currency, amount, due_date)`:
+
+```python
+from datetime import date
+from pybrdocs import boleto
+
+linha = "10499.00127 00200.001287 70000.000128 1 10990000016000"
+boleto.parse(linha, reference=date(2000, 10, 1))
+# BoletoInfo(bank='104', currency='9', amount=Decimal('160.00'),
+#            due_date=datetime.date(2000, 10, 10))
+boleto.parse(linha, reference=date.today()).due_date  # o ciclo mais perto de hoje
+```
+
+- **Valor** (posições 10 a 19): 8 inteiros e 2 decimais, sem separador. Volta
+  como `Decimal` (centavos exatos). Zeros dizem que o boleto não traz valor e
+  `amount` é `None`.
+- **Fator de vencimento** (posições 6 a 9): dias desde **07/10/1997**. `0000`
+  quer dizer sem vencimento (`due_date` é `None`). O fator 9999 foi
+  21/02/2025; em 22/02/2025 o fator **voltou a 1000** e o ciclo, de 9.000
+  dias, se repete.
+- **Por que `reference`:** com a volta do fator, o mesmo número é mais de uma
+  data (o 1000 é 03/07/2000, 22/02/2025 e 14/10/2049). A função não lê o
+  relógio, então você diz de quando olha o boleto, e vale a data do ciclo mais
+  próxima dela (empate vai para o mais novo). Dentro de meio ciclo (4.500 dias)
+  do vencimento real, o resultado é exato. **Essa regra de escolha é do
+  projeto**: não há regra pública oficial (ADR 0036).
+
+!!! warning "Fontes"
+    O fator, a data base, o reinício e o valor zerado vêm do
+    [manual de código de barras do Santander](https://cms.santander.com.br/sites/WPS/documentos/arq-cobranca-barras-port-jul22/25-05-06_134319_codigo-de+barras-santander-abril-2025-v36-ptbr.pdf)
+    (abril de 2025); o `0000` como "sem fator" vem da especificação da Caixa
+    citada acima. A data do próximo reinício (13/10/2049, segundo a
+    [Convergência Digital](https://convergenciadigital.com.br/mercado/ti-acende-sinal-vermelho-para-evitar-apagao-em-erps-e-sistemas-bancarios-a-partir-do-dia-22-de-fevereiro/))
+    é o último dia com 9999 pela nossa conta; o 1000 volta em 14/10/2049.

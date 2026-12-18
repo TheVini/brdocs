@@ -6,6 +6,8 @@ ou empresa real conhecida (LGPD).
 """
 
 import random
+from datetime import date, timedelta
+from decimal import Decimal
 
 import pytest
 
@@ -1127,7 +1129,9 @@ class TestBoleto:
         # Sem a regra do prefixo, o DV geral estaria certo.
         assert boleto._mod11(barcode[:4] + barcode[5:]) == int(barcode[4])
         assert boleto.is_valid(barcode) is False
-        with pytest.raises(ValueError, match="arrecadação"):
+        with pytest.raises(
+            ValueError, match=r"^Boleto de arrecadação .* só cobrança\.$"
+        ):
             boleto.validate(barcode)
 
     def test_worked_example_from_the_spec(self):
@@ -1310,3 +1314,148 @@ class TestLeadingZeroRecipe:
         lost = str(int(number))
         assert not cnpj.is_valid(lost)
         assert cnpj.is_valid(lost.zfill(14))
+
+
+def _barcode(bank: str, factor: int, cents: int, free_field: str = "9" * 25) -> str:
+    # Monta um código de barras válido (só para os testes): sem boleto real.
+    rest = f"{factor:04d}{cents:010d}{free_field}"
+    head = f"{bank}9"
+    return f"{head}{boleto._mod11(head + rest)}{rest}"
+
+
+class TestBoletoParse:
+    REFERENCE = date(2026, 12, 18)
+
+    def test_spec_example_from_barcode_and_from_linha(self):
+        # Fator 1099 e valor 0000016000 (R$ 160,00), banco 104. Em 2000 o
+        # vencimento é 10/10/2000; em 2026 o ciclo mais próximo é o de 2025.
+        for value in (BOLETO_LINHA, BOLETO_DIGITS, BOLETO_BARCODE):
+            info = boleto.parse(value, reference=date(2000, 10, 1))
+            assert info == boleto.BoletoInfo(
+                bank="104",
+                currency="9",
+                amount=Decimal("160.00"),
+                due_date=date(2000, 10, 10),
+            )
+            assert boleto.parse(value, reference=self.REFERENCE).due_date == date(
+                2025, 6, 1
+            )
+
+    def test_amount_is_exact_decimal_with_two_places(self):
+        info = boleto.parse(_barcode("001", 1000, 1), reference=self.REFERENCE)
+        assert info.amount == Decimal("0.01")
+        assert str(info.amount) == "0.01"
+        big = boleto.parse(
+            _barcode("001", 1000, 9_999_999_999), reference=self.REFERENCE
+        )
+        assert big.amount == Decimal("99999999.99")
+
+    def test_zero_amount_and_zero_factor_mean_not_informed(self):
+        info = boleto.parse(_barcode("237", 0, 0), reference=self.REFERENCE)
+        assert info.amount is None
+        assert info.due_date is None
+        assert info.bank == "237"
+
+    @pytest.mark.parametrize(
+        ("factor", "expected"),
+        [
+            (1156, date(2000, 12, 6)),  # Santander: 06/12/2000 = 1156
+            (9999, date(2025, 2, 21)),  # último dia do ciclo antigo
+            (1000, date(2025, 2, 22)),  # Santander: a partir de 22/02/2025 = 1000
+            (1001, date(2025, 2, 23)),
+            (1002, date(2025, 2, 24)),
+        ],
+    )
+    def test_factor_vectors(self, factor, expected):
+        # Referência no dia esperado: o ciclo certo é o dele.
+        info = boleto.parse(_barcode("104", factor, 100), reference=expected)
+        assert info.due_date == expected
+
+    def test_cycle_follows_the_reference(self):
+        barcode = _barcode("104", 1000, 100)
+        assert boleto.parse(barcode, reference=date(2025, 2, 21)).due_date == date(
+            2025, 2, 22
+        )
+        assert boleto.parse(barcode, reference=date(2000, 7, 1)).due_date == date(
+            2000, 7, 3
+        )
+        # Próximo ciclo: 9999 é 13/10/2049 e o 1000 volta em 14/10/2049.
+        assert boleto.parse(barcode, reference=date(2049, 10, 14)).due_date == date(
+            2049, 10, 14
+        )
+        last = _barcode("104", 9999, 100)
+        assert boleto.parse(last, reference=date(2049, 10, 13)).due_date == date(
+            2049, 10, 13
+        )
+
+    def test_tie_goes_to_the_newer_cycle(self):
+        # Meio caminho entre 2000-07-03 e 2025-02-22 (factor 1000): 4500 dias.
+        first = date(2000, 7, 3)
+        barcode = _barcode("104", 1000, 100)
+        half = first + timedelta(days=4500)
+        assert boleto.parse(barcode, reference=half).due_date == date(2025, 2, 22)
+        before = half - timedelta(days=1)
+        assert boleto.parse(barcode, reference=before).due_date == first
+
+    def test_low_factors_only_exist_in_the_first_cycle(self):
+        info = boleto.parse(_barcode("104", 1, 100), reference=self.REFERENCE)
+        assert info.due_date == date(1997, 10, 8)
+
+    def test_reference_at_the_end_of_the_calendar_does_not_overflow(self):
+        info = boleto.parse(_barcode("104", 9999, 100), reference=date.max)
+        assert info.due_date is not None
+        assert info.due_date <= date.max
+
+    def test_last_day_of_the_calendar_is_kept(self):
+        # Fator 6755 no ciclo 324 cai exatamente em 9999-12-31: não recua.
+        info = boleto.parse(_barcode("104", 6755, 100), reference=date.max)
+        assert info.due_date == date.max
+        late = boleto.parse(_barcode("104", 9999, 100), reference=date.max)
+        assert late.due_date == date(9984, 3, 28)
+
+    def test_reference_before_the_base_date(self):
+        info = boleto.parse(_barcode("104", 1000, 100), reference=date.min)
+        assert info.due_date == date(2000, 7, 3)
+
+    def test_arrecadacao_is_not_supported(self):
+        head = "8019"
+        rest = BOLETO_BARCODE[5:]
+        barcode = f"{head}{boleto._mod11(head + rest)}{rest}"
+        with pytest.raises(
+            ValueError, match=r"^Boleto de arrecadação .* só cobrança\.$"
+        ):
+            boleto.parse(barcode, reference=self.REFERENCE)
+
+    @pytest.mark.parametrize(
+        ("value", "message"),
+        [
+            ("123", "44 .* ou 47"),
+            ("<b>" + BOLETO_DIGITS + "</b>", "inválid|caracter"),
+            (BOLETO_LINHA.replace(" 1 ", " 2 "), "dígito verificador"),
+        ],
+    )
+    def test_invalid_input_raises_like_validate(self, value, message):
+        with pytest.raises(ValueError, match=message):
+            boleto.parse(value, reference=self.REFERENCE)
+
+    @pytest.mark.parametrize("value", NOT_STRINGS)
+    def test_non_str_raises_type_error(self, value):
+        with pytest.raises(TypeError):
+            boleto.parse(value, reference=self.REFERENCE)
+
+    @pytest.mark.parametrize("reference", ["2026-12-18", 20261218, None])
+    def test_reference_must_be_a_date(self, reference):
+        with pytest.raises(TypeError, match=r"^reference deve ser date\.$"):
+            boleto.parse(BOLETO_DIGITS, reference=reference)  # type: ignore[arg-type]
+
+    def test_error_messages_do_not_repeat_the_input(self):
+        bad = BOLETO_LINHA.replace(" 1 ", " 2 ")
+        with pytest.raises(ValueError) as error:
+            boleto.parse(bad, reference=self.REFERENCE)
+        assert BOLETO_DIGITS[:10] not in str(error.value)
+
+    def test_reference_is_required_and_keyword_only(self):
+        with pytest.raises(TypeError):
+            boleto.parse(BOLETO_DIGITS)  # type: ignore[call-arg]
+        with pytest.raises(TypeError):
+            boleto.parse(BOLETO_DIGITS, self.REFERENCE)  # type: ignore[misc]

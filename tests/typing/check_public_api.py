@@ -151,3 +151,16 @@ def name_params_are_keyword_only() -> str:
 
 
 name_is_not_a_document: Document = nome  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
+
+
+# Boleto: ``parse`` pede a data de referência só por nome e devolve BoletoInfo.
+info: boleto.BoletoInfo = boleto.parse(
+    "10499001270020000128770000000128110990000016000", reference=date(2026, 12, 18)
+)
+info_due: date | None = info.due_date
+info_bank: str = info.bank
+
+
+def boleto_reference_by_name() -> boleto.BoletoInfo:
+    # Nunca chamada: só o type checker olha. A referência é só por nome.
+    return boleto.parse("1", date(2026, 12, 18))  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue, reportUnknownVariableType]

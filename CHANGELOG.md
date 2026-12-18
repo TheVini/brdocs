@@ -21,6 +21,15 @@ formato.
 
 ### Adicionado
 
+- `pybrdocs.boleto.parse(valor, *, reference)`: confere o boleto de cobrança (44
+  ou 47 dígitos) como `validate` e devolve `BoletoInfo(bank, currency, amount,
+  due_date)`: banco, moeda, valor (`Decimal`, ou `None` se o campo é zero) e
+  vencimento (`date`, ou `None` se o fator é `0000`). O fator de vencimento
+  conta dias desde 07/10/1997 e voltou a 1000 em 22/02/2025, então o mesmo
+  fator é mais de uma data: `reference` (só por nome, obrigatório) escolhe o
+  ciclo mais próximo, sem ler o relógio. **Aviso:** essa regra de escolha é do
+  projeto, sem fonte oficial pública. Arrecadação (começa com 8) segue sem
+  suporte e nada que já existe muda (ADR 0036).
 - Linha de comando: `pybrdocs mascara mascarar <valores>` (apelido `mask`) esconde
   parte de CPF e CNPJ, e `pybrdocs extrair achar [texto]` (apelido `find`) acha
   CPF, CNPJ e CEP num texto vindo dos argumentos, de `--arquivo` (`--file`) ou da

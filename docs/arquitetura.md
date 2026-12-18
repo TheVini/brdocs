@@ -135,6 +135,7 @@ docstring (ver ADR 0010). Resumo, no pior caso, com n = tamanho da entrada:
 | `ddd.is_valid`, `ddd.validate`, `ddd.ufs` | O(1) | O(1) | Mesma recusa antecipada pelo tamanho; a busca num dicionário de 67 entradas é O(1). |
 | `nome.first_name`, `nome.last_name` | O(1) | O(1) | Um ou dois sorteios em listas de tamanho fixo (200). |
 | `nome.full_name` | O(k) | O(k) | k = nomes + sobrenomes, limitado a 400; `random.sample` copia no máximo uma lista de 200. |
+| `boleto.parse` | O(1) | O(1) | Valida como `validate` (tamanho limitado a 64 antes da varredura); depois lê campos de posição fixa e escolhe o ciclo do fator de vencimento por aritmética de inteiros, sem laço (ADR 0036). |
 | `mascara.mask` | O(1) | O(1) | Entrada acima de 64 caracteres é recusada por `len` antes de qualquer varredura; depois são fatias de tamanho fixo (11 ou 14 caracteres). |
 | `extrair.find` | O(n) | O(m) | n = tamanho do texto, limitado a `MAX_TEXT_LENGTH` (1.000.000, ADR 0034; é a exceção ao limite de 64 do ADR 0008) e checado por `len` antes de varrer; m = documentos achados (no máximo n / 9). São 3 varreduras de regex sem retrocesso e cada candidato custa O(1). |
 | `meses.number`, `name`, `abbreviation`, `is_valid` | O(1) | O(1) | O tamanho é checado (≤ 64) antes de copiar a entrada; a busca é num dicionário fixo de cerca de 70 chaves. |

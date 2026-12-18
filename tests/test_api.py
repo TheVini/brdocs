@@ -117,7 +117,7 @@ PUBLIC_API = {
     # Telefone aceita "(", ")" e "+" na entrada, só nele (ADR 0022).
     telefone: ["format", "generate", "is_valid", "to_e164", "validate"],
     certidao: ["format", "generate", "is_valid", "validate"],
-    boleto: ["format", "is_valid", "validate"],
+    boleto: ["BoletoInfo", "format", "is_valid", "parse", "validate"],
     pix_aleatoria: ["format", "generate", "is_valid", "validate"],
     # A UF é parâmetro obrigatório: não cumpre o protocolo Document (ADR 0014).
     inscricao_estadual: ["SUPPORTED_UFS", "format", "generate", "is_valid", "validate"],
