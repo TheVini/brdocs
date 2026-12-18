@@ -31,6 +31,7 @@ from pybrdocs import (
     nome,
     pis,
     pix_aleatoria,
+    pix_copia_e_cola,
     placa,
     renavam,
     telefone,
@@ -92,6 +93,7 @@ PUBLIC_API = {
         "nome",
         "pis",
         "pix_aleatoria",
+        "pix_copia_e_cola",
         "placa",
         "renavam",
         "telefone",
@@ -133,6 +135,8 @@ PUBLIC_API = {
     ],
     # Não é documento: acha CPF, CNPJ e CEP em texto livre (ADR 0034).
     extrair: ["MAX_TEXT_LENGTH", "Match", "find"],
+    # Não é documento: confere o BR Code (formato e CRC16) do Pix (ADR 0037).
+    pix_copia_e_cola: ["MAX_PAYLOAD_LENGTH", "is_valid", "validate"],
     # Não é documento: só esconde parte de CPF e CNPJ (ADR 0033).
     mascara: ["mask"],
     # Dado de referência, não documento: não cumpre Document (ADR 0017).

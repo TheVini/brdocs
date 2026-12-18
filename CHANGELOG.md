@@ -21,6 +21,19 @@ formato.
 
 ### Adicionado
 
+- Módulo `pybrdocs.pix_copia_e_cola` para o Pix copia e cola (BR Code, o texto
+  do QR Code do Pix): `is_valid` (nunca lança), `validate` (lança
+  `InvalidFormat`, `InvalidLength` ou `InvalidChecksum`, e devolve o código sem
+  os espaços das pontas) e `MAX_PAYLOAD_LENGTH` (512). Confere os campos
+  `IITT<valor>` (GUI `br.gov.bcb.pix`, chave ou URL, moeda `986`, país `BR`,
+  nome, cidade, txid) e o CRC16 (CCITT-FALSE, 0x1021, início 0xFFFF), com os
+  exemplos do Manual de Padrões para Iniciação do Pix (CRC `1D3D` e `64E4`)
+  como vetores de teste. Não é documento: não tem `format` nem `generate` e é
+  exceção ao limite de 64 caracteres, com limite próprio de 512 e só ASCII
+  imprimível. **Aviso:** o limite de 512, os máximos de nome (25) e cidade (15)
+  e o formato do valor foram escritos de memória (Manual do BR Code, da EMV,
+  não lido). Não confirma se a chave ou a cobrança existe e não lê os campos.
+  Nada que já existe muda (ADR 0037).
 - `pybrdocs.boleto.parse(valor, *, reference)`: confere o boleto de cobrança (44
   ou 47 dígitos) como `validate` e devolve `BoletoInfo(bank, currency, amount,
   due_date)`: banco, moeda, valor (`Decimal`, ou `None` se o campo é zero) e

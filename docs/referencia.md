@@ -26,6 +26,8 @@ pública (ver a [política de versionamento](projeto/versionamento.md)).
 
 ::: pybrdocs.pix_aleatoria
 
+::: pybrdocs.pix_copia_e_cola
+
 ::: pybrdocs.inscricao_estadual
 
 ::: pybrdocs.telefone
