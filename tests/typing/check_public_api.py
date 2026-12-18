@@ -10,9 +10,11 @@ from __future__ import annotations
 
 import random
 from datetime import date
+from decimal import Decimal
 
 from pybrdocs import (
     boleto,
+    boleto_arrecadacao,
     cep,
     certidao,
     cnh,
@@ -53,6 +55,7 @@ documents: list[Document] = [
     titulo_eleitor,
     certidao,
     boleto,
+    boleto_arrecadacao,
     telefone,
     pix_aleatoria,
 ]
@@ -171,3 +174,11 @@ info_bank: str = info.bank
 def boleto_reference_by_name() -> boleto.BoletoInfo:
     # Nunca chamada: só o type checker olha. A referência é só por nome.
     return boleto.parse("1", date(2026, 12, 18))  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue, reportUnknownVariableType]
+
+
+# Boleto de arrecadação: ``parse`` devolve ArrecadacaoInfo (ADR 0039).
+collection: boleto_arrecadacao.ArrecadacaoInfo = boleto_arrecadacao.parse(
+    "84670000000109910422023123100000000000054321"
+)
+collection_segment: str = collection.segment
+collection_amount: Decimal | None = collection.amount

@@ -11,6 +11,7 @@ from hypothesis import strategies as st
 
 from pybrdocs import (
     boleto,
+    boleto_arrecadacao,
     cep,
     certidao,
     cnh,
@@ -39,6 +40,7 @@ VALID = {
     titulo_eleitor: "1598 8001 1171",  # gerado com random.Random(2026)
     certidao: "12490641552026584829880172196025",  # Random(2026)
     boleto: "10499.00127 00200.001287 70000.000128 1 10990000016000",  # Caixa
+    boleto_arrecadacao: "84670000000-9 10991042202-0 31231000000-4 00000054321-5",
     telefone: "(32) 95881-3998",  # gerado com random.Random(2026)
     pix_aleatoria: "f38b2ffc-80a4-4f5a-91c9-bc701e7ea419",  # Random(2026)
 }
@@ -190,6 +192,11 @@ def test_format_accepts_input_at_exact_length_limit(doc):
         (
             boleto,
             "Boleto contém caracteres não permitidos; "
+            "use só dígitos, espaços, '.', '-' e '/'.",
+        ),
+        (
+            boleto_arrecadacao,
+            "Boleto de arrecadação contém caracteres não permitidos; "
             "use só dígitos, espaços, '.', '-' e '/'.",
         ),
         (

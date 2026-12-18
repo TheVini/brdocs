@@ -13,6 +13,7 @@ import pytest
 
 from pybrdocs import (
     boleto,
+    boleto_arrecadacao,
     cep,
     certidao,
     cnh,
@@ -41,6 +42,7 @@ SCANNERS = [
     (titulo_eleitor, "only_digits"),
     (certidao, "only_digits"),
     (boleto, "only_digits"),
+    (boleto_arrecadacao, "only_digits"),
     (pix_aleatoria, "only_alnum"),
     (telefone, "only_digits"),
 ]

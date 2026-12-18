@@ -7,6 +7,8 @@ acrescente aqui com o link.
 - Serpro: https://serpro.gov.br/menu/noticias/videos/calculodvcnpjalfanaumerico.pdf
 - Caixa, especificação do código de barras de cobrança (padrão Febraban):
   https://tdn.totvs.com.br/download/attachments/271849056/EspecificacaoCodBarrasCobranca_11posicoes_NN.pdf
+- Febraban, layout de arrecadação com código de barras, versão 8 (seções 04, 07
+  e 09): https://cmsarquivos.febraban.org.br/Arquivos/documentos/PDF/Layout%20-%20C%C3%B3digo%20de%20Barras%20-%20Vers%C3%A3o%208%20-%2011_05_2026.pdf
 - BCB, Manual Operacional do DICT 8.5 (formato 8-4-4-4-12, RFC 4122) e Manual
   de Padrões para Iniciação do Pix 2.10.0, seção 2.5.1 (exemplo):
   https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf
@@ -20,6 +22,7 @@ import pytest
 
 from pybrdocs import (
     boleto,
+    boleto_arrecadacao,
     cnh,
     cnpj,
     pix_aleatoria,
@@ -176,3 +179,31 @@ def test_bcb_pix_copia_e_cola_examples():
     assert pix_copia_e_cola.is_valid(dynamic)
     # A chave do exemplo estático também é uma chave Pix aleatória válida.
     assert pix_aleatoria.is_valid("123e4567-e12b-12d1-a456-426655440000")
+
+
+def test_febraban_collection_dv_examples():
+    # Layout de arrecadação da Febraban, versão 8: o número "01230067896" tem DV
+    # 3 pelo módulo 10 (seção 07: soma 37, resto 7) e DV 0 pelo módulo 11 (seção
+    # 09: soma 176, resto 0).
+    assert boleto_arrecadacao._mod10("01230067896") == 3
+    assert boleto_arrecadacao._mod11("01230067896") == 0
+
+
+def test_collection_slip_example_of_another_implementation():
+    # Exemplo do README do pacote ``febraban-barcode`` (PyPI): a Febraban não
+    # publica um exemplo completo confiável, então é a conferência com outra
+    # implementação. DVs dos blocos 9, 0, 4 e 5 (módulo 10) e DV geral 7.
+    # https://pypi.org/project/febraban-barcode/0.3.5/
+    barcode = "84670000000109910422023123100000000000054321"
+    linha = "84670000000 9 10991042202 0 31231000000 4 00000054321 5"
+    assert boleto_arrecadacao.is_valid(barcode)
+    assert boleto_arrecadacao.is_valid(linha)
+    assert [
+        boleto_arrecadacao._mod10(barcode[i : i + 11]) for i in range(0, 44, 11)
+    ] == [
+        9,
+        0,
+        4,
+        5,
+    ]
+    assert boleto_arrecadacao._mod10(barcode[:3] + barcode[4:]) == 7

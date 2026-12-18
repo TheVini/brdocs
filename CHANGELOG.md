@@ -21,6 +21,20 @@ formato.
 
 ### Adicionado
 
+- Módulo `pybrdocs.boleto_arrecadacao` para o boleto de arrecadação (contas de
+  consumo e tributos, que começam com 8): `is_valid` (nunca lança), `validate`
+  (lança `InvalidFormat`, `InvalidLength` ou `InvalidChecksum`), `format` (a
+  linha digitável de 48 dígitos em 4 blocos `00000000000-0`; o código de barras
+  de 44 volta só com os dígitos) e `parse(valor)`, que devolve
+  `ArrecadacaoInfo(segment, value_id, amount)`. Confere o produto 8, o
+  identificador de valor (6 e 7 usam o módulo 10; 8 e 9, o módulo 11), o DV
+  geral e o DV de cada bloco da linha. `amount` é `Decimal` em reais só quando o
+  valor é efetivo (6 ou 8) e não é zero. Não lê o vencimento nem a empresa (estão
+  no campo livre), não confere o segmento e não diz se o boleto existe ou foi
+  pago. Regras do layout público da Febraban (versão 8); **aviso:** o único
+  exemplo completo conferido é o de outra biblioteca, porque o layout não traz
+  um. `pybrdocs.boleto` segue recusando o boleto de arrecadação, como antes
+  (ADR 0039).
 - Módulo `pybrdocs.pix_copia_e_cola` para o Pix copia e cola (BR Code, o texto
   do QR Code do Pix): `is_valid` (nunca lança), `validate` (lança
   `InvalidFormat`, `InvalidLength` ou `InvalidChecksum`, e devolve o código sem
@@ -41,8 +55,8 @@ formato.
   conta dias desde 07/10/1997 e voltou a 1000 em 22/02/2025, então o mesmo
   fator é mais de uma data: `reference` (só por nome, obrigatório) escolhe o
   ciclo mais próximo, sem ler o relógio. **Aviso:** essa regra de escolha é do
-  projeto, sem fonte oficial pública. Arrecadação (começa com 8) segue sem
-  suporte e nada que já existe muda (ADR 0036).
+  projeto, sem fonte oficial pública. Arrecadação (começa com 8) fica em
+  `boleto_arrecadacao` e nada que já existe muda (ADR 0036).
 - Linha de comando: `pybrdocs boleto interpretar [valores]` (apelido `parse`)
   lê banco, moeda, valor e vencimento de linhas digitáveis ou códigos de barras
   (`boleto.parse`), em colunas separadas por tabulação ou, com `--json`, um

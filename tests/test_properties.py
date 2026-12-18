@@ -13,6 +13,7 @@ from hypothesis import strategies as st
 
 from pybrdocs import (
     boleto,
+    boleto_arrecadacao,
     cep,
     certidao,
     cnh,
@@ -173,6 +174,54 @@ def _linha_from_barcode(barcode: str) -> str:
         + barcode[4]
         + barcode[5:19]
     )
+
+
+def _collection_mod11_reference(digits: str) -> int:
+    # Implementação independente da do módulo: pesos 2 a 9 da direita para a
+    # esquerda; resto 0 e 1 dão DV 0, resto 10 dá DV 1 (Febraban, seção 09).
+    weights = [2, 3, 4, 5, 6, 7, 8, 9]
+    total = sum(int(d) * weights[i % 8] for i, d in enumerate(reversed(digits)))
+    rest = total % 11
+    return 0 if rest in (0, 1) else 1 if rest == 10 else 11 - rest
+
+
+@st.composite
+def collection_barcodes(draw, value_ids="6789"):
+    segment = draw(st.sampled_from("12345679"))
+    value_id = draw(st.sampled_from(value_ids))
+    rest = draw(st.text(alphabet="0123456789", min_size=40, max_size=40))
+    head = f"8{segment}{value_id}"
+    mod = _mod10_reference if value_id in "67" else _collection_mod11_reference
+    return f"{head}{mod(head + rest)}{rest}"
+
+
+def _collection_linha(barcode: str) -> str:
+    mod = _mod10_reference if barcode[2] in "67" else _collection_mod11_reference
+    blocks = [barcode[i : i + 11] for i in range(0, 44, 11)]
+    return "".join(b + str(mod(b)) for b in blocks)
+
+
+@given(collection_barcodes())
+def test_collection_barcode_and_linha_are_valid(barcode):
+    assert boleto_arrecadacao.is_valid(barcode)
+    linha = _collection_linha(barcode)
+    assert boleto_arrecadacao.is_valid(linha)
+    assert boleto_arrecadacao.validate(boleto_arrecadacao.format(linha)) == linha
+    assert boleto_arrecadacao.parse(linha) == boleto_arrecadacao.parse(barcode)
+
+
+@given(
+    collection_barcodes(value_ids="67"),
+    st.integers(0, 47).filter(lambda n: n != 2),
+    st.integers(1, 9),
+)
+def test_changing_one_collection_digit_invalidates_the_linha(barcode, position, delta):
+    # Com o módulo 10, trocar qualquer um dos dígitos (menos o identificador de
+    # valor, que muda o módulo) é visto pelo DV do bloco ou pelo produto 8.
+    linha = _collection_linha(barcode)
+    changed = (int(linha[position]) + delta) % 10
+    broken = linha[:position] + str(changed) + linha[position + 1 :]
+    assert not boleto_arrecadacao.is_valid(broken)
 
 
 @given(boleto_barcodes())

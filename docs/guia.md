@@ -8,6 +8,7 @@ from datetime import date
 
 from pybrdocs import (
     boleto,
+    boleto_arrecadacao,
     cep,
     certidao,
     cnh,
@@ -59,6 +60,13 @@ certidao.is_valid("10453901552013100012021000012321")  # True (matrícula, 32 d�
 boleto.is_valid("10499.00127 00200.001287 70000.000128 1 10990000016000")  # True
 # Valor e vencimento: a data de referência escolhe o ciclo do fator (ADR 0036)
 boleto.parse("10499001270020000128770000000128110990000016000", reference=date.today())
+# Arrecadação (contas de consumo e tributos, 48 dígitos, começa com 8): módulo próprio
+boleto_arrecadacao.is_valid(
+    "84670000000-9 10991042202-0 31231000000-4 00000054321-5"
+)  # True
+boleto_arrecadacao.parse(
+    "84670000000109910422023123100000000000054321"
+).amount  # Decimal('10.99')
 pix_aleatoria.is_valid("123e4567-e12b-12d1-a456-426655440000")  # True
 # Inscrição estadual: a UF é obrigatória e só vale por nome
 inscricao_estadual.is_valid("110.042.490.114", uf="SP")  # True

@@ -52,7 +52,7 @@ O que o projeto **não** fará, para que o escopo não cresça sem controle:
 
 ```
 src/pybrdocs/
-├── __init__.py      # API pública (módulos importados sob demanda, ADR 0021): os módulos cpf, cnpj, cep, pis, placa, renavam, cnh, cns, titulo_eleitor, certidao, boleto, pix_aleatoria, pix_copia_e_cola, inscricao_estadual, telefone, mascara, extrair, meses, uf, types
+├── __init__.py      # API pública (módulos importados sob demanda, ADR 0021): os módulos cpf, cnpj, cep, pis, placa, renavam, cnh, cns, titulo_eleitor, certidao, boleto, boleto_arrecadacao, pix_aleatoria, pix_copia_e_cola, inscricao_estadual, telefone, mascara, extrair, meses, uf, types
 ├── types.py         # contrato (Protocol) que todo documento cumpre
 ├── cpf.py           # um módulo por documento
 ├── cnpj.py
@@ -66,6 +66,7 @@ src/pybrdocs/
 ├── titulo_eleitor.py
 ├── certidao.py
 ├── boleto.py
+├── boleto_arrecadacao.py # boleto de arrecadação (48 dígitos, começa com 8; ADR 0039)
 ├── pix_aleatoria.py
 ├── pix_copia_e_cola.py # confere formato e CRC16 do Pix copia e cola; não é documento (ADR 0037)
 ├── inscricao_estadual.py
@@ -124,7 +125,7 @@ docstring (ver ADR 0010). Resumo, no pior caso, com n = tamanho da entrada:
 
 | Função | Tempo | Espaço | Por quê |
 |---|---|---|---|
-| `is_valid`, `format`, `validate` (CPF, CNPJ, CEP, PIS, placa, RENAVAM, CNH, CNS, título de eleitor, certidão, boleto, chave Pix aleatória, inscrição estadual, telefone) e `placa.to_mercosul`, `telefone.to_e164`, `placa.to_old` | O(1) | O(1) | `len` é O(1) e recusa entradas acima de 64 caracteres antes de varrê-las (ADR 0008); o cálculo do DV percorre uma quantidade fixa de caracteres. |
+| `is_valid`, `format`, `validate` (CPF, CNPJ, CEP, PIS, placa, RENAVAM, CNH, CNS, título de eleitor, certidão, boleto, boleto de arrecadação, chave Pix aleatória, inscrição estadual, telefone) e `placa.to_mercosul`, `telefone.to_e164`, `placa.to_old` | O(1) | O(1) | `len` é O(1) e recusa entradas acima de 64 caracteres antes de varrê-las (ADR 0008); o cálculo do DV percorre uma quantidade fixa de caracteres. |
 | `cpf.generate`, `cnpj.generate`, `pis.generate`, `renavam.generate`, `cnh.generate`, `cns.generate` | O(1) esperado | O(1) | Cada tentativa tem custo fixo; só repete se a base tiver todos os caracteres iguais (10^-8 no CPF e na CNH, 10^-9 no PIS e no RENAVAM, 10^-11 no CNPJ numérico; no CNS provisório, 1/11 por tentativa), então o esperado é cerca de 1 tentativa. Sem limite superior no pior caso. |
 | `placa.generate` | O(1) | O(1) | 7 sorteios, sem nova tentativa: toda combinação sorteada já é uma placa válida. |
 | `titulo_eleitor.generate` | O(1) | O(1) | 2 sorteios (sequencial de 1 a 99999999 e UF de 1 a 28), sem nova tentativa: toda base sorteada é válida. |
@@ -137,6 +138,7 @@ docstring (ver ADR 0010). Resumo, no pior caso, com n = tamanho da entrada:
 | `nome.first_name`, `nome.last_name` | O(1) | O(1) | Um ou dois sorteios em listas de tamanho fixo (200). |
 | `nome.full_name` | O(k) | O(k) | k = nomes + sobrenomes, limitado a 400; `random.sample` copia no máximo uma lista de 200. |
 | `boleto.parse` | O(1) | O(1) | Valida como `validate` (tamanho limitado a 64 antes da varredura); depois lê campos de posição fixa e escolhe o ciclo do fator de vencimento por aritmética de inteiros, sem laço (ADR 0036). |
+| `boleto_arrecadacao.parse` | O(1) | O(1) | Valida como `validate` (tamanho limitado a 64 antes da varredura, no máximo 48 dígitos); depois lê fatias de tamanho fixo (ADR 0039). |
 | `mascara.mask` | O(1) | O(1) | Entrada acima de 64 caracteres é recusada por `len` antes de qualquer varredura; depois são fatias de tamanho fixo (11 ou 14 caracteres). |
 | `pix_copia_e_cola.is_valid`, `validate` | O(n) | O(n) | n = tamanho do código, limitado a `MAX_PAYLOAD_LENGTH` (512, ADR 0037; é a exceção ao limite de 64 do ADR 0008) e checado por `len` antes de varrer; os campos são lidos por índice, uma passagem, e o CRC16 faz 8 passos por caractere. Na prática é O(1). |
 | `extrair.find` | O(n) | O(m) | n = tamanho do texto, limitado a `MAX_TEXT_LENGTH` (1.000.000, ADR 0034; é a exceção ao limite de 64 do ADR 0008) e checado por `len` antes de varrer; m = documentos achados (no máximo n / 9). São 3 varreduras de regex sem retrocesso e cada candidato custa O(1). |

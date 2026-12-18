@@ -54,6 +54,7 @@ nav:
       - Título de eleitor: algoritmos/titulo_eleitor.md
       - Certidão: algoritmos/certidao.md
       - Boleto: algoritmos/boleto.md
+      - Boleto de arrecadação: algoritmos/boleto_arrecadacao.md
       - Chave Pix aleatória: algoritmos/pix_aleatoria.md
       - Pix copia e cola: algoritmos/pix_copia_e_cola.md
       - Inscrição estadual: algoritmos/inscricao_estadual.md

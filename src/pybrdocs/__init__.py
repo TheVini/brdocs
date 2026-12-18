@@ -26,6 +26,7 @@ if TYPE_CHECKING:
     # execução eles são importados sob demanda por ``__getattr__`` (ADR 0021).
     from . import (
         boleto,
+        boleto_arrecadacao,
         cep,
         certidao,
         cnh,
@@ -56,6 +57,7 @@ if TYPE_CHECKING:
 __all__ = [
     "__version__",
     "boleto",
+    "boleto_arrecadacao",
     "cep",
     "certidao",
     "cnh",
@@ -95,7 +97,7 @@ def __getattr__(name: str) -> object:
 
     Note:
         Tempo e espaço O(1) por chamada, além do custo único de importar o
-        submódulo; o conjunto de nomes é fixo (26 módulos). Depois da primeira
+        submódulo; o conjunto de nomes é fixo (27 módulos). Depois da primeira
         vez o módulo vira atributo do pacote e esta função não roda mais.
 
     Examples:
@@ -112,6 +114,6 @@ def __dir__() -> list[str]:
     """Lista os submódulos mesmo antes de serem importados.
 
     Note:
-        Tempo O(k log k) e espaço O(k), com k = 26 nomes fixos.
+        Tempo O(k log k) e espaço O(k), com k = 27 nomes fixos.
     """
     return sorted({*globals(), *_SUBMODULES})
