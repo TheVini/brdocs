@@ -1,5 +1,7 @@
 # pybrdocs
 
+> 🇬🇧 [Read in English](README.en.md) (tradução deste README; veja o [ADR 0040](docs/adr/0040-readme-em-ingles.md)).
+
 [![CI](https://github.com/TheVini/pybrdocs/actions/workflows/ci.yml/badge.svg)](https://github.com/TheVini/pybrdocs/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/pybrdocs)](https://pypi.org/project/pybrdocs/)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
