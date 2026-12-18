@@ -1234,6 +1234,34 @@ def test_boleto_and_pix_appear_in_help_in_both_languages(capsys):
         assert word in out and "pix_copia_e_cola" in out and "--referencia" in out
 
 
+def test_boleto_rejects_command_from_another_group(capsys):
+    # Mata o mutante da chave de mensagem do boleto em main (ADR 0038): um
+    # comando de outro grupo deve dar erro de uso (2), não KeyError.
+    with pytest.raises(SystemExit) as exit_info:
+        _cli.main(["boleto", "achar", "x"])
+    assert exit_info.value.code == 2
+    assert "boleto" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("length", [60, 61, 62, 63, 64])
+def test_read_lines_keeps_lines_up_to_the_limit(length):
+    # Linhas até o limite passam inteiras, com ou sem quebra no fim; só a que
+    # passa do limite vira "x" * (limite + 1).
+    line = "a" * length
+    assert list(_cli._read_lines(io.StringIO(line + "\n"))) == [line]
+    assert list(_cli._read_lines(io.StringIO(line))) == [line]
+    assert list(_cli._read_lines(io.StringIO(line + "\r\n"))) == [line]
+
+
+def test_read_lines_replaces_longer_lines_and_drops_the_rest():
+    def read(text, **kwargs):
+        return list(_cli._read_lines(io.StringIO(text), **kwargs))
+
+    assert read("a" * 500 + "\nb\n") == ["x" * 65, "b"]
+    assert read("a" * 67 + "\nb\n") == ["x" * 65, "b"]
+    assert read("a" * 9 + "\nb\n", max_length=4) == ["x" * 5, "b"]
+
+
 def test_default_read_lines_limit_is_still_64(capsys, monkeypatch):
     code, out, _ = run(["cpf", "validar"], capsys, "1" * 100 + "\n", monkeypatch)
     assert code == 1 and "64" in out
