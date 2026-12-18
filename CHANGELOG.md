@@ -34,7 +34,7 @@ formato.
   pago. Regras do layout público da Febraban (versão 8); **aviso:** o único
   exemplo completo conferido é o de outra biblioteca, porque o layout não traz
   um. `pybrdocs.boleto` segue recusando o boleto de arrecadação, como antes
-  (ADR 0038).
+  (ADR 0039).
 - Módulo `pybrdocs.pix_copia_e_cola` para o Pix copia e cola (BR Code, o texto
   do QR Code do Pix): `is_valid` (nunca lança), `validate` (lança
   `InvalidFormat`, `InvalidLength` ou `InvalidChecksum`, e devolve o código sem

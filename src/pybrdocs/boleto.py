@@ -26,7 +26,7 @@ verificadores. :func:`parse` também lê o banco, a moeda, o valor e o venciment
 **Fora do escopo:** o módulo não confere o campo livre (que cada banco
 define), nem se o boleto existe, venceu ou foi pago. Também não cobre as
 contas de consumo e tributos (arrecadação, que começam com 8 e usam outro
-padrão): para elas, use :mod:`pybrdocs.boleto_arrecadacao` (ADR 0038).
+padrão): para elas, use :mod:`pybrdocs.boleto_arrecadacao` (ADR 0039).
 
 Examples:
     >>> from pybrdocs import boleto

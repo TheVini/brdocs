@@ -22,7 +22,7 @@ README do pacote ``febraban-barcode``, que é outra implementação.
 
 :func:`is_valid` e :func:`validate` só conferem o tamanho, o identificador de
 valor e os dígitos verificadores. :func:`parse` também lê o segmento, o
-identificador e o valor (ADR 0038).
+identificador e o valor (ADR 0039).
 
 **Fora do escopo:** o módulo não confere o segmento (a Febraban define 1 a 7 e
 9), a empresa nem o campo livre, não lê o vencimento (quando existe, está no

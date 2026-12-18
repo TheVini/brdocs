@@ -176,7 +176,7 @@ def boleto_reference_by_name() -> boleto.BoletoInfo:
     return boleto.parse("1", date(2026, 12, 18))  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue, reportUnknownVariableType]
 
 
-# Boleto de arrecadação: ``parse`` devolve ArrecadacaoInfo (ADR 0038).
+# Boleto de arrecadação: ``parse`` devolve ArrecadacaoInfo (ADR 0039).
 collection: boleto_arrecadacao.ArrecadacaoInfo = boleto_arrecadacao.parse(
     "84670000000109910422023123100000000000054321"
 )

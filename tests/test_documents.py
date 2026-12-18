@@ -1463,7 +1463,7 @@ class TestBoletoParse:
             boleto.parse(BOLETO_DIGITS, self.REFERENCE)  # type: ignore[misc]
 
 
-# --- Boleto de arrecadação (ADR 0038) -----------------------------------------
+# --- Boleto de arrecadação (ADR 0039) -----------------------------------------
 
 # Exemplo do README do pacote ``febraban-barcode`` (outra implementação): produto
 # 8, segmento 4, identificador 6 (módulo 10), DV geral 7; os DVs dos 4 blocos são

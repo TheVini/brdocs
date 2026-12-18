@@ -66,7 +66,7 @@ src/pybrdocs/
 ├── titulo_eleitor.py
 ├── certidao.py
 ├── boleto.py
-├── boleto_arrecadacao.py # boleto de arrecadação (48 dígitos, começa com 8; ADR 0038)
+├── boleto_arrecadacao.py # boleto de arrecadação (48 dígitos, começa com 8; ADR 0039)
 ├── pix_aleatoria.py
 ├── pix_copia_e_cola.py # confere formato e CRC16 do Pix copia e cola; não é documento (ADR 0037)
 ├── inscricao_estadual.py
@@ -138,7 +138,7 @@ docstring (ver ADR 0010). Resumo, no pior caso, com n = tamanho da entrada:
 | `nome.first_name`, `nome.last_name` | O(1) | O(1) | Um ou dois sorteios em listas de tamanho fixo (200). |
 | `nome.full_name` | O(k) | O(k) | k = nomes + sobrenomes, limitado a 400; `random.sample` copia no máximo uma lista de 200. |
 | `boleto.parse` | O(1) | O(1) | Valida como `validate` (tamanho limitado a 64 antes da varredura); depois lê campos de posição fixa e escolhe o ciclo do fator de vencimento por aritmética de inteiros, sem laço (ADR 0036). |
-| `boleto_arrecadacao.parse` | O(1) | O(1) | Valida como `validate` (tamanho limitado a 64 antes da varredura, no máximo 48 dígitos); depois lê fatias de tamanho fixo (ADR 0038). |
+| `boleto_arrecadacao.parse` | O(1) | O(1) | Valida como `validate` (tamanho limitado a 64 antes da varredura, no máximo 48 dígitos); depois lê fatias de tamanho fixo (ADR 0039). |
 | `mascara.mask` | O(1) | O(1) | Entrada acima de 64 caracteres é recusada por `len` antes de qualquer varredura; depois são fatias de tamanho fixo (11 ou 14 caracteres). |
 | `pix_copia_e_cola.is_valid`, `validate` | O(n) | O(n) | n = tamanho do código, limitado a `MAX_PAYLOAD_LENGTH` (512, ADR 0037; é a exceção ao limite de 64 do ADR 0008) e checado por `len` antes de varrer; os campos são lidos por índice, uma passagem, e o CRC16 faz 8 passos por caractere. Na prática é O(1). |
 | `extrair.find` | O(n) | O(m) | n = tamanho do texto, limitado a `MAX_TEXT_LENGTH` (1.000.000, ADR 0034; é a exceção ao limite de 64 do ADR 0008) e checado por `len` antes de varrer; m = documentos achados (no máximo n / 9). São 3 varreduras de regex sem retrocesso e cada candidato custa O(1). |

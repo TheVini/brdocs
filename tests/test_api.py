@@ -123,7 +123,7 @@ PUBLIC_API = {
     telefone: ["format", "generate", "is_valid", "to_e164", "validate"],
     certidao: ["format", "generate", "is_valid", "validate"],
     boleto: ["BoletoInfo", "format", "is_valid", "parse", "validate"],
-    # Boleto de arrecadação (48 dígitos, começa com 8), ADR 0038.
+    # Boleto de arrecadação (48 dígitos, começa com 8), ADR 0039.
     boleto_arrecadacao: ["ArrecadacaoInfo", "format", "is_valid", "parse", "validate"],
     pix_aleatoria: ["format", "generate", "is_valid", "validate"],
     # A UF é parâmetro obrigatório: não cumpre o protocolo Document (ADR 0014).

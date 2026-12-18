@@ -1,4 +1,4 @@
-# 0038. Boleto de arrecadação num módulo próprio
+# 0039. Boleto de arrecadação num módulo próprio
 
 - **Status:** Aceito
 - **Data:** 2026-12-18
