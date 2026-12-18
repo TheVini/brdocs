@@ -21,6 +21,14 @@ formato.
 
 ### Adicionado
 
+- Linha de comando: `pybrdocs mascara mascarar <valores>` (apelido `mask`) esconde
+  parte de CPF e CNPJ, e `pybrdocs extrair achar [texto]` (apelido `find`) acha
+  CPF, CNPJ e CEP num texto vindo dos argumentos, de `--arquivo` (`--file`) ou da
+  entrada padrão (até 1.000.000 de caracteres). A saída de `achar` são colunas
+  `tipo`, `valor`, `início` e `fim` separadas por tabulação, ou uma lista JSON
+  com `--json`; `--mascara` mascara os CPF e CNPJ achados. `achar` sai com 1 se
+  não achar nada e com 2 se o texto for longo demais ou o arquivo ilegível. Nada
+  que já existe muda (ADR 0035).
 - `pybrdocs.extrair.find`: acha CPF, CNPJ (numérico e alfanumérico) e CEP
   dentro de um texto livre, para limpeza de dados, e devolve `Match(kind, value,
   start, end)` em ordem de posição. Só devolve candidatos com os dígitos
@@ -28,14 +36,14 @@ formato.
   outros caracteres nem dentro de um número maior. Aceita textos de até
   `MAX_TEXT_LENGTH` (1.000.000) caracteres, exceção ao limite de 64 das funções
   dos documentos, que continua valendo; acima disso lança `InvalidLength`. Só
-  acha, não altera o texto. Não é documento: fica fora do contrato `Document` e
-  da linha de comando (ADR 0034).
+  acha, não altera o texto. Não é documento: fica fora do contrato `Document`
+  (ADR 0034).
 - `pybrdocs.mascara.mask`: esconde parte de um CPF ou CNPJ (numérico ou
   alfanumérico) para logs e relatórios. `mask("158.813.998-03")` devolve
   `'***.813.998-**'` e `mask("12.ABC.345/01DE-35")` devolve
   `'**.***.345/01DE-**'`. Não confere os dígitos verificadores e **não
   anonimiza**; o padrão de máscara não tem fonte oficial (ADR 0033). Não é
-  documento: fica fora do contrato `Document` e da linha de comando.
+  documento: fica fora do contrato `Document`.
 
 ## [0.5.0] - 2026-12-17
 

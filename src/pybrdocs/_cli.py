@@ -15,12 +15,18 @@ a UF é obrigatória só nesse documento.
 Dias úteis (ADR 0029): ``pybrdocs dias_uteis <verificar|proximo|somar|contar>``,
 com datas ``AAAA-MM-DD``, ``--uf`` e ``--facultativos`` opcionais. ``verificar``
 sai com 1 se alguma data não for dia útil; data inválida sai com 2.
+
+Máscara e extração (ADR 0035): ``pybrdocs mascara mascarar <valores>`` esconde
+parte de CPF e CNPJ; ``pybrdocs extrair achar [texto]`` acha CPF, CNPJ e CEP num
+texto (argumentos, ``--arquivo`` ou entrada padrão), com ``--json`` e
+``--mascara`` opcionais. ``achar`` sai com 1 se não achar nada.
 """
 
 from __future__ import annotations
 
 import argparse
 import importlib
+import json
 import os
 import random
 import sys
@@ -54,8 +60,12 @@ _DOCUMENTS = (
 )
 _IE = "inscricao_estadual"
 _DU = "dias_uteis"  # grupo de comandos próprio, fora de _DOCUMENTS (ADR 0029)
+_MASK = "mascara"  # grupo de comandos próprio, fora de _DOCUMENTS (ADR 0035)
+_FIND = "extrair"  # idem
 _COMMANDS = ("validar", "formatar", "gerar")
 _DU_COMMANDS = ("verificar", "proximo", "somar", "contar")
+_MASK_COMMANDS = ("mascarar",)
+_FIND_COMMANDS = ("achar",)
 # Apelidos em inglês (ADR 0026): valem além dos nomes em português, nunca no lugar.
 _COMMAND_ALIASES = {
     "validate": "validar",
@@ -65,6 +75,8 @@ _COMMAND_ALIASES = {
     "next": "proximo",
     "add": "somar",
     "count": "contar",
+    "mask": "mascarar",
+    "find": "achar",
 }
 _LANGS = ("pt", "en")
 _DEFAULT_LANG = "pt"
@@ -95,26 +107,40 @@ _TEXT: dict[str, dict[str, str]] = {
             "  pybrdocs cpf gerar --mascara --semente 7\n"
             "  pybrdocs inscricao_estadual validar --uf SP 110.042.490.114\n"
             "  pybrdocs dias_uteis somar --dias 5 --uf SP 2026-04-02\n"
+            "  pybrdocs mascara mascarar 158.813.998-03\n"
+            "  pybrdocs extrair achar --json --arquivo observacoes.txt\n"
             "  cat cpfs.txt | pybrdocs cpf validar"
         ),
         "document_metavar": "documento",
         "document_help": (
             "um de: {documents}. inscricao_estadual exige --uf. dias_uteis é um "
-            "grupo de comandos próprio: verificar, proximo, somar e contar."
+            "grupo de comandos próprio: verificar, proximo, somar e contar. mascara "
+            "(mascarar) e extrair (achar) também são grupos próprios."
         ),
         "command_metavar": "",
         "command_help": (
             "validar (saída 1 se algum for inválido), formatar ou gerar; em "
             "dias_uteis: verificar (saída 1 se algum não for dia útil), proximo, "
-            "somar ou contar."
+            "somar ou contar; em mascara: mascarar; em extrair: achar (saída 1 se "
+            "não achar nada)."
         ),
         "values_metavar": "valores",
         "values_help": (
             "valores a processar; sem valores (ou com '-'), lê uma linha por "
             "valor da entrada padrão. Não se usa em 'gerar'."
         ),
-        "quiet_help": "validar: não escreve nada, só o código de saída.",
-        "mask_help": "gerar: devolve o número com máscara.",
+        "quiet_help": (
+            "validar, verificar e achar: não escreve nada, só o código de saída."
+        ),
+        "mask_help": (
+            "gerar: devolve o número com máscara; achar: mostra CPF e CNPJ "
+            "mascarados (ADR 0033)."
+        ),
+        "json_help": "só para achar: escreve uma lista JSON (kind, value, start, end).",
+        "file_help": (
+            "só para achar: lê o texto deste arquivo (UTF-8; '-' é a entrada "
+            "padrão). Sem texto nos argumentos nem --arquivo, lê a entrada padrão."
+        ),
         "seed_help": "gerar: semente inteira, para o mesmo resultado a cada execução.",
         "count_help": "gerar: quantos números (1 a {max}; padrão 1).",
         "alnum_help": "gerar, só no cnpj: gera o formato alfanumérico.",
@@ -142,9 +168,16 @@ _TEXT: dict[str, dict[str, str]] = {
         "count_range": "--quantidade deve estar entre 1 e {max}.",
         "generate_no_values": "'gerar' não recebe valores.",
         "generate_only": (
-            "--mascara, --semente, --quantidade e --alfanumerico só valem em 'gerar'."
+            "--mascara, --semente, --quantidade e --alfanumerico só valem em 'gerar' "
+            "(e --mascara, também em 'achar')."
         ),
-        "quiet_only": "--silencioso só vale em 'validar' e 'verificar'.",
+        "quiet_only": "--silencioso só vale em 'validar', 'verificar' e 'achar'.",
+        "mask_commands": "mascara usa só o comando mascarar.",
+        "find_commands": "extrair usa só o comando achar.",
+        "find_only": "--json e --arquivo só valem em 'achar'.",
+        "find_source": "use o texto nos argumentos ou --arquivo, não os dois.",
+        "text_too_long": "texto longo demais: no máximo {max} caracteres.",
+        "file_error": "não foi possível ler o arquivo.",
         "uf_required": "inscricao_estadual exige --uf (sigla da UF).",
         "uf_only": "--uf só vale em inscricao_estadual e dias_uteis.",
         "du_commands": "dias_uteis usa os comandos verificar, proximo, somar e contar.",
@@ -180,28 +213,41 @@ _TEXT: dict[str, dict[str, str]] = {
             "  pybrdocs --lang en cpf generate --mask --seed 7\n"
             "  pybrdocs --lang en inscricao_estadual validate --uf SP 110.042.490.114\n"
             "  pybrdocs --lang en dias_uteis add --days 5 --uf SP 2026-04-02\n"
+            "  pybrdocs --lang en mascara mask 158.813.998-03\n"
+            "  pybrdocs --lang en extrair find --json --file notes.txt\n"
             "  cat cpfs.txt | PYBRDOCS_LANG=en pybrdocs cpf validate"
         ),
         "document_metavar": "document",
         "document_help": (
             "one of: {documents}. inscricao_estadual requires --uf. dias_uteis "
             "(business days) is a command group of its own: check, next, add "
-            "and count."
+            "and count. mascara (mask: hides part of a CPF or CNPJ) and extrair "
+            "(find: finds documents in free text) are groups of their own."
         ),
         "command_metavar": "command",
         "command_help": (
             "validate (exit 1 if any is invalid), format or generate; in "
             "dias_uteis: check (exit 1 if any is not a business day), next, add "
             "or count. Also the Portuguese names (validar, formatar, gerar, "
-            "verificar, proximo, somar, contar)."
+            "verificar, proximo, somar, contar, mascarar, achar); in mascara: "
+            "mask; in extrair: find (exit 1 if nothing is found)."
         ),
         "values_metavar": "values",
         "values_help": (
             "values to process; with no values (or '-'), reads one value per "
             "line from standard input. Not used with 'generate'."
         ),
-        "quiet_help": "validate: print nothing, only the exit code.",
-        "mask_help": "generate: return the number with its mask.",
+        "quiet_help": "validate, check and find: print nothing, only the exit code.",
+        "mask_help": (
+            "generate: return the number with its mask; find: show CPF and "
+            "CNPJ masked (ADR 0033)."
+        ),
+        "json_help": "find only: print a JSON list (kind, value, start, end).",
+        "file_help": (
+            "find only: read the text from this file (UTF-8; '-' is standard "
+            "input). With no text in the arguments and no --file, reads "
+            "standard input."
+        ),
         "seed_help": "generate: integer seed, for the same result on every run.",
         "count_help": "generate: how many numbers (1 to {max}; default 1).",
         "alnum_help": "generate, cnpj only: generate the alphanumeric format.",
@@ -229,9 +275,16 @@ _TEXT: dict[str, dict[str, str]] = {
         "count_range": "--count must be between 1 and {max}.",
         "generate_no_values": "'generate' takes no values.",
         "generate_only": (
-            "--mask, --seed, --count and --alphanumeric only apply to 'generate'."
+            "--mask, --seed, --count and --alphanumeric only apply to 'generate' "
+            "(and --mask, also to 'find')."
         ),
-        "quiet_only": "--quiet only applies to 'validate' and 'check'.",
+        "quiet_only": "--quiet only applies to 'validate', 'check' and 'find'.",
+        "mask_commands": "mascara uses only the command mask.",
+        "find_commands": "extrair uses only the command find.",
+        "find_only": "--json and --file only apply to 'find'.",
+        "find_source": "use the text in the arguments or --file, not both.",
+        "text_too_long": "text too long: at most {max} characters.",
+        "file_error": "could not read the file.",
         "uf_required": "inscricao_estadual requires --uf (state code).",
         "uf_only": "--uf only applies to inscricao_estadual and dias_uteis.",
         "du_commands": "dias_uteis uses the commands check, next, add and count.",
@@ -365,14 +418,16 @@ def _build_parser(lang: str) -> _Parser:
     parser.add_argument(
         "documento",
         type=lambda value: value.lower().replace("-", "_"),
-        choices=(*_DOCUMENTS, _IE, _DU),
+        choices=(*_DOCUMENTS, _IE, _DU, _MASK, _FIND),
         metavar=text["document_metavar"],
-        help=text["document_help"].format(documents=", ".join((*_DOCUMENTS, _IE, _DU))),
+        help=text["document_help"].format(
+            documents=", ".join((*_DOCUMENTS, _IE, _DU, _MASK, _FIND))
+        ),
     )
     parser.add_argument(
         "comando",
         type=_command,
-        choices=(*_COMMANDS, *_DU_COMMANDS),
+        choices=(*_COMMANDS, *_DU_COMMANDS, *_MASK_COMMANDS, *_FIND_COMMANDS),
         metavar=text["command_metavar"] or None,
         help=text["command_help"],
     )
@@ -407,6 +462,8 @@ def _build_parser(lang: str) -> _Parser:
         action="store_true",
         help=text["alnum_help"],
     )
+    parser.add_argument("--json", action="store_true", help=text["json_help"])
+    parser.add_argument("--arquivo", "--file", metavar="ARQ", help=text["file_help"])
     parser.add_argument("--uf", "--state", metavar="UF", help=text["uf_help"])
     parser.add_argument("--dias", "--days", type=int, help=text["days_help"])
     parser.add_argument(
@@ -725,6 +782,109 @@ def _run_dias(
     )
 
 
+def _mask_all(values: Sequence[str], *, lang: str) -> int:
+    """Mascara cada valor (CPF ou CNPJ) com ``mascara.mask`` (ADR 0035).
+
+    A saída é o número mascarado, um por linha. Valor recusado vai para o
+    stderr como "valor N: motivo", sem repetir o valor (ADR 0006), e o código
+    de saída é 1.
+
+    Note:
+        Tempo O(k) e espaço O(1), k = quantidade de valores; cada ``mask`` é
+        O(1) (ADR 0008).
+    """
+    from . import mascara
+
+    text = _TEXT[lang]
+    status = 0
+    for number, value in enumerate(_inputs(values), start=1):
+        try:
+            print(mascara.mask(value))
+        except ValidationError as erro:
+            status = 1
+            message = text["bad_value"].format(
+                number=number, reason=_reason(erro, lang)
+            )
+            print(message, file=sys.stderr)
+    return status
+
+
+def _read_text(values: Sequence[str], path: str | None) -> str:
+    """Lê o texto de ``extrair achar``: argumentos, ``--arquivo`` ou stdin.
+
+    Lê no máximo ``MAX_TEXT_LENGTH + 1`` caracteres, o bastante para o
+    ``find`` recusar o excesso sem guardar um arquivo gigante na memória.
+    Os argumentos são juntados por um espaço, como a frase digitada no shell.
+
+    Raises:
+        OSError: Se o arquivo não puder ser lido.
+
+    Note:
+        Tempo O(t) e espaço O(t), t = ``MAX_TEXT_LENGTH`` + 1 no máximo
+        (1.000.001); a leitura para aí.
+    """
+    from .extrair import MAX_TEXT_LENGTH
+
+    limit = MAX_TEXT_LENGTH + 1
+    if path is not None and path != "-":
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            return handle.read(limit)
+    if path is None and values and list(values) != ["-"]:
+        return " ".join(values)[:limit]
+    return sys.stdin.read(limit)
+
+
+def _find_all(args: argparse.Namespace, *, lang: str) -> int:
+    """Acha CPF, CNPJ e CEP num texto com ``extrair.find`` (ADR 0035).
+
+    Saída: uma linha por achado, ``tipo<TAB>valor<TAB>início<TAB>fim``, ou uma
+    lista JSON com ``--json``. Com ``--mascara``, CPF e CNPJ saem mascarados
+    (``mascara.mask``); o CEP não é mascarado. Códigos: 0 achou algo, 1 não
+    achou nada (como o ``grep``), 2 texto longo demais ou arquivo ilegível. As
+    mensagens de erro nunca repetem o texto nem o nome do arquivo (ADR 0006).
+
+    Note:
+        Tempo O(n) e espaço O(m), n = tamanho do texto (no máximo
+        ``MAX_TEXT_LENGTH``) e m = achados; mascarar cada um é O(1).
+    """
+    from . import extrair, mascara
+
+    text = _TEXT[lang]
+    try:
+        content = _read_text(args.valores, args.arquivo)
+    except OSError:
+        print(text["file_error"], file=sys.stderr)
+        return _USAGE_ERROR
+    try:
+        found = extrair.find(content)
+    except InvalidLength:
+        message = text["text_too_long"].format(max=extrair.MAX_TEXT_LENGTH)
+        print(message, file=sys.stderr)
+        return _USAGE_ERROR
+    if not args.silencioso:
+        rows = [
+            (
+                m.kind,
+                mascara.mask(m.value) if args.mascara and m.kind != "cep" else m.value,
+                m.start,
+                m.end,
+            )
+            for m in found
+        ]
+        if args.json:
+            keys = ("kind", "value", "start", "end")
+            print(
+                json.dumps(
+                    [dict(zip(keys, row, strict=True)) for row in rows],
+                    ensure_ascii=False,
+                )
+            )
+        else:
+            for row in rows:
+                print("\t".join(str(item) for item in row))
+    return 0 if found else 1
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Executa a linha de comando e devolve o código de saída.
 
@@ -754,10 +914,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_intermixed_args(argv)
     name: str = args.documento
     command: str = args.comando
-    commands = _DU_COMMANDS if name == _DU else _COMMANDS
+    commands, key = {
+        _DU: (_DU_COMMANDS, "du_commands"),
+        _MASK: (_MASK_COMMANDS, "mask_commands"),
+        _FIND: (_FIND_COMMANDS, "find_commands"),
+    }.get(name, (_COMMANDS, "doc_commands"))
     if command not in commands:
-        key = "du_commands" if name == _DU else "doc_commands"
         parser.error(text[key].format(name=name))
+    if (args.json or args.arquivo is not None) and command != "achar":
+        parser.error(text["find_only"])
+    if args.arquivo is not None and args.valores:
+        parser.error(text["find_source"])
     options = _uf_options(parser, name, args.uf)
     if args.facultativos and name != _DU:
         parser.error(text["optional_only"])
@@ -769,13 +936,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _generate(parser, name, args, options)
     if (
         args.quantidade != 1
-        or args.mascara
+        or (args.mascara and command != "achar")
         or args.semente is not None
         or args.alfanumerico
     ):
         parser.error(text["generate_only"])
-    if args.silencioso and command not in {"validar", "verificar"}:
+    if args.silencioso and command not in {"validar", "verificar", "achar"}:
         parser.error(text["quiet_only"])
+    if name == _MASK:
+        return _mask_all(args.valores, lang=lang)
+    if name == _FIND:
+        return _find_all(args, lang=lang)
     if name == _DU:
         return _run_dias(parser, command, args, options)
     module = cast(_Module, importlib.import_module(f"pybrdocs.{name}"))
