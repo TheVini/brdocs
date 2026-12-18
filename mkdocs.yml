@@ -58,6 +58,7 @@ nav:
       - Inscrição estadual: algoritmos/inscricao_estadual.md
       - Telefone: algoritmos/telefone.md
       - Nomes fictícios: algoritmos/nome.md
+      - Mascaramento: algoritmos/mascara.md
       - UFs e vizinhos: algoritmos/uf.md
       - Feriados: algoritmos/feriados.md
       - Dias úteis: algoritmos/dias_uteis.md

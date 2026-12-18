@@ -49,6 +49,7 @@ cep.format("01001000")  # '01001-000'
 | Chave Pix aleatória | ✅ (só formato) | ✅ (UUID com hífens, minúsculas) | ✅ | UUID do DICT (formato do Manual Operacional do DICT, RFC 4122). Aceita qualquer versão de UUID e qualquer caixa. Só esta chave: CPF e CNPJ têm módulo próprio, e telefone e e-mail não têm regra única. Não confirma se a chave existe. |
 | Telefone | ✅ (só formato) | ✅ `(11) 99999-9999` (`to_e164` dá `+5511999999999`) | ✅ `mobile=False` para fixo | Só números do Brasil: DDD de `pybrdocs.ddd`, celular de 9 dígitos (começa em 9) e fixo de 8 (começa de 2 a 6); `+55` opcional. Aceita `(`, `)` e `+`, só aqui (ADR 0022). Não cobre outros países, `0800`, `4004` nem códigos curtos. Regras conferidas com a Resolução 749/2022 da Anatel; o celular aceita só o 9, embora a norma reserve também 7 e 8. Não confirma se a linha existe. |
 | Nomes fictícios (`pybrdocs.nome`) | | | ✅ `full_name`, `first_name`, `last_name` | Não é documento: só gera nomes para dados de teste, com quantos nomes e sobrenomes quiser (`full_name(first_names=2, surnames=3)`). Sorteio entre os 200 nomes femininos, 200 masculinos e 200 sobrenomes mais comuns do Censo 2022 do IBGE. Acentos e partículas ("dos Santos") **foram postos de memória**. |
+| Mascaramento (`pybrdocs.mascara`) | | | | Não é documento: `mask` esconde parte de **CPF** e **CNPJ** (`158.813.998-03` vira `***.813.998-**`) para logs e relatórios. Não confere os dígitos verificadores e **não anonimiza**. Padrão sem fonte oficial (ADR 0033). |
 | Inscrição estadual | ✅ | ✅ (máscara da UF) | ✅ | **todas as 27 UFs**; a UF é obrigatória e só por nome (`is_valid(valor, uf="SP")`), e uma UF sem regra lança `ValueError`. BA aceita 8 ou 9 dígitos, RN 9 ou 10, PE o e-Fisco (9) e o antigo CACEPE (14), e RO e TO também o formato antigo. Regras dos roteiros do Sintegra (e, em GO, da secretaria), com lacunas sinalizadas (RJ e DF sem roteiro oficial legível; MG, SP, BA, GO, PE, AM, MA, MT, MS, PB, RN, TO, RR e AP com lacunas). Só inscrições numéricas (sem a de produtor rural de SP). |
 
 ## UFs (dado de referência)
@@ -315,7 +316,9 @@ pandas, PySpark, Great Expectations e Pydantic, e o antes e depois do CNPJ alfan
 ## Privacidade (LGPD)
 
 A biblioteca não registra, não imprime e não envia nenhum dado. As mensagens
-de erro não repetem o número recebido, para não vazar dados em logs.
+de erro não repetem o número recebido, para não vazar dados em logs. Para
+mostrar um CPF ou CNPJ em log ou relatório, use `pybrdocs.mascara.mask`
+(`'***.813.998-**'`); isso reduz a exposição, mas não anonimiza.
 
 Ao abrir uma issue ou escrever testes, **não use CPF, CNPJ ou outros números
 reais**: gere exemplos com `generate` e uma semente fixa. Para uso em empresas

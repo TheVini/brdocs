@@ -24,6 +24,7 @@ from pybrdocs import (
     dias_uteis,
     feriados,
     inscricao_estadual,
+    mascara,
     meses,
     nome,
     pis,
@@ -83,6 +84,7 @@ ddi_ok: bool = ddi.is_valid("55")
 ddi_countries: tuple[str, ...] = ddi.countries("1")
 ddd_ok: bool = ddd.is_valid("11")
 ddd_ufs: tuple[str, ...] = ddd.ufs("61")
+hidden: str = mascara.mask("158.813.998-03")
 month_pt: str = meses.name("March")
 month_en: str = meses.name(3, lang="en")
 month_abbr: str = meses.abbreviation("set", lang="en", abnt=True)

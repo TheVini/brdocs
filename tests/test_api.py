@@ -25,6 +25,7 @@ from pybrdocs import (
     dias_uteis,
     feriados,
     inscricao_estadual,
+    mascara,
     meses,
     nome,
     pis,
@@ -84,6 +85,7 @@ PUBLIC_API = {
         "exceptions",
         "feriados",
         "inscricao_estadual",
+        "mascara",
         "meses",
         "nome",
         "pis",
@@ -127,6 +129,8 @@ PUBLIC_API = {
         "is_business_day",
         "next_business_day",
     ],
+    # Não é documento: só esconde parte de CPF e CNPJ (ADR 0033).
+    mascara: ["mask"],
     # Dado de referência, não documento: não cumpre Document (ADR 0017).
     meses: ["Language", "abbreviation", "is_valid", "name", "number"],
     # Nome não é documento: só gera, fora do protocolo Document (ADR 0018).

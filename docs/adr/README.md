@@ -38,3 +38,4 @@ Modelo: copie [`0000-modelo.md`](https://github.com/TheVini/pybrdocs/blob/main/d
 | [0030](0030-feriados-estaduais-com-aviso.md) | Feriados estaduais com aviso: Goiás e Santa Catarina | Aceito |
 | [0031](0031-conferencia-de-dados-ddi-ddd.md) | Conferência periódica das tabelas de DDI e DDD, fora do pacote | Aceito |
 | [0032](0032-sbom-no-ci.md) | SBOM CycloneDX gerado no CI de publicação, fora do pacote | Aceito |
+| [0033](0033-mascaramento-de-documentos.md) | Mascaramento de CPF e CNPJ em módulo próprio | Aceito |

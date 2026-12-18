@@ -32,6 +32,8 @@ pública (ver a [política de versionamento](projeto/versionamento.md)).
 
 ::: pybrdocs.ddi
 ::: pybrdocs.ddd
+::: pybrdocs.mascara
+
 ::: pybrdocs.meses
 
 ::: pybrdocs.nome
