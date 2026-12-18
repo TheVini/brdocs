@@ -19,6 +19,16 @@ formato.
 
 ## [Não lançado]
 
+### Adicionado
+
+- Linha de comando: o documento `boleto_arrecadacao` (também `boleto-arrecadacao`)
+  com `validar`, `formatar` e `interpretar` (apelido `parse`), para a linha
+  digitável de 48 dígitos e o código de barras de 44 do boleto de arrecadação.
+  `interpretar` escreve `segmento`, `identificador` e `valor` separados por
+  tabulação, ou um objeto JSON por linha (`segment`, `value_id`, `amount`) com
+  `--json`; não lê vencimento e `--referencia` não vale nele (ADR 0042). Não tem
+  `gerar`.
+
 ### Alterado
 
 - A página do PyPI (`PYPI.md`) ganhou uma versão em inglês na mesma página, depois
