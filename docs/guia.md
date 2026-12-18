@@ -432,6 +432,25 @@ mascara.mask("123")  # InvalidLength (sem repetir o valor)
 Não confere os dígitos verificadores e **não anonimiza**: veja
 [Mascaramento](algoritmos/mascara.md).
 
+## Achar documentos num texto: `find`
+
+Para limpar dados, `extrair.find` procura CPF, CNPJ (numérico e alfanumérico) e
+CEP dentro de um texto livre e devolve cada um com a posição. Só entram os que
+têm os dígitos verificadores corretos (o CEP, só com hífen).
+
+```python
+from pybrdocs import extrair
+
+texto = "Cliente 158.813.998-03, CEP 01001-000, protocolo 1.158.813.998-03"
+for m in extrair.find(texto):
+    print(m.kind, m.value, m.start, m.end)
+# cpf 158.813.998-03 8 22
+# cep 01001-000 28 37  (o protocolo, parte de um número maior, fica de fora)
+```
+
+O texto pode ter até 1.000.000 de caracteres; acima disso, `InvalidLength`. Veja
+[Extração de texto livre](algoritmos/extrair.md).
+
 ## Meses: português e inglês {#meses-portugues-e-ingles}
 
 O módulo `meses` traduz o nome do mês entre português e inglês e dá a

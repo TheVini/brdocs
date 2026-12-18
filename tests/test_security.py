@@ -260,3 +260,17 @@ def test_mask_rejects_wrapped_input_without_echoing_it(wrapper):
         mascara.mask(wrapper.format(VALID[cpf]))
     assert "158" not in str(error.value)
     assert "script" not in str(error.value)
+
+
+def test_find_huge_text_is_rejected_before_scanning(monkeypatch):
+    # pybrdocs.extrair.find recusa texto acima do limite sem varrê-lo (ADR 0034).
+    from pybrdocs import extrair
+
+    def boom(*_a: object, **_k: object) -> None:
+        raise AssertionError("o texto grande foi varrido antes de ser recusado")
+
+    monkeypatch.setattr(
+        extrair, "_PATTERNS", ((("cpf", type("P", (), {"finditer": boom})(), boom),))
+    )
+    with pytest.raises(ValueError):
+        extrair.find("1" * (extrair.MAX_TEXT_LENGTH + 1))

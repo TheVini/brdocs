@@ -22,6 +22,7 @@ from pybrdocs import (
     ddd,
     ddi,
     dias_uteis,
+    extrair,
     feriados,
     inscricao_estadual,
     mascara,
@@ -85,6 +86,8 @@ ddi_countries: tuple[str, ...] = ddi.countries("1")
 ddd_ok: bool = ddd.is_valid("11")
 ddd_ufs: tuple[str, ...] = ddd.ufs("61")
 hidden: str = mascara.mask("158.813.998-03")
+found: tuple[extrair.Match, ...] = extrair.find("CPF 158.813.998-03")
+found_kind: str = found[0].kind if found else ""
 month_pt: str = meses.name("March")
 month_en: str = meses.name(3, lang="en")
 month_abbr: str = meses.abbreviation("set", lang="en", abnt=True)

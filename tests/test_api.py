@@ -23,6 +23,7 @@ from pybrdocs import (
     ddd,
     ddi,
     dias_uteis,
+    extrair,
     feriados,
     inscricao_estadual,
     mascara,
@@ -83,6 +84,7 @@ PUBLIC_API = {
         "ddi",
         "dias_uteis",
         "exceptions",
+        "extrair",
         "feriados",
         "inscricao_estadual",
         "mascara",
@@ -129,6 +131,8 @@ PUBLIC_API = {
         "is_business_day",
         "next_business_day",
     ],
+    # Não é documento: acha CPF, CNPJ e CEP em texto livre (ADR 0034).
+    extrair: ["MAX_TEXT_LENGTH", "Match", "find"],
     # Não é documento: só esconde parte de CPF e CNPJ (ADR 0033).
     mascara: ["mask"],
     # Dado de referência, não documento: não cumpre Document (ADR 0017).
