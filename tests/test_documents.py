@@ -11,8 +11,10 @@ from decimal import Decimal
 
 import pytest
 
+import pybrdocs
 from pybrdocs import (
     boleto,
+    boleto_arrecadacao,
     cep,
     certidao,
     cnh,
@@ -1459,3 +1461,232 @@ class TestBoletoParse:
             boleto.parse(BOLETO_DIGITS)  # type: ignore[call-arg]
         with pytest.raises(TypeError):
             boleto.parse(BOLETO_DIGITS, self.REFERENCE)  # type: ignore[misc]
+
+
+# --- Boleto de arrecadação (ADR 0038) -----------------------------------------
+
+# Exemplo do README do pacote ``febraban-barcode`` (outra implementação): produto
+# 8, segmento 4, identificador 6 (módulo 10), DV geral 7; os DVs dos 4 blocos são
+# 9, 0, 4 e 5. Valor 1099 centavos (R$ 10,99).
+ARRECADACAO_BARCODE = "84670000000109910422023123100000000000054321"
+ARRECADACAO_DIGITS = "846700000009109910422020312310000004000000543215"
+ARRECADACAO_LINHA = "84670000000-9 10991042202-0 31231000000-4 00000054321-5"
+
+
+def _arrecadacao_barcode(
+    value_id: str, cents: int = 1099, segment: str = "4", tail: str = "9" * 29
+) -> str:
+    # Monta um código de barras válido (só para os testes): sem boleto real.
+    mod = boleto_arrecadacao._mod10 if value_id in "67" else boleto_arrecadacao._mod11
+    head = f"8{segment}{value_id}"
+    rest = f"{cents:011d}{tail}"
+    return f"{head}{mod(head + rest)}{rest}"
+
+
+def _arrecadacao_linha(barcode: str) -> str:
+    # Os 4 blocos de 11 dígitos, cada um com o DV do módulo do identificador.
+    mod = boleto_arrecadacao._mod10 if barcode[2] in "67" else boleto_arrecadacao._mod11
+    return "".join(
+        barcode[i : i + 11] + str(mod(barcode[i : i + 11])) for i in range(0, 44, 11)
+    )
+
+
+class TestBoletoArrecadacao:
+    @pytest.mark.parametrize(
+        "value",
+        [
+            ARRECADACAO_BARCODE,
+            ARRECADACAO_DIGITS,
+            ARRECADACAO_LINHA,
+            "84670000000 9 10991042202 0 31231000000 4 00000054321 5",
+            "  84670000000-9 10991042202-0 31231000000-4 00000054321-5  ",
+        ],
+    )
+    def test_valid(self, value):
+        assert boleto_arrecadacao.is_valid(value)
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            # DV de cada bloco da linha, um de cada vez.
+            "84670000000-0 10991042202-0 31231000000-4 00000054321-5",
+            "84670000000-9 10991042202-1 31231000000-4 00000054321-5",
+            "84670000000-9 10991042202-0 31231000000-5 00000054321-5",
+            "84670000000-9 10991042202-0 31231000000-4 00000054321-6",
+            # DV geral errado no código de barras (a 4ª posição).
+            "84680000000109910422023123100000000000054321",
+            # Valor trocado: o DV geral e o do bloco 1 deixam de bater.
+            "84670000001109910422023123100000000000054321",
+            "",
+            "1" * 43,
+            "1" * 45,
+            "1" * 47,
+            "1" * 49,
+            "8467000000010991042202312310000000000005432a",
+        ],
+    )
+    def test_invalid(self, value):
+        assert not boleto_arrecadacao.is_valid(value)
+
+    @pytest.mark.parametrize("value", NOT_STRINGS)
+    def test_is_valid_never_raises(self, value):
+        assert boleto_arrecadacao.is_valid(value) is False
+
+    def test_collection_and_bank_slips_do_not_mix(self):
+        # Cada módulo só aceita o seu: o 8 é arrecadação, os outros são cobrança.
+        assert not boleto.is_valid(ARRECADACAO_BARCODE)
+        assert not boleto.is_valid(ARRECADACAO_LINHA)
+        assert not boleto_arrecadacao.is_valid(BOLETO_BARCODE)
+        assert not boleto_arrecadacao.is_valid(BOLETO_LINHA)
+        with pytest.raises(ValueError, match=r"^Boleto de arrecadação deve começar"):
+            boleto_arrecadacao.validate(BOLETO_BARCODE)
+
+    def test_febraban_dv_examples(self):
+        # Seção 07 (módulo 10) e seção 09 (módulo 11) do layout da Febraban:
+        # o mesmo número "01230067896" dá DV 3 e DV 0.
+        assert boleto_arrecadacao._mod10("01230067896") == 3
+        assert boleto_arrecadacao._mod11("01230067896") == 0
+
+    def test_mod10_zero_remainder_gives_zero(self):
+        assert boleto_arrecadacao._mod10("19") == 0
+
+    @pytest.mark.parametrize(
+        ("digits", "expected"),
+        [
+            ("0", 0),  # soma 0, resto 0: DV 0 (e não 11)
+            ("06", 0),  # soma 12, resto 1: DV 0 (e não 10)
+            ("05", 1),  # soma 10, resto 10: DV 1
+            ("01", 9),  # soma 2, resto 2
+            ("02", 7),  # soma 4, resto 4
+            ("1" + "0" * 7, 2),  # peso 9 (8ª posição): soma 9
+            ("1" + "0" * 8, 9),  # peso 2 de novo (9ª posição): soma 2
+        ],
+    )
+    def test_mod11_rules(self, digits, expected):
+        # Diferente da cobrança: resto 0 e 1 dão DV 0, não 1.
+        assert boleto_arrecadacao._mod11(digits) == expected
+
+    @pytest.mark.parametrize("value_id", ["6", "7", "8", "9"])
+    def test_every_value_identifier_is_accepted(self, value_id):
+        barcode = _arrecadacao_barcode(value_id)
+        assert boleto_arrecadacao.is_valid(barcode)
+        assert boleto_arrecadacao.is_valid(_arrecadacao_linha(barcode))
+
+    @pytest.mark.parametrize("value_id", ["6", "7"])
+    def test_module10_identifiers_reject_the_module11_dv(self, value_id):
+        barcode = _arrecadacao_barcode(value_id)
+        wrong = str((int(barcode[3]) + 1) % 10)
+        assert not boleto_arrecadacao.is_valid(barcode[:3] + wrong + barcode[4:])
+
+    @pytest.mark.parametrize("value_id", ["0", "1", "2", "3", "4", "5"])
+    def test_unknown_value_identifier(self, value_id):
+        # Mesmo com um DV que bateria pelo módulo 10, o identificador manda.
+        head = f"84{value_id}"
+        rest = f"{1099:011d}" + "9" * 29
+        barcode = f"{head}{boleto_arrecadacao._mod10(head + rest)}{rest}"
+        assert not boleto_arrecadacao.is_valid(barcode)
+        with pytest.raises(pybrdocs.exceptions.InvalidFormat) as exc:
+            boleto_arrecadacao.validate(barcode)
+        assert str(exc.value) == (
+            "Boleto de arrecadação com identificador de valor inválido "
+            "(deve ser 6, 7, 8 ou 9)."
+        )
+
+    def test_format_linha_digitavel(self):
+        assert boleto_arrecadacao.format(ARRECADACAO_DIGITS) == ARRECADACAO_LINHA
+        assert boleto_arrecadacao.format(ARRECADACAO_LINHA) == ARRECADACAO_LINHA
+
+    def test_format_barcode_has_no_mask(self):
+        assert boleto_arrecadacao.format(ARRECADACAO_BARCODE) == ARRECADACAO_BARCODE
+        assert (
+            boleto_arrecadacao.format(
+                " ".join([ARRECADACAO_BARCODE[:22], ARRECADACAO_BARCODE[22:]])
+            )
+            == ARRECADACAO_BARCODE
+        )
+
+    def test_format_does_not_check_digits(self):
+        assert boleto_arrecadacao.format("1" * 48) == " ".join(["11111111111-1"] * 4)
+
+    @pytest.mark.parametrize("value", ["123", "", "1" * 45, "1" * 47, "1" * 49])
+    def test_format_wrong_length(self, value):
+        with pytest.raises(ValueError, match="Boleto de arrecadação deve ter 44"):
+            boleto_arrecadacao.format(value)
+
+    def test_error_messages_do_not_leak_the_value(self):
+        for call in (boleto_arrecadacao.format, boleto_arrecadacao.validate):
+            with pytest.raises(ValueError) as exc:
+                call("1234567890123")
+            assert "1234567890123" not in str(exc.value)
+
+    def test_type_error(self):
+        with pytest.raises(
+            TypeError,
+            match=r"^Boleto de arrecadação deve ser informado como str, não int$",
+        ):
+            boleto_arrecadacao.validate(1)  # type: ignore[arg-type]
+
+    def test_validate_returns_the_digits(self):
+        assert boleto_arrecadacao.validate(ARRECADACAO_LINHA) == ARRECADACAO_DIGITS
+        assert boleto_arrecadacao.validate(ARRECADACAO_BARCODE) == ARRECADACAO_BARCODE
+
+    def test_validate_checksum_message(self):
+        with pytest.raises(ValueError) as exc:
+            boleto_arrecadacao.validate(ARRECADACAO_LINHA[:-1] + "6")
+        assert (
+            str(exc.value) == "Boleto de arrecadação com dígito verificador incorreto."
+        )
+
+    def test_validate_exception_types(self):
+        with pytest.raises(pybrdocs.exceptions.InvalidLength):
+            boleto_arrecadacao.validate("1" * 45)
+        with pytest.raises(pybrdocs.exceptions.InvalidFormat):
+            boleto_arrecadacao.validate(BOLETO_BARCODE)
+        with pytest.raises(pybrdocs.exceptions.InvalidChecksum):
+            boleto_arrecadacao.validate(ARRECADACAO_LINHA[:-1] + "6")
+
+    def test_parse_vector_from_barcode_and_from_linha(self):
+        for value in (ARRECADACAO_BARCODE, ARRECADACAO_DIGITS, ARRECADACAO_LINHA):
+            assert boleto_arrecadacao.parse(
+                value
+            ) == boleto_arrecadacao.ArrecadacaoInfo(
+                segment="4", value_id="6", amount=Decimal("10.99")
+            )
+
+    @pytest.mark.parametrize(
+        ("value_id", "amount"),
+        [
+            ("6", Decimal("10.99")),
+            ("8", Decimal("10.99")),
+            ("7", None),  # valor de referência: não são reais
+            ("9", None),
+        ],
+    )
+    def test_parse_amount_depends_on_the_value_identifier(self, value_id, amount):
+        info = boleto_arrecadacao.parse(_arrecadacao_barcode(value_id))
+        assert info.value_id == value_id
+        assert info.amount == amount
+
+    def test_parse_amount_is_exact_decimal_with_two_places(self):
+        one_cent = boleto_arrecadacao.parse(_arrecadacao_barcode("6", cents=1))
+        assert one_cent.amount == Decimal("0.01")
+        assert str(one_cent.amount) == "0.01"
+        big = boleto_arrecadacao.parse(_arrecadacao_barcode("8", cents=10**11 - 1))
+        assert big.amount == Decimal("999999999.99")
+
+    def test_parse_zero_amount_means_not_informed(self):
+        assert (
+            boleto_arrecadacao.parse(_arrecadacao_barcode("6", cents=0)).amount is None
+        )
+
+    @pytest.mark.parametrize("segment", ["1", "2", "3", "4", "5", "6", "7", "9"])
+    def test_parse_segment(self, segment):
+        info = boleto_arrecadacao.parse(_arrecadacao_barcode("6", segment=segment))
+        assert info.segment == segment
+
+    def test_parse_rejects_what_validate_rejects(self):
+        for bad in ("1" * 45, BOLETO_BARCODE, ARRECADACAO_LINHA[:-1] + "6"):
+            with pytest.raises(ValueError):
+                boleto_arrecadacao.parse(bad)
+        with pytest.raises(TypeError):
+            boleto_arrecadacao.parse(1)  # type: ignore[arg-type]

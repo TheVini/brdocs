@@ -24,6 +24,8 @@ pública (ver a [política de versionamento](projeto/versionamento.md)).
 
 ::: pybrdocs.boleto
 
+::: pybrdocs.boleto_arrecadacao
+
 ::: pybrdocs.pix_aleatoria
 
 ::: pybrdocs.pix_copia_e_cola
