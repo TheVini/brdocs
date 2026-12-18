@@ -33,6 +33,9 @@ formato.
 
 ### Alterado
 
+- O site ganhou uma parte em inglês (seção English): início, guia de uso e um
+  índice da API, que remete à referência em português (ADR 0043). O resto do site
+  continua só em português.
 - A página do PyPI (`PYPI.md`) ganhou uma versão em inglês na mesma página, depois
   do texto em português, que continua a referência (ADR 0041).
 

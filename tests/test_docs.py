@@ -43,3 +43,16 @@ def test_included_root_files_have_no_relative_links(name):
     text = (ROOT / name).read_text(encoding="utf-8")
     relative = re.findall(r"\]\((?!https?://|#|mailto:)([^)]+)\)", text)
     assert relative == []
+
+
+@pytest.mark.parametrize("name", ["index.md", "guide.md", "reference.md"])
+def test_english_pages_are_in_the_nav(name):
+    # ADR 0043: guia e referência em inglês entram no nav do site.
+    assert (DOCS / "en" / name).is_file()
+    assert f"en/{name}" in (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("module", [m for m in pybrdocs.__all__ if m != "__version__"])
+def test_every_public_module_is_in_the_english_reference(module):
+    page = (DOCS / "en" / "reference.md").read_text(encoding="utf-8")
+    assert f"| `{module}` |" in page or f"pybrdocs.{module}." in page
