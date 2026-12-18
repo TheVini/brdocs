@@ -84,6 +84,8 @@ todo sobrevivente que não esteja na lista de equivalentes em
   Piorar a ordem de complexidade, ou remover o limite de entrada (ADR 0008),
   pede um ADR novo (regra de trabalho 1).
 - Nomes em inglês no código; docs, docstrings e comentários em português.
+  Exceção (ADR 0040): `README.en.md`, tradução do `README.md`; mudou um,
+  atualize o outro no mesmo PR.
 - Docstrings no estilo Google em toda função pública, com exemplo rodável
   por `doctest` (`pytest` já roda os doctests).
 - Comentários explicam o porquê e citam a fonte oficial de cada regra. Se a
