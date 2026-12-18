@@ -73,6 +73,10 @@ nav:
       - Como contribuir: projeto/contribuindo.md
       - Arquitetura: arquitetura.md
       - Decisões (ADRs): adr/README.md
+  - English:
+      - Home: en/index.md
+      - Usage guide: en/guide.md
+      - API reference: en/reference.md
 
 plugins:
   - search

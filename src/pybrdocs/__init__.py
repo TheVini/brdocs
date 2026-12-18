@@ -84,7 +84,7 @@ __all__ = [
     "types",
     "uf",
 ]
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 
 _SUBMODULES = frozenset(__all__) - {"__version__"}
 

@@ -48,3 +48,4 @@ Modelo: copie [`0000-modelo.md`](https://github.com/TheVini/pybrdocs/blob/main/d
 | [0040](0040-readme-em-ingles.md) | README em inglês como tradução do README em português | Aceito |
 | [0041](0041-pypi-bilingue.md) | Página do PyPI em português e inglês | Aceito |
 | [0042](0042-cli-boleto-de-arrecadacao.md) | Linha de comando: `boleto_arrecadacao` (`validar`, `formatar`, `interpretar`) | Aceito |
+| [0043](0043-site-em-ingles-guia-e-referencia.md) | Site: guia e referência em inglês | Aceito |

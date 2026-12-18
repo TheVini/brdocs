@@ -1,5 +1,7 @@
 # pybrdocs
 
+> 🇬🇧 [Guide and API reference in English](en/index.md) (ADR 0043).
+
 Valide, formate e gere documentos brasileiros em Python: **CPF**, **CNPJ**
 (inclusive o novo formato **alfanumérico**, que a Receita Federal emite desde
 julho de 2026), **CEP**, **PIS/PASEP/NIS/NIT**, **placa de veículo** (antiga e

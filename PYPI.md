@@ -135,7 +135,7 @@ Veja `pybrdocs --help` (ou `pybrdocs --lang en --help`, para a ajuda em inglês)
   documentação, o que vem de fonte oficial e o que foi escrito de memória.
 - `generate` serve só para testes: pode, por acaso, gerar o número de uma
   pessoa ou empresa real.
-- Enquanto a versão for `0.x`, fixe a minor (`pybrdocs>=0.6,<0.7`).
+- Enquanto a versão for `0.x`, fixe a minor (`pybrdocs>=0.7,<0.8`).
 
 ## Links
 
@@ -269,7 +269,7 @@ English the reason is only a category (`wrong length`, `wrong check digit`,
   from memory.
 - `generate` is for tests only: it may, by chance, produce the number of a real
   person or company.
-- While the version is `0.x`, pin the minor (`pybrdocs>=0.6,<0.7`).
+- While the version is `0.x`, pin the minor (`pybrdocs>=0.7,<0.8`).
 
 ## Links
 
