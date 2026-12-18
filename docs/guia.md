@@ -415,6 +415,23 @@ ddd.ufs("20")  # InvalidFormat: o código não é usado no Brasil
 usado em Brasília e em municípios goianos do entorno. A lista de municípios de
 cada DDD fica de fora de propósito (mais de 5.500 municípios, que mudam
 quando a Anatel revisa o plano).
+## Esconder parte do número: `mask`
+
+Para mostrar um CPF ou CNPJ em log ou relatório sem expor tudo, `mascara.mask`
+esconde as pontas e deixa o meio. O tamanho decide o documento (11 dígitos, CPF;
+14 caracteres, CNPJ numérico ou alfanumérico).
+
+```python
+from pybrdocs import mascara
+
+mascara.mask("158.813.998-03")  # '***.813.998-**'
+mascara.mask("12abc34501de35")  # '**.***.345/01DE-**'
+mascara.mask("123")  # InvalidLength (sem repetir o valor)
+```
+
+Não confere os dígitos verificadores e **não anonimiza**: veja
+[Mascaramento](algoritmos/mascara.md).
+
 ## Meses: português e inglês {#meses-portugues-e-ingles}
 
 O módulo `meses` traduz o nome do mês entre português e inglês e dá a

@@ -249,3 +249,14 @@ def test_meses_huge_input_is_rejected_fast():
     start = time.perf_counter()
     assert meses.is_valid("jan" * 10_000_000) is False
     assert time.perf_counter() - start < 0.1
+
+
+@pytest.mark.parametrize("wrapper", WRAPPERS)
+def test_mask_rejects_wrapped_input_without_echoing_it(wrapper):
+    # pybrdocs.mascara.mask segue a mesma entrada estrita dos documentos (ADR 0033).
+    from pybrdocs import mascara
+
+    with pytest.raises(ValueError) as error:
+        mascara.mask(wrapper.format(VALID[cpf]))
+    assert "158" not in str(error.value)
+    assert "script" not in str(error.value)

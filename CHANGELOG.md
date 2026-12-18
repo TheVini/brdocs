@@ -19,6 +19,15 @@ formato.
 
 ## [Não lançado]
 
+### Adicionado
+
+- `pybrdocs.mascara.mask`: esconde parte de um CPF ou CNPJ (numérico ou
+  alfanumérico) para logs e relatórios. `mask("158.813.998-03")` devolve
+  `'***.813.998-**'` e `mask("12.ABC.345/01DE-35")` devolve
+  `'**.***.345/01DE-**'`. Não confere os dígitos verificadores e **não
+  anonimiza**; o padrão de máscara não tem fonte oficial (ADR 0033). Não é
+  documento: fica fora do contrato `Document` e da linha de comando.
+
 ## [0.5.0] - 2026-12-17
 
 ### Adicionado

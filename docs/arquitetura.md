@@ -42,14 +42,16 @@ O que o projeto **não** fará, para que o escopo não cresça sem controle:
 - **Bases grandes ou que mudam o tempo todo**, como ruas, cruzamentos e
   CEPs. Tabelas pequenas e estáveis (UFs, DDD, feriados) entram como dados
   de referência embutidos (ADR 0017).
-- **Mascarar ou anonimizar** (ex.: `***.813.998-**`). Pode virar um módulo
-  próprio no futuro, mas não é validação.
+- **Anonimizar de verdade** (hash, pseudonimização, tokenização) e mascarar
+  outros documentos ou texto livre. Só o mascaramento de CPF e CNPJ
+  (ex.: `***.813.998-**`) é objetivo, num módulo próprio que não é validação
+  (`pybrdocs.mascara`, ADR 0033).
 
 ## Estrutura
 
 ```
 src/pybrdocs/
-├── __init__.py      # API pública (módulos importados sob demanda, ADR 0021): os módulos cpf, cnpj, cep, pis, placa, renavam, cnh, cns, titulo_eleitor, certidao, boleto, pix_aleatoria, inscricao_estadual, telefone, meses, uf, types
+├── __init__.py      # API pública (módulos importados sob demanda, ADR 0021): os módulos cpf, cnpj, cep, pis, placa, renavam, cnh, cns, titulo_eleitor, certidao, boleto, pix_aleatoria, inscricao_estadual, telefone, mascara, meses, uf, types
 ├── types.py         # contrato (Protocol) que todo documento cumpre
 ├── cpf.py           # um módulo por documento
 ├── cnpj.py
@@ -69,6 +71,7 @@ src/pybrdocs/
 ├── dias_uteis.py    # dias úteis a partir dos feriados (ADR 0023 e 0027)
 ├── ddi.py           # tabela de consulta (DDI -> países), não documento
 ├── ddd.py           # tabela de consulta (DDD -> UFs), não documento
+├── mascara.py       # esconde parte de CPF e CNPJ (LGPD); não é documento (ADR 0033)
 ├── meses.py        # dado de referência, não documento (ADR 0017)
 ├── nome.py          # nomes fictícios: só gera, não é documento (ADR 0018)
 ├── _name_data.py    # listas do IBGE usadas por nome.py (interno)
@@ -130,6 +133,7 @@ docstring (ver ADR 0010). Resumo, no pior caso, com n = tamanho da entrada:
 | `ddd.is_valid`, `ddd.validate`, `ddd.ufs` | O(1) | O(1) | Mesma recusa antecipada pelo tamanho; a busca num dicionário de 67 entradas é O(1). |
 | `nome.first_name`, `nome.last_name` | O(1) | O(1) | Um ou dois sorteios em listas de tamanho fixo (200). |
 | `nome.full_name` | O(k) | O(k) | k = nomes + sobrenomes, limitado a 400; `random.sample` copia no máximo uma lista de 200. |
+| `mascara.mask` | O(1) | O(1) | Entrada acima de 64 caracteres é recusada por `len` antes de qualquer varredura; depois são fatias de tamanho fixo (11 ou 14 caracteres). |
 | `meses.number`, `name`, `abbreviation`, `is_valid` | O(1) | O(1) | O tamanho é checado (≤ 64) antes de copiar a entrada; a busca é num dicionário fixo de cerca de 70 chaves. |
 | `uf.get`, `uf.is_valid`, `uf.neighbors` | O(1) | O(1) | Entrada acima de 64 caracteres é recusada por `len`; a normalização percorre no máximo 64 caracteres e a busca é num dicionário de tamanho fixo. |
 | `feriados.holidays`, `is_holiday`, `easter` | O(1) | O(1) | No máximo 10 feriados por ano, e a Páscoa são cerca de 20 operações inteiras, sem laço. |
